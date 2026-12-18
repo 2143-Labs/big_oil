@@ -18,8 +18,8 @@ use big_oil::config::{self, Config};
 use big_oil::dump::{self, Settings as DumpSettings};
 use big_oil::exchange::store::ExchangeStore;
 use big_oil::exchange::{
-    DEFAULT_BASE_URL, HOUR, report as exchange_report, serve as exchange_serve,
-    walk as exchange_walk,
+    HOUR, Realm as ExchangeRealm, endpoint_base, raw_dir, report as exchange_report,
+    serve as exchange_serve, walk as exchange_walk,
 };
 use big_oil::extract::{self, Settings as ExtractSettings};
 use big_oil::listing::{self, Rule, TabSelector};
@@ -376,6 +376,9 @@ enum ExchangeCommand {
         /// Milliseconds between requests
         #[arg(long, default_value_t = 1000)]
         pace_ms: u64,
+        /// Game realm (poe2 appends /poe2 to the endpoint)
+        #[arg(long, value_enum, default_value = "poe1")]
+        realm: ExchangeRealm,
     },
     /// Collect an hour at a time and serve /metrics, /healthz and the /v1 price API (long running)
     Serve {
@@ -388,6 +391,12 @@ enum ExchangeCommand {
         listen: String,
         #[arg(long, default_value_t = 1000)]
         pace_ms: u64,
+        /// Game realm (poe2 appends /poe2 to the endpoint)
+        #[arg(long, value_enum, default_value = "poe1")]
+        realm: ExchangeRealm,
+        /// Path prefix for the JSON routes (leagues, prices)
+        #[arg(long, default_value = "/v1")]
+        api_prefix: String,
     },
     /// Prove the stored hours are complete
     Verify {
@@ -399,6 +408,9 @@ enum ExchangeCommand {
         recheck: bool,
         #[arg(long)]
         base_url: Option<String>,
+        /// Game realm (poe2 appends /poe2 to the endpoint)
+        #[arg(long, value_enum, default_value = "poe1")]
+        realm: ExchangeRealm,
     },
     /// Row counts, date range, leagues and the busiest pairs
     Stats,
@@ -517,6 +529,7 @@ fn run_exchange(cli: &Cli) -> Result<()> {
             since,
             base_url,
             pace_ms,
+            realm,
         } => {
             let mut store = ExchangeStore::open(&db)?;
             // An explicit --since walks from there even on a populated ledger:
@@ -526,15 +539,15 @@ fn run_exchange(cli: &Cli) -> Result<()> {
             let start = match (since, store.newest_hour()?) {
                 (Some(raw), _) => parse_since(raw)?,
                 (None, Some(newest)) => newest + HOUR,
-                (None, None) => return Err(empty_exchange_db()),
+                (None, None) => return Err(empty_exchange_db(*realm)),
             };
             let walked = exchange_walk::walk(
                 &mut store,
-                &exchange_base(base_url),
+                &endpoint_base(*realm, base_url.as_deref()),
                 &user_agent,
                 start,
                 Duration::from_millis(*pace_ms),
-                &exchange_raw_dir(&db),
+                &raw_dir(&db),
                 store::unix_now(),
             )?;
             println!(
@@ -549,24 +562,29 @@ fn run_exchange(cli: &Cli) -> Result<()> {
             base_url,
             listen,
             pace_ms,
+            realm,
+            api_prefix,
         } => {
             let addr: SocketAddr = listen
                 .parse()
                 .map_err(|_| anyhow::anyhow!("--listen must be host:port, got {listen}"))?;
             let since = since.as_deref().map(parse_since).transpose()?;
-            exchange_serve::run(
+            exchange_serve::run(exchange_serve::ServeOptions {
                 db,
-                exchange_base(base_url),
+                base: endpoint_base(*realm, base_url.as_deref()),
                 user_agent,
                 since,
-                addr,
-                Duration::from_millis(*pace_ms),
-            )
+                listen: addr,
+                pace: Duration::from_millis(*pace_ms),
+                realm: *realm,
+                api_prefix: normalise_api_prefix(api_prefix)?,
+            })
         }
         ExchangeCommand::Verify {
             since,
             recheck,
             base_url,
+            realm,
         } => {
             let store = ExchangeStore::open(&db)?;
             let since = since.as_deref().map(parse_since).transpose()?;
@@ -574,7 +592,7 @@ fn run_exchange(cli: &Cli) -> Result<()> {
                 &store,
                 since,
                 *recheck,
-                &exchange_base(base_url),
+                &endpoint_base(*realm, base_url.as_deref()),
                 &user_agent,
                 Duration::from_millis(1000),
             )?;
@@ -618,24 +636,21 @@ fn exchange_user_agent() -> String {
     }
 }
 
-fn exchange_base(base_url: &Option<String>) -> String {
-    match base_url {
-        Some(base) => base.trim_end_matches('/').to_string(),
-        None => DEFAULT_BASE_URL.to_string(),
-    }
-}
-
-/// The raw payloads live beside the database, never at a configured path, so a
-/// database copied to another machine takes its archive with it.
-fn exchange_raw_dir(db: &std::path::Path) -> PathBuf {
-    db.with_file_name("exchange-raw")
-}
-
-fn empty_exchange_db() -> anyhow::Error {
+fn empty_exchange_db(realm: ExchangeRealm) -> anyhow::Error {
     anyhow::anyhow!(
-        "the exchange database is empty: pass --since for the first run \
-         (the Covens league started at 1794600000)"
+        "the exchange database is empty: pass --since for the first run ({})",
+        realm.since_hint()
     )
+}
+
+/// `--api-prefix` without its trailing slash; `/` alone would shadow every
+/// other route.
+fn normalise_api_prefix(raw: &str) -> Result<String> {
+    let trimmed = raw.trim_end_matches('/');
+    if !trimmed.starts_with('/') {
+        anyhow::bail!("--api-prefix must start with / and not be / (got {raw})");
+    }
+    Ok(trimmed.to_string())
 }
 
 /// `--since` for exchange hours: unix seconds or RFC3339, floored to the hour.

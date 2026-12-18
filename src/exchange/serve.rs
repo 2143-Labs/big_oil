@@ -6,10 +6,10 @@
 //! but not `Sync`, so it sits behind a mutex that is only ever taken on the
 //! blocking pool, never across an `.await`.
 
-use crate::exchange::HOUR;
 use crate::exchange::metrics;
 use crate::exchange::store::ExchangeStore;
 use crate::exchange::walk::{current_hour, walk};
+use crate::exchange::{HOUR, Realm};
 use anyhow::{Context, Result, bail};
 use axum::Json;
 use axum::Router;
@@ -40,20 +40,32 @@ const PROGRESS_WINDOW: i64 = 900;
 const DEFAULT_HOURS: u32 = 24;
 const MAX_HOURS: u32 = 168;
 
-/// The league `/v1/prices` answers for when none is asked for.
-const DEFAULT_LEAGUE: &str = "Covens";
-
 /// The data changes once an hour; a minute of caching absorbs bursts.
 const API_CACHE: &str = "public, max-age=60";
 
-pub fn run(
-    db: PathBuf,
-    base: String,
-    user_agent: String,
-    since: Option<i64>,
-    listen: SocketAddr,
-    pace: Duration,
-) -> Result<()> {
+pub struct ServeOptions {
+    pub db: PathBuf,
+    pub base: String,
+    pub user_agent: String,
+    pub since: Option<i64>,
+    pub listen: SocketAddr,
+    pub pace: Duration,
+    pub realm: Realm,
+    /// Where the JSON routes live, e.g. `/v1` or `/v1/poe2`; no trailing slash.
+    pub api_prefix: String,
+}
+
+pub fn run(opts: ServeOptions) -> Result<()> {
+    let ServeOptions {
+        db,
+        base,
+        user_agent,
+        since,
+        listen,
+        pace,
+        realm,
+        api_prefix,
+    } = opts;
     let writer = ExchangeStore::open(&db)?;
     // Bind before doing any work: a port that cannot be taken must fail now,
     // not after a backfill.
@@ -73,12 +85,12 @@ pub fn run(
         None => match since {
             Some(since) => since,
             None => bail!(
-                "the exchange database is empty: pass --since for the first run \
-                 (the Covens league started at 1794600000)"
+                "the exchange database is empty: pass --since for the first run ({})",
+                realm.since_hint()
             ),
         },
     };
-    let raw_dir = db.with_file_name("exchange-raw");
+    let raw_dir = crate::exchange::raw_dir(&db);
 
     let errors = Arc::new(AtomicU64::new(0));
     let started_at = crate::store::unix_now();
@@ -92,6 +104,8 @@ pub fn run(
         store: Mutex::new(reader),
         errors,
         started_at,
+        realm,
+        api_prefix,
     });
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -171,16 +185,19 @@ struct App {
     store: Mutex<ExchangeStore>,
     errors: Arc<AtomicU64>,
     started_at: i64,
+    realm: Realm,
+    api_prefix: String,
 }
 
 type Shared = Arc<App>;
 
 fn router(app: Shared) -> Router {
+    let prefix = app.api_prefix.clone();
     Router::new()
         .route("/metrics", get(metrics_route))
         .route("/healthz", get(healthz_route))
-        .route("/v1/leagues", get(leagues_route))
-        .route("/v1/prices", get(prices_route))
+        .route(&format!("{prefix}/leagues"), get(leagues_route))
+        .route(&format!("{prefix}/prices"), get(prices_route))
         .fallback(not_found)
         .layer(tower_http::compression::CompressionLayer::new())
         .with_state(app)
@@ -214,6 +231,7 @@ async fn metrics_route(State(app): State<Shared>) -> Response {
     with_store(app, |app, store| {
         let body = metrics::render(
             store,
+            app.realm,
             app.errors.load(Ordering::Relaxed),
             app.started_at,
             crate::store::unix_now(),
@@ -323,10 +341,13 @@ async fn prices_route(
     if hours == 0 || hours > MAX_HOURS {
         return json_error(StatusCode::BAD_REQUEST, "hours must be 1..=168");
     }
-    with_store(app, move |_, store| prices(store, query, hours)).await
+    with_store(app, move |app, store| {
+        prices(store, query, hours, app.realm)
+    })
+    .await
 }
 
-fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32) -> Result<Response> {
+fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -> Result<Response> {
     let Some(newest) = store.newest_hour()? else {
         return Ok(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data"));
     };
@@ -342,7 +363,7 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32) -> Result<Respo
         }
         None => match leagues
             .iter()
-            .find(|(l, _)| l == DEFAULT_LEAGUE)
+            .find(|(l, _)| l == realm.default_league())
             .or(leagues.first())
         {
             Some((l, _)) => l.clone(),
@@ -496,10 +517,21 @@ mod tests {
     }
 
     async fn get(store: ExchangeStore, uri: &str) -> (StatusCode, Response) {
+        get_with(store, Realm::Poe1, "/v1", uri).await
+    }
+
+    async fn get_with(
+        store: ExchangeStore,
+        realm: Realm,
+        api_prefix: &str,
+        uri: &str,
+    ) -> (StatusCode, Response) {
         let app = Arc::new(App {
             store: Mutex::new(store),
             errors: Arc::new(AtomicU64::new(0)),
             started_at: 0,
+            realm,
+            api_prefix: api_prefix.to_string(),
         });
         let response = router(app)
             .oneshot(Request::get(uri).body(Body::empty()).unwrap())
@@ -675,7 +707,76 @@ mod tests {
             "text/plain; version=0.0.4"
         );
         let text = String::from_utf8(body(response).await).unwrap();
-        assert!(text.contains("poe_exchange_hours 1"), "{text}");
+        assert!(
+            text.contains("poe_exchange_hours{realm=\"poe1\"} 1"),
+            "{text}"
+        );
+    }
+
+    /// Standard is busier, so it sorts first; the realm's own league still wins
+    /// the default.
+    fn store_with_poe2_leagues() -> ExchangeStore {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![
+                market("Standard", DIVINE, 160, 170, 35),
+                market("Standard", EXALT, 10, 12, 400),
+                market("Conquerors of Wraeclast", DIVINE, 160, 170, 35),
+            ],
+        );
+        store
+    }
+
+    async fn json_of(response: Response) -> serde_json::Value {
+        serde_json::from_slice(&body(response).await).unwrap()
+    }
+
+    #[tokio::test]
+    async fn poe2_league_is_the_default_under_its_prefix() {
+        let (status, response) = get_with(
+            store_with_poe2_leagues(),
+            Realm::Poe2,
+            "/v1/poe2",
+            "/v1/poe2/prices?hours=1",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(json_of(response).await["league"], "Conquerors of Wraeclast");
+
+        // The same data under PoE1 falls back to the busiest league.
+        let (status, response) = get(store_with_poe2_leagues(), "/v1/prices?hours=1").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(json_of(response).await["league"], "Standard");
+    }
+
+    #[tokio::test]
+    async fn routes_live_only_under_the_configured_prefix() {
+        let (status, _) = get(store_with_one_hour(), "/v1/poe2/leagues").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let (status, _) = get_with(
+            store_with_one_hour(),
+            Realm::Poe2,
+            "/v1/poe2",
+            "/v1/leagues",
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let (status, response) = get_with(
+            store_with_one_hour(),
+            Realm::Poe2,
+            "/v1/poe2",
+            "/v1/poe2/leagues",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            json_of(response).await["leagues"],
+            serde_json::json!([{"league": "Covens", "markets": 1}])
+        );
     }
 
     #[tokio::test]
