@@ -6,6 +6,7 @@
 //! `Metadata/` ids), and inventing a mapping would make a series' identity move
 //! underneath a dashboard.
 
+use crate::exchange::Realm;
 use crate::exchange::store::ExchangeStore;
 use anyhow::Result;
 use std::fmt::Write as _;
@@ -38,11 +39,13 @@ pub const METRIC_ITEMS: &[&str] = &[
 
 pub fn render(
     store: &ExchangeStore,
+    realm: Realm,
     fetch_errors: u64,
     started_at: i64,
     _now: i64,
 ) -> Result<String> {
     let newest = store.newest_hour()?;
+    let r = realm.label();
     let mut out = String::new();
     out.push_str(
         "# HELP poe_exchange_last_hour_timestamp Unix time of the newest stored exchange hour.\n",
@@ -50,18 +53,28 @@ pub fn render(
     out.push_str("# TYPE poe_exchange_last_hour_timestamp gauge\n");
     let _ = writeln!(
         out,
-        "poe_exchange_last_hour_timestamp {}",
+        "poe_exchange_last_hour_timestamp{{realm=\"{r}\"}} {}",
         newest.unwrap_or(0)
     );
     out.push_str("# HELP poe_exchange_hours Stored exchange hours (the ledger).\n");
     out.push_str("# TYPE poe_exchange_hours gauge\n");
-    let _ = writeln!(out, "poe_exchange_hours {}", store.hour_count()?);
+    let _ = writeln!(
+        out,
+        "poe_exchange_hours{{realm=\"{r}\"}} {}",
+        store.hour_count()?
+    );
     out.push_str("# HELP poe_exchange_started_at_seconds When this process started.\n");
     out.push_str("# TYPE poe_exchange_started_at_seconds gauge\n");
-    let _ = writeln!(out, "poe_exchange_started_at_seconds {started_at}");
+    let _ = writeln!(
+        out,
+        "poe_exchange_started_at_seconds{{realm=\"{r}\"}} {started_at}"
+    );
     out.push_str("# HELP poe_exchange_fetch_errors_total Failed collection runs.\n");
     out.push_str("# TYPE poe_exchange_fetch_errors_total counter\n");
-    let _ = writeln!(out, "poe_exchange_fetch_errors_total {fetch_errors}");
+    let _ = writeln!(
+        out,
+        "poe_exchange_fetch_errors_total{{realm=\"{r}\"}} {fetch_errors}"
+    );
 
     let Some(newest) = newest else {
         return Ok(out);
@@ -71,7 +84,7 @@ pub fn render(
     for (league, markets) in store.leagues_at(newest)? {
         let _ = writeln!(
             out,
-            "poe_exchange_markets{{league=\"{}\"}} {markets}",
+            "poe_exchange_markets{{realm=\"{r}\",league=\"{}\"}} {markets}",
             escape(&league)
         );
     }
@@ -88,7 +101,7 @@ pub fn render(
             continue;
         }
         let labels = format!(
-            "league=\"{}\",item=\"{}\"",
+            "realm=\"{r}\",league=\"{}\",item=\"{}\"",
             escape(&row.league),
             escape(&row.item)
         );
@@ -155,25 +168,34 @@ mod tests {
     #[test]
     fn renders_the_newest_hour_as_chaos_prices() {
         let store = store_with_one_hour();
-        let body = render(&store, 0, 1_794_600_000, 1_794_603_600).unwrap();
-        assert!(body.contains("poe_exchange_last_hour_timestamp 1794600000\n"));
-        assert!(body.contains("poe_exchange_hours 1\n"));
-        assert!(body.contains("poe_exchange_markets{league=\"Covens\"} 1\n"));
+        let body = render(&store, Realm::Poe1, 0, 1_794_600_000, 1_794_603_600).unwrap();
+        assert!(body.contains("poe_exchange_last_hour_timestamp{realm=\"poe1\"} 1794600000\n"));
+        assert!(body.contains("poe_exchange_hours{realm=\"poe1\"} 1\n"));
+        assert!(body.contains("poe_exchange_markets{realm=\"poe1\",league=\"Covens\"} 1\n"));
         assert!(body.contains(&format!(
-            "poe_exchange_chaos{{league=\"Covens\",item=\"{DIVINE}\"}} 850\n"
+            "poe_exchange_chaos{{realm=\"poe1\",league=\"Covens\",item=\"{DIVINE}\"}} 850\n"
         )));
         // The item's own volume, not the chaos side's.
         assert!(body.contains(&format!(
-            "poe_exchange_volume{{league=\"Covens\",item=\"{DIVINE}\"}} 1\n"
+            "poe_exchange_volume{{realm=\"poe1\",league=\"Covens\",item=\"{DIVINE}\"}} 1\n"
         )));
     }
 
     #[test]
     fn an_empty_store_still_exposes_ingest_health() {
         let store = ExchangeStore::open_memory().unwrap();
-        let body = render(&store, 7, 42, 0).unwrap();
-        assert!(body.contains("poe_exchange_last_hour_timestamp 0\n"));
-        assert!(body.contains("poe_exchange_fetch_errors_total 7\n"));
+        let body = render(&store, Realm::Poe1, 7, 42, 0).unwrap();
+        assert!(body.contains("poe_exchange_last_hour_timestamp{realm=\"poe1\"} 0\n"));
+        assert!(body.contains("poe_exchange_fetch_errors_total{realm=\"poe1\"} 7\n"));
         assert!(!body.contains("poe_exchange_chaos{"));
+    }
+
+    #[test]
+    fn every_series_carries_the_realm() {
+        let store = store_with_one_hour();
+        let body = render(&store, Realm::Poe2, 0, 1_794_600_000, 1_794_603_600).unwrap();
+        assert!(body.contains("poe_exchange_last_hour_timestamp{realm=\"poe2\"} 1794600000\n"));
+        assert!(body.contains("poe_exchange_markets{realm=\"poe2\",league=\"Covens\"} 1\n"));
+        assert!(!body.contains("realm=\"poe1\""));
     }
 }
