@@ -385,6 +385,21 @@ struct Point {
     /// Volume-weighted price: quote traded over item traded. `null` when
     /// the market reported no volume.
     vwap: Option<f64>,
+    /// `/history?markets=`: the item's price in each listed market, in the
+    /// order asked, converted with that same hour's rates. `null` where the
+    /// item or the market's currency did not trade that hour.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    markets: Option<Vec<Option<MarketPoint>>>,
+}
+
+#[derive(serde::Serialize)]
+struct MarketPoint {
+    /// The item's volume-weighted rate in the market (its band midpoint when
+    /// nothing traded), times the market currency's chaos rate, over the
+    /// unit's chaos rate: all three from the same hour.
+    price: f64,
+    /// Units of the item traded in the market.
+    volume: i64,
 }
 
 #[derive(serde::Serialize)]
@@ -509,6 +524,12 @@ struct HistoryQuery {
     /// Chaos when left out.
     quote: Option<String>,
     bucket: Option<Bucket>,
+    /// The currency to express chaos prices in, converted with each hour's
+    /// own rate. Chaos when left out.
+    unit: Option<String>,
+    /// Comma-separated currencies whose markets with the item to join hour by
+    /// hour onto the chaos market.
+    markets: Option<String>,
 }
 
 #[derive(serde::Serialize)]
@@ -517,6 +538,10 @@ struct HistoryResponse {
     item: String,
     /// The currency the points are priced in.
     quote: String,
+    /// The currency the prices are expressed in: `quote` unless converted.
+    unit: String,
+    /// The `markets` each point's `markets` entries follow; empty if none.
+    markets: Vec<String>,
     generated_at: i64,
     newest_hour: i64,
     range: &'static str,
@@ -609,6 +634,7 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
             high: round6(row.chaos_high),
             volume: row.volume,
             vwap: row.vwap.map(round6),
+            markets: None,
         });
     }
     Ok(api_json(PricesResponse {
@@ -671,6 +697,7 @@ fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<Overview
             high: row.chaos_high,
             volume: row.volume,
             vwap: row.vwap,
+            markets: None,
         });
     }
     let items = series
@@ -748,6 +775,49 @@ async fn history_route(
         }
     };
     let forced = query.bucket;
+    let unit = match query.unit.clone() {
+        None => quote.clone(),
+        Some(u) if u.is_empty() || u == CHAOS || u == quote => {
+            return json_error(StatusCode::BAD_REQUEST, "unit must be another item");
+        }
+        Some(_) if quote != CHAOS => {
+            return json_error(
+                StatusCode::BAD_REQUEST,
+                "unit converts chaos prices; leave quote as chaos",
+            );
+        }
+        Some(u) => u,
+    };
+    let markets: Vec<String> = match query.markets.as_deref() {
+        None => Vec::new(),
+        Some(raw) => {
+            let list: Vec<String> = raw.split(',').map(str::to_string).collect();
+            let mut seen = std::collections::HashSet::new();
+            if list.len() > 4
+                || list.iter().any(|m| {
+                    m.is_empty()
+                        || m == &item
+                        || m == CHAOS
+                        || m == &quote
+                        || !seen.insert(m.clone())
+                })
+            {
+                return json_error(
+                    StatusCode::BAD_REQUEST,
+                    "markets must be distinct currencies other than the item and its quote",
+                );
+            }
+            list
+        }
+    };
+    if !markets.is_empty() && quote != CHAOS {
+        return json_error(
+            StatusCode::BAD_REQUEST,
+            "markets join onto the chaos market; leave quote as chaos",
+        );
+    }
+    // Left out, `unit` is the quote and prices stay as traded.
+    let convert = unit != quote;
     with_store(app, move |app, store| {
         let (newest, league) = match resolve_league(store, query.league, app.realm)? {
             Ok(found) => found,
@@ -757,19 +827,75 @@ async fn history_route(
             Some(hours) => newest - (hours - 1) * HOUR,
             None => 0,
         };
-        let mut points: Vec<Point> = store
+        // Each currency's chaos price per hour, from its own chaos market:
+        // what traded, else the band midpoint. Hours with no trade are absent.
+        let chaos_by_hour = |currency: &str| -> Result<HashMap<i64, f64>> {
+            Ok(store
+                .prices_range(&league, from, newest, Some(currency), CHAOS)?
+                .into_iter()
+                .filter_map(|row| {
+                    let rate = row.vwap.unwrap_or(row.chaos_mid);
+                    (rate.is_finite() && rate > 0.0).then_some((row.hour, rate))
+                })
+                .collect())
+        };
+        let unit_rate = if convert {
+            chaos_by_hour(&unit)?
+        } else {
+            HashMap::new()
+        };
+        // Per listed market: the item's rate in it and units traded by hour,
+        // and the market currency's own chaos rate by hour.
+        let mut joins = Vec::with_capacity(markets.len());
+        for m in &markets {
+            let direct: HashMap<i64, (f64, i64)> = store
+                .prices_range(&league, from, newest, Some(&item), m)?
+                .into_iter()
+                .map(|row| (row.hour, (row.vwap.unwrap_or(row.chaos_mid), row.volume)))
+                .collect();
+            joins.push((direct, chaos_by_hour(m)?));
+        }
+        let mut points: Vec<Point> = Vec::new();
+        for row in store
             .prices_range(&league, from, newest, Some(&item), &quote)?
             .into_iter()
             .rev()
-            .map(|row| Point {
+        {
+            let factor = if convert {
+                match unit_rate.get(&row.hour) {
+                    Some(&r) => 1.0 / r,
+                    None => continue,
+                }
+            } else {
+                1.0
+            };
+            let markets = if markets.is_empty() {
+                None
+            } else {
+                Some(
+                    joins
+                        .iter()
+                        .map(|(direct, rates)| {
+                            let (price, volume) = *direct.get(&row.hour)?;
+                            let rate = *rates.get(&row.hour)?;
+                            Some(MarketPoint {
+                                price: round_price(price * rate * factor),
+                                volume,
+                            })
+                        })
+                        .collect(),
+                )
+            };
+            points.push(Point {
                 hour: row.hour,
-                chaos: round6(row.chaos_mid),
-                low: round6(row.chaos_low),
-                high: round6(row.chaos_high),
+                chaos: round_price(row.chaos_mid * factor),
+                low: round_price(row.chaos_low * factor),
+                high: round_price(row.chaos_high * factor),
                 volume: row.volume,
-                vwap: row.vwap.map(round6),
-            })
-            .collect();
+                vwap: row.vwap.map(|v| round_price(v * factor)),
+                markets,
+            });
+        }
         let span = match (points.first(), points.last()) {
             (Some(first), Some(last)) => last.hour - first.hour,
             _ => 0,
@@ -790,6 +916,8 @@ async fn history_route(
             league,
             item,
             quote,
+            unit,
+            markets,
             generated_at: crate::store::unix_now(),
             newest_hour: newest,
             range: range.name(),
@@ -812,19 +940,48 @@ fn daily(points: Vec<Point>) -> Vec<Point> {
     }
     days.into_iter()
         .filter_map(|(day, ps)| {
+            let markets = ps[0].markets.as_ref().map(|slots| {
+                slots
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| {
+                        let hits: Vec<(f64, i64)> = ps
+                            .iter()
+                            .filter_map(|p| p.markets.as_ref()?.get(i)?.as_ref())
+                            .map(|m| (m.price, m.volume))
+                            .collect();
+                        let volume: i64 = hits.iter().map(|(_, v)| v).sum();
+                        (!hits.is_empty()).then(|| {
+                            let weighted: f64 =
+                                hits.iter().map(|(x, v)| x * *v as f64).sum::<f64>()
+                                    / volume as f64;
+                            let price = if volume > 0 {
+                                weighted
+                            } else {
+                                hits.iter().map(|(x, _)| x).sum::<f64>() / hits.len() as f64
+                            };
+                            MarketPoint {
+                                price: round_price(price),
+                                volume,
+                            }
+                        })
+                    })
+                    .collect()
+            });
             Some(Point {
                 hour: day,
-                chaos: round6(median(ps.iter().map(|p| p.chaos).collect())?),
-                low: round6(median(ps.iter().map(|p| p.low).collect())?),
-                high: round6(median(ps.iter().map(|p| p.high).collect())?),
+                chaos: round_price(median(ps.iter().map(|p| p.chaos).collect())?),
+                low: round_price(median(ps.iter().map(|p| p.low).collect())?),
+                high: round_price(median(ps.iter().map(|p| p.high).collect())?),
                 volume: ps.iter().map(|p| p.volume).sum(),
                 vwap: {
                     let (paid, units) = ps
                         .iter()
                         .filter_map(|p| p.vwap.map(|v| (v * p.volume as f64, p.volume)))
                         .fold((0.0, 0), |(a, n), (v, k)| (a + v, n + k));
-                    (units > 0).then(|| round6(paid / units as f64))
+                    (units > 0).then(|| round_price(paid / units as f64))
                 },
+                markets,
             })
         })
         .collect()
@@ -866,6 +1023,17 @@ fn is_public_league(name: &str) -> bool {
 
 fn round6(x: f64) -> f64 {
     (x * 1e6).round() / 1e6
+}
+
+/// A converted price: six decimals at or above 1, six significant digits
+/// below, so a cheap item in divines (0.000111) keeps its digits.
+fn round_price(x: f64) -> f64 {
+    if x.abs() >= 1.0 || x == 0.0 {
+        round6(x)
+    } else {
+        let scale = 10f64.powi(6 - x.abs().log10().floor() as i32 - 1);
+        (x * scale).round() / scale
+    }
 }
 
 fn api_json<T: serde::Serialize>(body: T) -> Response {
@@ -1290,6 +1458,15 @@ mod tests {
             format!("/v1/history?item={DIVINE}&quote={DIVINE}"),
             format!("/v1/history?item={DIVINE}&quote="),
             format!("/v1/history?item={DIVINE}&bucket=week"),
+            format!("/v1/history?item={DIVINE}&unit="),
+            format!("/v1/history?item={DIVINE}&unit={CHAOS}"),
+            format!("/v1/history?item={DIVINE}&quote={EXALT}&unit={EXALT}"),
+            format!("/v1/history?item={DIVINE}&markets="),
+            format!("/v1/history?item={DIVINE}&markets={CHAOS}"),
+            format!("/v1/history?item={DIVINE}&markets={DIVINE}"),
+            format!("/v1/history?item={DIVINE}&markets={EXALT},{EXALT}"),
+            format!("/v1/history?item={DIVINE}&markets=a,b,c,d,e"),
+            format!("/v1/history?item={DIVINE}&quote={EXALT}&markets=a"),
         ] {
             let (status, json) = get_json(store_with_hours(2), &uri).await;
             assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
@@ -1355,6 +1532,7 @@ mod tests {
         .await;
         assert_eq!(status, StatusCode::OK);
         assert_eq!(json["quote"], DIVINE);
+        assert_eq!(json["unit"], DIVINE);
         let points = json["points"].as_array().unwrap();
         assert_eq!(points.len(), 1);
         assert_eq!(points[0]["chaos"], 3.0);
@@ -1370,7 +1548,10 @@ mod tests {
         )
         .await;
         assert_eq!(json["quote"], CHAOS);
+        assert_eq!(json["unit"], CHAOS);
+        assert_eq!(json["markets"], serde_json::json!([]));
         assert_eq!(json["points"][0]["chaos"], 160.0);
+        assert!(json["points"][0].get("markets").is_none());
 
         // A market that reported no volume has a price but no weighted one.
         let (_, json) = get_json(
@@ -1399,6 +1580,149 @@ mod tests {
         .await;
         assert_eq!(json["bucket"], "hour");
         assert_eq!(json["points"].as_array().unwrap().len(), 32 * 24);
+    }
+
+    const ITEM: &str = "Metadata/Items/Currency/CurrencyRerollRare2";
+
+    /// `item` traded for divines: `per_divine` items to one divine on both
+    /// ends of the band, `item_volume` items traded.
+    fn divine_market(item: &str, per_divine: i64, item_volume: i64) -> serde_json::Value {
+        serde_json::json!({
+            "league": "Covens",
+            "market_id": format!("{DIVINE}|{item}"),
+            "market_pair": [DIVINE, item],
+            "volume_traded": json_dict(&[(DIVINE, item_volume / per_divine), (item, item_volume)]),
+            "lowest_ratio": json_dict(&[(DIVINE, 1), (item, per_divine)]),
+            "highest_ratio": json_dict(&[(DIVINE, 1), (item, per_divine)]),
+        })
+    }
+
+    /// Three hours: the divine's chaos market trades in hours 0 and 1, the
+    /// item's divine market in hours 0 and 2, its chaos market in all three.
+    fn store_for_joins() -> ExchangeStore {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![
+                market("Covens", DIVINE, 100, 100, 10),
+                market("Covens", ITEM, 10, 10, 50),
+                divine_market(ITEM, 8, 80),
+            ],
+        );
+        record(
+            &mut store,
+            HOUR,
+            vec![
+                market("Covens", DIVINE, 200, 200, 10),
+                market("Covens", ITEM, 10, 10, 50),
+            ],
+        );
+        record(
+            &mut store,
+            2 * HOUR,
+            vec![
+                market("Covens", ITEM, 10, 10, 50),
+                divine_market(ITEM, 8, 80),
+            ],
+        );
+        store
+    }
+
+    #[tokio::test]
+    async fn history_converts_each_hour_with_that_hours_rate() {
+        let (status, json) = get_json(
+            store_for_joins(),
+            &format!("/v1/history?item={ITEM}&range=24h&unit={DIVINE}"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{json}");
+        assert_eq!(json["unit"], DIVINE);
+        let points = json["points"].as_array().unwrap();
+        // Hour 2 has no divine rate of its own: it is dropped, not priced
+        // with hour 1's.
+        assert_eq!(points.len(), 2, "{json}");
+        assert_eq!(points[0]["hour"], 0);
+        assert_eq!(points[0]["chaos"], 0.1);
+        assert_eq!(points[0]["vwap"], 0.1);
+        assert_eq!(points[1]["hour"], HOUR);
+        assert_eq!(points[1]["chaos"], 0.05);
+    }
+
+    #[tokio::test]
+    async fn history_joins_each_market_onto_the_same_hour() {
+        let (status, json) = get_json(
+            store_for_joins(),
+            &format!("/v1/history?item={ITEM}&range=24h&markets={DIVINE}"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{json}");
+        assert_eq!(json["markets"], serde_json::json!([DIVINE]));
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 3);
+        // 1/8 divine at hour 0's 100 chaos.
+        assert_eq!(points[0]["markets"][0]["price"], 12.5);
+        assert_eq!(points[0]["markets"][0]["volume"], 80);
+        // No divine market for the item in hour 1.
+        assert!(points[1]["markets"][0].is_null());
+        // A divine market in hour 2 but no divine rate that hour.
+        assert!(points[2]["markets"][0].is_null());
+
+        // In divines the divine market reads as its own rate, still joined
+        // only where the divine's chaos rate exists.
+        let (_, json) = get_json(
+            store_for_joins(),
+            &format!("/v1/history?item={ITEM}&range=24h&unit={DIVINE}&markets={DIVINE}"),
+        )
+        .await;
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 2);
+        assert_eq!(points[0]["markets"][0]["price"], 0.125);
+        assert!(points[1]["markets"][0].is_null());
+    }
+
+    #[tokio::test]
+    async fn history_days_weigh_joined_hours_not_daily_rates() {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        // Hour 0: 1/8 divine at 100 chaos = 12.5 chaos, 80 items.
+        record(
+            &mut store,
+            0,
+            vec![
+                market("Covens", DIVINE, 100, 100, 10),
+                market("Covens", ITEM, 10, 10, 50),
+                divine_market(ITEM, 8, 80),
+            ],
+        );
+        // Hour 1: 1/4 divine at 200 chaos = 50 chaos, 40 items.
+        record(
+            &mut store,
+            HOUR,
+            vec![
+                market("Covens", DIVINE, 200, 200, 30),
+                market("Covens", ITEM, 10, 10, 50),
+                divine_market(ITEM, 4, 40),
+            ],
+        );
+        let (_, json) = get_json(
+            store,
+            &format!("/v1/history?item={ITEM}&range=24h&bucket=day&markets={DIVINE}"),
+        )
+        .await;
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 1);
+        // (12.5 * 80 + 50 * 40) / 120. The day's divine rate (175) times the
+        // day's divine price (20 / 120) would say 29.17.
+        assert_eq!(points[0]["markets"][0]["price"], 25.0);
+        assert_eq!(points[0]["markets"][0]["volume"], 120);
+    }
+
+    #[test]
+    fn converted_prices_keep_six_significant_digits() {
+        assert_eq!(round_price(0.000_111_234_567), 0.000_111_235);
+        assert_eq!(round_price(0.5), 0.5);
+        assert_eq!(round_price(1_234.567_891_23), 1_234.567_891);
+        assert_eq!(round_price(0.0), 0.0);
     }
 
     #[tokio::test]

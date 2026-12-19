@@ -400,7 +400,7 @@ client; every other path there sits behind an Anubis browser challenge.
 GET /v1/leagues                          public leagues in the newest stored hour
 GET /v1/prices?league=&hours=&item=      hourly chaos prices per item
 GET /v1/overview?league=                 every item's latest price, 24h/7d change, 7-day sparkline
-GET /v1/history?league=&item=&range=&quote=&bucket=
+GET /v1/history?league=&item=&range=&quote=&bucket=&unit=&markets=
                                          one item's chart series: range 24h, 7d (default), 30d or all
 ```
 
@@ -439,6 +439,20 @@ volume (`"bucket": "day"`). `bucket=hour|day` forces either. `quote` prices the
 item in its market against another item instead of chaos (e.g. the Divine Orb
 or Exalted Orb path); the point fields keep their names and the response echoes
 `quote`.
+
+`unit` and `markets` join other markets onto the item's chaos market hour by
+hour. GGG's feed is hourly, so a price's own hour is the finest time there is,
+and every conversion uses rates from that same hour and league; nothing is
+carried over from another hour. `unit=<currency>` expresses the point prices
+in that currency: each hour divides by the currency's chaos rate in that hour
+(its `vwap`, else its midpoint), and an hour without one is dropped.
+`markets=<currency>[,<currency>…]` (up to four) adds `markets` to each point,
+in the order asked: the item's rate in that market times the market currency's
+chaos rate, both in that hour, in `unit`; `null` where either did not trade.
+Daily points aggregate the joined hours (each market's price weighted by its
+volume), never a day's rate times a day's price. Both need the chaos `quote`;
+the response echoes `unit` and `markets`. Converted prices below 1 keep six
+significant digits.
 
 Private leagues (GGG names them `<name> (PL<digits>)`) are never listed and are
 answered with the same 404 as a league that does not exist. Responses carry
