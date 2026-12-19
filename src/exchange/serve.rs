@@ -1,5 +1,6 @@
 //! The long-running mode: collect an hour, sleep until the next boundary, and
-//! serve `/metrics`, `/healthz` and the read-only `/v1` price API meanwhile.
+//! serve `/metrics`, `/healthz`, the read-only `/v1` price API and the charts
+//! page at `/` meanwhile.
 //!
 //! The walk runs on its own OS thread with the only writing connection. HTTP
 //! handlers share one read-only connection: `rusqlite::Connection` is `Send`
@@ -13,12 +14,13 @@ use crate::exchange::{HOUR, Realm};
 use anyhow::{Context, Result, bail};
 use axum::Json;
 use axum::Router;
+use axum::body::Bytes;
 use axum::extract::rejection::QueryRejection;
-use axum::extract::{Query, State};
+use axum::extract::{Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -42,6 +44,60 @@ const MAX_HOURS: u32 = 168;
 
 /// The data changes once an hour; a minute of caching absorbs bursts.
 const API_CACHE: &str = "public, max-age=60";
+
+const DAY: i64 = 24 * HOUR;
+
+/// `/history?range=all` switches from hourly points to daily medians once the
+/// item's history is longer than this: a month of hours is as much as a chart
+/// can show point by point.
+const HOURLY_SPAN: i64 = 30 * DAY;
+
+/// `/overview` sparkline: 28 buckets of six hours, the last seven days.
+const SPARK_BUCKET: i64 = 6 * HOUR;
+const SPARK_POINTS: i64 = 28;
+
+/// A change needs a reference price no older than this before its target time;
+/// an item that did not trade then has no change rather than a stale one.
+const CHANGE_SLACK: i64 = 6 * HOUR;
+
+/// The page and its scripts are compiled in, so the binary stays the whole
+/// deployment.
+const INDEX_HTML: &str = include_str!("web/index.html");
+const APP_JS: &str = include_str!("web/app.js");
+const APP_CSS: &str = include_str!("web/app.css");
+const UPLOT_JS: &str = include_str!("web/uPlot.iife.min.js");
+const UPLOT_CSS: &str = include_str!("web/uPlot.min.css");
+
+/// Everything the page needs is same-origin: its own scripts and the `/v1` API.
+const PAGE_CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self'; \
+    img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; \
+    frame-ancestors 'none'";
+
+/// The page links its assets as `?v=<hash of their contents>`, so a deploy
+/// changes every URL and an asset may be cached for as long as it exists.
+const ASSET_CACHE: &str = "public, max-age=31536000, immutable";
+
+const ASSET_VERSION: u64 = fnv1a(&[APP_JS, APP_CSS, UPLOT_JS, UPLOT_CSS]);
+
+static INDEX: std::sync::LazyLock<String> =
+    std::sync::LazyLock::new(|| INDEX_HTML.replace("{{v}}", &format!("{ASSET_VERSION:016x}")));
+
+/// FNV-1a over the assets, at compile time: a cache key, not a checksum.
+const fn fnv1a(parts: &[&str]) -> u64 {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    let mut i = 0;
+    while i < parts.len() {
+        let bytes = parts[i].as_bytes();
+        let mut j = 0;
+        while j < bytes.len() {
+            hash ^= bytes[j] as u64;
+            hash = hash.wrapping_mul(0x0100_0000_01b3);
+            j += 1;
+        }
+        i += 1;
+    }
+    hash
+}
 
 pub struct ServeOptions {
     pub db: PathBuf,
@@ -100,13 +156,7 @@ pub fn run(opts: ServeOptions) -> Result<()> {
             walk_loop(writer, base, user_agent, start, pace, raw_dir, errors)
         });
     }
-    let app = Arc::new(App {
-        store: Mutex::new(reader),
-        errors,
-        started_at,
-        realm,
-        api_prefix,
-    });
+    let app = Arc::new(App::new(reader, errors, started_at, realm, api_prefix));
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
@@ -187,6 +237,29 @@ struct App {
     started_at: i64,
     realm: Realm,
     api_prefix: String,
+    /// Rendered `/overview` bodies by league, with the newest hour each was
+    /// built from. The data only changes when an hour lands, and one overview
+    /// reads a week of every item.
+    overviews: Mutex<HashMap<String, (i64, Bytes)>>,
+}
+
+impl App {
+    fn new(
+        store: ExchangeStore,
+        errors: Arc<AtomicU64>,
+        started_at: i64,
+        realm: Realm,
+        api_prefix: String,
+    ) -> Self {
+        Self {
+            store: Mutex::new(store),
+            errors,
+            started_at,
+            realm,
+            api_prefix,
+            overviews: Mutex::new(HashMap::new()),
+        }
+    }
 }
 
 type Shared = Arc<App>;
@@ -194,10 +267,14 @@ type Shared = Arc<App>;
 fn router(app: Shared) -> Router {
     let prefix = app.api_prefix.clone();
     Router::new()
+        .route("/", get(index_route))
+        .route("/assets/{name}", get(asset_route))
         .route("/metrics", get(metrics_route))
         .route("/healthz", get(healthz_route))
         .route(&format!("{prefix}/leagues"), get(leagues_route))
         .route(&format!("{prefix}/prices"), get(prices_route))
+        .route(&format!("{prefix}/overview"), get(overview_route))
+        .route(&format!("{prefix}/history"), get(history_route))
         .fallback(not_found)
         .layer(tower_http::compression::CompressionLayer::new())
         .with_state(app)
@@ -266,6 +343,38 @@ async fn not_found() -> Response {
     json_error(StatusCode::NOT_FOUND, "not found")
 }
 
+async fn index_route() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "text/html; charset=utf-8"),
+            (header::CACHE_CONTROL, "no-cache"),
+            (header::CONTENT_SECURITY_POLICY, PAGE_CSP),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        INDEX.as_str(),
+    )
+        .into_response()
+}
+
+async fn asset_route(Path(name): Path<String>) -> Response {
+    let (content_type, body) = match name.as_str() {
+        "app.js" => ("text/javascript; charset=utf-8", APP_JS),
+        "app.css" => ("text/css; charset=utf-8", APP_CSS),
+        "uPlot.iife.min.js" => ("text/javascript; charset=utf-8", UPLOT_JS),
+        "uPlot.min.css" => ("text/css; charset=utf-8", UPLOT_CSS),
+        _ => return not_found().await,
+    };
+    (
+        [
+            (header::CONTENT_TYPE, content_type),
+            (header::CACHE_CONTROL, ASSET_CACHE),
+            (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+        ],
+        body,
+    )
+        .into_response()
+}
+
 #[derive(serde::Serialize)]
 struct Point {
     hour: i64,
@@ -312,6 +421,90 @@ struct PricesQuery {
     item: Option<String>,
 }
 
+#[derive(serde::Deserialize)]
+struct OverviewQuery {
+    league: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct OverviewItem {
+    item: String,
+    /// The item's newest stored hour, which can trail the league's.
+    hour: i64,
+    chaos: f64,
+    low: f64,
+    high: f64,
+    volume_24h: i64,
+    /// Fractional change of the midpoint, e.g. `0.05` for +5%.
+    change_24h: Option<f64>,
+    change_7d: Option<f64>,
+    /// Median midpoint per six-hour bucket over the last seven days, oldest
+    /// first; `null` where the item did not trade.
+    spark: Vec<Option<f64>>,
+}
+
+#[derive(serde::Serialize)]
+struct OverviewResponse {
+    league: String,
+    generated_at: i64,
+    newest_hour: i64,
+    spark_bucket: i64,
+    items: Vec<OverviewItem>,
+}
+
+#[derive(serde::Deserialize, Clone, Copy)]
+enum HistoryRange {
+    #[serde(rename = "24h")]
+    Day,
+    #[serde(rename = "7d")]
+    Week,
+    #[serde(rename = "30d")]
+    Month,
+    #[serde(rename = "all")]
+    All,
+}
+
+impl HistoryRange {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Day => "24h",
+            Self::Week => "7d",
+            Self::Month => "30d",
+            Self::All => "all",
+        }
+    }
+
+    /// The window in hours; `None` for the whole history.
+    fn hours(self) -> Option<i64> {
+        match self {
+            Self::Day => Some(24),
+            Self::Week => Some(168),
+            Self::Month => Some(720),
+            Self::All => None,
+        }
+    }
+}
+
+#[derive(serde::Deserialize)]
+struct HistoryQuery {
+    league: Option<String>,
+    item: Option<String>,
+    range: Option<HistoryRange>,
+}
+
+#[derive(serde::Serialize)]
+struct HistoryResponse {
+    league: String,
+    item: String,
+    generated_at: i64,
+    newest_hour: i64,
+    range: &'static str,
+    /// `hour` or `day`: what each point's `hour` (its bucket start) spans.
+    bucket: &'static str,
+    /// Oldest first, unlike `/prices`: this is what a chart consumes.
+    points: Vec<Point>,
+}
+
 async fn leagues_route(State(app): State<Shared>) -> Response {
     with_store(app, |_, store| {
         let Some(newest) = store.newest_hour()? else {
@@ -347,17 +540,23 @@ async fn prices_route(
     .await
 }
 
-fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -> Result<Response> {
+/// The newest stored hour and the league a request names, or the realm's
+/// default; `Err` is the response to send instead.
+fn resolve_league(
+    store: &ExchangeStore,
+    requested: Option<String>,
+    realm: Realm,
+) -> Result<std::result::Result<(i64, String), Response>> {
     let Some(newest) = store.newest_hour()? else {
-        return Ok(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data"));
+        return Ok(Err(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data")));
     };
     let leagues = public_leagues(store, newest)?;
-    let league = match query.league {
+    let league = match requested {
         // A private league is answered exactly like a missing one, so its name
         // cannot be probed for.
         Some(name) => {
             if !leagues.iter().any(|(l, _)| *l == name) {
-                return Ok(json_error(StatusCode::NOT_FOUND, "unknown league"));
+                return Ok(Err(json_error(StatusCode::NOT_FOUND, "unknown league")));
             }
             name
         }
@@ -367,15 +566,20 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
             .or(leagues.first())
         {
             Some((l, _)) => l.clone(),
-            None => return Ok(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data")),
+            None => return Ok(Err(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data"))),
         },
+    };
+    Ok(Ok((newest, league)))
+}
+
+fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -> Result<Response> {
+    let (newest, league) = match resolve_league(store, query.league, realm)? {
+        Ok(found) => found,
+        Err(response) => return Ok(response),
     };
     let from = newest - (i64::from(hours) - 1) * HOUR;
     let mut series: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-    for row in store.prices_range(&league, from, newest)? {
-        if query.item.as_ref().is_some_and(|item| *item != row.item) {
-            continue;
-        }
+    for row in store.prices_range(&league, from, newest, query.item.as_deref())? {
         // Rows arrive newest hour first, so each series does too.
         series.entry(row.item).or_default().push(Point {
             hour: row.hour,
@@ -397,6 +601,198 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
             .map(|(item, points)| ItemSeries { item, points })
             .collect(),
     }))
+}
+
+async fn overview_route(
+    State(app): State<Shared>,
+    query: Result<Query<OverviewQuery>, QueryRejection>,
+) -> Response {
+    let Ok(Query(query)) = query else {
+        return json_error(StatusCode::BAD_REQUEST, "invalid query");
+    };
+    with_store(app, move |app, store| {
+        let (newest, league) = match resolve_league(store, query.league, app.realm)? {
+            Ok(found) => found,
+            Err(response) => return Ok(response),
+        };
+        let mut cache = app.overviews.lock().unwrap_or_else(PoisonError::into_inner);
+        let body = match cache.get(&league) {
+            Some((hour, body)) if *hour == newest => body.clone(),
+            _ => {
+                let body = Bytes::from(serde_json::to_vec(&overview(store, &league, newest)?)?);
+                cache.insert(league, (newest, body.clone()));
+                body
+            }
+        };
+        Ok((
+            [
+                (header::CONTENT_TYPE, "application/json"),
+                (header::CACHE_CONTROL, API_CACHE),
+            ],
+            body,
+        )
+            .into_response())
+    })
+    .await
+}
+
+/// Every chaos-quoted item of `league` over the week ending at `newest`.
+fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<OverviewResponse> {
+    // One hour past a week, so the 7d change has its reference hour.
+    let from = newest - 7 * DAY;
+    let mut series: BTreeMap<String, Vec<Point>> = BTreeMap::new();
+    for row in store.prices_range(league, from, newest, None)? {
+        series.entry(row.item).or_default().push(Point {
+            hour: row.hour,
+            chaos: row.chaos_mid,
+            low: row.chaos_low,
+            high: row.chaos_high,
+            volume: row.volume,
+        });
+    }
+    let items = series
+        .into_iter()
+        .filter_map(|(item, points)| {
+            // Newest first, as prices_range returns them.
+            let latest = points.first()?;
+            let spark = (0..SPARK_POINTS)
+                .map(|i| {
+                    let end = newest - (SPARK_POINTS - 1 - i) * SPARK_BUCKET;
+                    let start = end - SPARK_BUCKET + HOUR;
+                    let mids: Vec<f64> = points
+                        .iter()
+                        .filter(|p| p.hour >= start && p.hour <= end)
+                        .map(|p| p.chaos)
+                        .collect();
+                    median(mids).map(round6)
+                })
+                .collect();
+            Some(OverviewItem {
+                hour: latest.hour,
+                chaos: round6(latest.chaos),
+                low: round6(latest.low),
+                high: round6(latest.high),
+                volume_24h: points
+                    .iter()
+                    .filter(|p| p.hour > newest - DAY)
+                    .map(|p| p.volume)
+                    .sum(),
+                change_24h: change(&points, DAY),
+                change_7d: change(&points, 7 * DAY),
+                spark,
+                item,
+            })
+        })
+        .collect();
+    Ok(OverviewResponse {
+        league: league.to_string(),
+        generated_at: crate::store::unix_now(),
+        newest_hour: newest,
+        spark_bucket: SPARK_BUCKET,
+        items,
+    })
+}
+
+/// The newest midpoint against the one `ago` seconds before it. `points` are
+/// newest first.
+fn change(points: &[Point], ago: i64) -> Option<f64> {
+    let latest = points.first()?;
+    let target = latest.hour - ago;
+    let reference = points.iter().find(|p| p.hour <= target)?;
+    if target - reference.hour > CHANGE_SLACK || reference.chaos <= 0.0 {
+        return None;
+    }
+    Some(round6(latest.chaos / reference.chaos - 1.0))
+}
+
+async fn history_route(
+    State(app): State<Shared>,
+    query: Result<Query<HistoryQuery>, QueryRejection>,
+) -> Response {
+    let Ok(Query(query)) = query else {
+        return json_error(StatusCode::BAD_REQUEST, "invalid query");
+    };
+    let Some(item) = query.item.clone().filter(|i| !i.is_empty()) else {
+        return json_error(StatusCode::BAD_REQUEST, "item is required");
+    };
+    let range = query.range.unwrap_or(HistoryRange::Week);
+    with_store(app, move |app, store| {
+        let (newest, league) = match resolve_league(store, query.league, app.realm)? {
+            Ok(found) => found,
+            Err(response) => return Ok(response),
+        };
+        let from = match range.hours() {
+            Some(hours) => newest - (hours - 1) * HOUR,
+            None => 0,
+        };
+        let mut points: Vec<Point> = store
+            .prices_range(&league, from, newest, Some(&item))?
+            .into_iter()
+            .rev()
+            .map(|row| Point {
+                hour: row.hour,
+                chaos: round6(row.chaos_mid),
+                low: round6(row.chaos_low),
+                high: round6(row.chaos_high),
+                volume: row.volume,
+            })
+            .collect();
+        let span = match (points.first(), points.last()) {
+            (Some(first), Some(last)) => last.hour - first.hour,
+            _ => 0,
+        };
+        let bucket = if span > HOURLY_SPAN {
+            points = daily(points);
+            "day"
+        } else {
+            "hour"
+        };
+        Ok(api_json(HistoryResponse {
+            league,
+            item,
+            generated_at: crate::store::unix_now(),
+            newest_hour: newest,
+            range: range.name(),
+            bucket,
+            points,
+        }))
+    })
+    .await
+}
+
+/// Hourly points (oldest first) as one point per UTC day: the median low, mid
+/// and high, so a single odd hour cannot spike a day, and the summed volume.
+fn daily(points: Vec<Point>) -> Vec<Point> {
+    let mut days: BTreeMap<i64, Vec<Point>> = BTreeMap::new();
+    for p in points {
+        days.entry(p.hour - p.hour.rem_euclid(DAY))
+            .or_default()
+            .push(p);
+    }
+    days.into_iter()
+        .filter_map(|(day, ps)| {
+            Some(Point {
+                hour: day,
+                chaos: round6(median(ps.iter().map(|p| p.chaos).collect())?),
+                low: round6(median(ps.iter().map(|p| p.low).collect())?),
+                high: round6(median(ps.iter().map(|p| p.high).collect())?),
+                volume: ps.iter().map(|p| p.volume).sum(),
+            })
+        })
+        .collect()
+}
+
+fn median(mut xs: Vec<f64>) -> Option<f64> {
+    if xs.is_empty() {
+        return None;
+    }
+    xs.sort_by(f64::total_cmp);
+    let mid = xs.len() / 2;
+    Some(if xs.len().is_multiple_of(2) {
+        (xs[mid - 1] + xs[mid]) / 2.0
+    } else {
+        xs[mid]
+    })
 }
 
 /// The newest hour's leagues, busiest first, without private ones.
@@ -526,13 +922,13 @@ mod tests {
         api_prefix: &str,
         uri: &str,
     ) -> (StatusCode, Response) {
-        let app = Arc::new(App {
-            store: Mutex::new(store),
-            errors: Arc::new(AtomicU64::new(0)),
-            started_at: 0,
+        let app = Arc::new(App::new(
+            store,
+            Arc::new(AtomicU64::new(0)),
+            0,
             realm,
-            api_prefix: api_prefix.to_string(),
-        });
+            api_prefix.to_string(),
+        ));
         let response = router(app)
             .oneshot(Request::get(uri).body(Body::empty()).unwrap())
             .await
@@ -794,6 +1190,242 @@ mod tests {
         let (status, response) = get(ExchangeStore::open_memory().unwrap(), "/healthz").await;
         assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
         assert_eq!(body(response).await, b"stale\n");
+    }
+
+    /// One market with the item first and chaos second: the order GGG uses
+    /// whenever the item's id sorts before chaos.
+    fn market_item_first(league: &str, item: &str, chaos: i64, volume: i64) -> serde_json::Value {
+        serde_json::json!({
+            "league": league,
+            "market_id": format!("{item}|{CHAOS}"),
+            "market_pair": [item, CHAOS],
+            "volume_traded": json_dict(&[(item, volume), (CHAOS, volume * chaos)]),
+            "lowest_ratio": json_dict(&[(item, 1), (CHAOS, chaos)]),
+            "highest_ratio": json_dict(&[(item, 1), (CHAOS, chaos)]),
+        })
+    }
+
+    #[tokio::test]
+    async fn history_is_hourly_and_oldest_first() {
+        let (status, json) = get_json(
+            store_with_hours(30),
+            &format!("/v1/history?item={DIVINE}&range=24h"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let newest = 29 * HOUR;
+        assert_eq!(json["item"], DIVINE);
+        assert_eq!(json["league"], "Covens");
+        assert_eq!(json["range"], "24h");
+        assert_eq!(json["bucket"], "hour");
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 24);
+        assert_eq!(points[0]["hour"], newest - 23 * HOUR);
+        assert_eq!(points[23]["hour"], newest);
+        assert_eq!(points[0]["chaos"], 160.0);
+    }
+
+    #[tokio::test]
+    async fn history_defaults_to_a_week() {
+        let (_, json) =
+            get_json(store_with_hours(200), &format!("/v1/history?item={DIVINE}")).await;
+        assert_eq!(json["range"], "7d");
+        assert_eq!(json["points"].as_array().unwrap().len(), 168);
+    }
+
+    #[tokio::test]
+    async fn history_needs_an_item_and_a_known_range() {
+        for uri in [
+            "/v1/history".to_string(),
+            "/v1/history?item=".to_string(),
+            format!("/v1/history?item={DIVINE}&range=1y"),
+        ] {
+            let (status, json) = get_json(store_with_hours(2), &uri).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
+            assert!(json["error"].is_string(), "{uri}: {json}");
+        }
+    }
+
+    #[tokio::test]
+    async fn history_of_everything_is_daily_past_a_month() {
+        // 32 whole days of hourly points: past the 30-day hourly span.
+        let (status, json) = get_json(
+            store_with_hours(32 * 24),
+            &format!("/v1/history?item={DIVINE}&range=all"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(json["bucket"], "day");
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 32);
+        assert_eq!(points[1]["hour"], DAY);
+        assert_eq!(points[1]["low"], 150.0);
+        assert_eq!(points[1]["chaos"], 160.0);
+        assert_eq!(points[1]["high"], 170.0);
+        assert_eq!(points[1]["volume"], 240);
+    }
+
+    #[tokio::test]
+    async fn history_of_a_short_life_stays_hourly() {
+        let (_, json) = get_json(
+            store_with_hours(48),
+            &format!("/v1/history?item={DIVINE}&range=all"),
+        )
+        .await;
+        assert_eq!(json["bucket"], "hour");
+        assert_eq!(json["points"].as_array().unwrap().len(), 48);
+    }
+
+    #[tokio::test]
+    async fn history_finds_markets_with_chaos_on_either_side() {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![market_item_first("Covens", EXALT, 12, 5)],
+        );
+        let (_, json) = get_json(store, &format!("/v1/history?item={EXALT}&range=24h")).await;
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 1);
+        assert_eq!(points[0]["chaos"], 12.0);
+        assert_eq!(points[0]["volume"], 5);
+    }
+
+    /// A week and an hour of Divine at `100 + hours` chaos, so every change
+    /// and bucket has a known answer, plus an Exalt seen only in the newest
+    /// hour.
+    fn store_for_overview() -> ExchangeStore {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        for h in 0..=168 {
+            let mut markets = vec![market("Covens", DIVINE, 100 + h, 100 + h, 10)];
+            if h == 168 {
+                markets.push(market("Covens", EXALT, 12, 12, 7));
+            }
+            record(&mut store, h * HOUR, markets);
+        }
+        store
+    }
+
+    #[tokio::test]
+    async fn overview_summarises_each_item() {
+        let (status, json) = get_json(store_for_overview(), "/v1/overview").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(json["league"], "Covens");
+        assert_eq!(json["newest_hour"], 168 * HOUR);
+        assert_eq!(json["spark_bucket"], 6 * HOUR);
+        let items = json["items"].as_array().unwrap();
+        assert_eq!(items.len(), 2);
+
+        let divine = items.iter().find(|i| i["item"] == DIVINE).unwrap();
+        assert_eq!(divine["hour"], 168 * HOUR);
+        assert_eq!(divine["chaos"], 268.0);
+        assert_eq!(divine["volume_24h"], 240);
+        assert_eq!(divine["change_24h"], round6(268.0 / 244.0 - 1.0));
+        assert_eq!(divine["change_7d"], round6(268.0 / 100.0 - 1.0));
+        let spark = divine["spark"].as_array().unwrap();
+        assert_eq!(spark.len(), 28);
+        // First bucket: hours 1..=6, prices 101..=106.
+        assert_eq!(spark[0], 103.5);
+        // Last bucket: hours 163..=168, prices 263..=268.
+        assert_eq!(spark[27], 265.5);
+
+        // Seen once: a price and volume, but nothing to compare against.
+        let exalt = items.iter().find(|i| i["item"] == EXALT).unwrap();
+        assert_eq!(exalt["chaos"], 12.0);
+        assert_eq!(exalt["volume_24h"], 7);
+        assert!(exalt["change_24h"].is_null());
+        assert!(exalt["change_7d"].is_null());
+        let spark = exalt["spark"].as_array().unwrap();
+        assert!(spark[..27].iter().all(serde_json::Value::is_null));
+        assert_eq!(spark[27], 12.0);
+    }
+
+    #[tokio::test]
+    async fn overview_hides_private_leagues() {
+        let (status, json) = get_json(store_for_overview(), "/v1/overview?league=Nope").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(json["error"], "unknown league");
+    }
+
+    #[tokio::test]
+    async fn overview_is_rebuilt_when_an_hour_lands() {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(&mut store, 0, vec![market("Covens", DIVINE, 100, 100, 1)]);
+        let app = Arc::new(App::new(
+            store,
+            Arc::new(AtomicU64::new(0)),
+            0,
+            Realm::Poe1,
+            "/v1".to_string(),
+        ));
+        let fetch = |app: Shared| async move {
+            let response = router(app)
+                .oneshot(Request::get("/v1/overview").body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            json_of(response).await
+        };
+        assert_eq!(fetch(Arc::clone(&app)).await["items"][0]["chaos"], 100.0);
+        // A new hour invalidates the cached body.
+        {
+            let mut writer = app.store.lock().unwrap();
+            record(
+                &mut writer,
+                HOUR,
+                vec![market("Covens", DIVINE, 120, 120, 1)],
+            );
+        }
+        let json = fetch(Arc::clone(&app)).await;
+        assert_eq!(json["newest_hour"], HOUR);
+        assert_eq!(json["items"][0]["chaos"], 120.0);
+    }
+
+    #[tokio::test]
+    async fn the_page_is_served_at_the_root_with_a_strict_policy() {
+        let (status, response) = get(store_with_one_hour(), "/").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            response.headers()[header::CONTENT_TYPE],
+            "text/html; charset=utf-8"
+        );
+        let csp = response.headers()[header::CONTENT_SECURITY_POLICY]
+            .to_str()
+            .unwrap()
+            .to_string();
+        assert!(csp.contains("script-src 'self'"), "{csp}");
+        let html = String::from_utf8(body(response).await).unwrap();
+        let versioned = format!("/assets/app.js?v={ASSET_VERSION:016x}");
+        assert!(html.contains(&versioned), "{html}");
+        assert!(!html.contains("{{v}}"), "{html}");
+
+        for (path, content_type) in [
+            ("/assets/app.js", "text/javascript; charset=utf-8"),
+            ("/assets/app.css", "text/css; charset=utf-8"),
+            (
+                "/assets/uPlot.iife.min.js",
+                "text/javascript; charset=utf-8",
+            ),
+            ("/assets/uPlot.min.css", "text/css; charset=utf-8"),
+        ] {
+            let (status, response) = get(store_with_one_hour(), path).await;
+            assert_eq!(status, StatusCode::OK, "{path}");
+            assert_eq!(
+                response.headers()[header::CONTENT_TYPE],
+                content_type,
+                "{path}"
+            );
+        }
+        let (status, _) = get(store_with_one_hour(), "/assets/../Cargo.toml").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        let (status, _) = get(store_with_one_hour(), "/assets/nope.js").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[test]
+    fn median_handles_odd_even_and_empty() {
+        assert_eq!(median(vec![3.0, 1.0, 2.0]), Some(2.0));
+        assert_eq!(median(vec![4.0, 1.0, 3.0, 2.0]), Some(2.5));
+        assert_eq!(median(vec![]), None);
     }
 
     #[tokio::test]

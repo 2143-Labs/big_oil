@@ -391,17 +391,20 @@ API serves.
 
 ### Currency exchange API
 
-`exchange serve` also answers two read-only JSON routes, published at
-`https://big-oil.john2143.com`. `/v1` is served directly to any client; every
-other path there sits behind an Anubis browser challenge.
+`exchange serve` also answers read-only JSON routes, published at
+`https://big-oil.john2143.com`: PoE1 under `/v1`, PoE2 under `/v1/poe2`
+(`--api-prefix`, served by its own collector). `/v1` is served directly to any
+client; every other path there sits behind an Anubis browser challenge.
 
 ```
 GET /v1/leagues                          public leagues in the newest stored hour
 GET /v1/prices?league=&hours=&item=      hourly chaos prices per item
+GET /v1/overview?league=                 every item's latest price, 24h/7d change, 7-day sparkline
+GET /v1/history?league=&item=&range=     one item's chart series: range 24h, 7d (default), 30d or all
 ```
 
-- `league` defaults to `Covens` (or the busiest public league when Covens is
-  absent); an unknown league is a 404.
+- `league` defaults to the realm's league (`Covens`, `Conquerors of Wraeclast`),
+  or the busiest public league when it is absent; an unknown league is a 404.
 - `hours` defaults to 24, at most 168. It counts *stored* hours back from the
   newest one, not the clock: a collector that is behind returns its last
   `hours` stored hours, and a missing hour simply has no point.
@@ -418,9 +421,31 @@ $ curl -s 'https://big-oil.john2143.com/v1/prices?hours=1&item=Metadata/Items/Cu
  "items":[{"item":"Metadata/Items/Currency/CurrencyModValues","points":[{"hour":1795042800,"chaos":115.5,"low":11.0,"high":220.0,"volume":45517}]}]}
 ```
 
+`/overview` has one entry per item seen in the last week: the newest point
+(`hour`, `chaos`, `low`, `high`), `volume_24h`, `change_24h`/`change_7d` as
+fractions (`null` when the item did not trade within six hours of the reference
+time), and `spark`, the median midpoint of each six-hour bucket (`null` where it
+did not trade). It is rebuilt only when a new hour is stored.
+
+`/history` returns points oldest first, hourly for `24h`/`7d`/`30d`. For `all`
+it stays hourly while the item's history spans at most 30 days and otherwise
+returns one point per UTC day: the median low, mid and high, and the day's total
+volume (`"bucket": "day"`).
+
 Private leagues (GGG names them `<name> (PL<digits>)`) are never listed and are
 answered with the same 404 as a league that does not exist. Responses carry
 `Cache-Control: public, max-age=60`.
+
+### Charts page
+
+`/` serves a page over those routes: pick PoE1 or PoE2 and a league, browse
+items by the first folder of their path (`Currency`, `DivinationCards`,
+`SoulCores`, …) with a filter box, then open an item for its chart (low–high
+band, midpoint, volume bars; 24h/7d/30d/all; chaos or divine; log scale).
+Items are shown by their raw game path. The page, its script and
+[uPlot](https://github.com/leeoniya/uPlot) (MIT, `src/exchange/web/`) are
+compiled into the binary; asset URLs carry a hash of their contents, so they are
+cached for a year and change on every deploy.
 
 ## Build
 
