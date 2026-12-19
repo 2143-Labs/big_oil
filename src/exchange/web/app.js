@@ -391,90 +391,56 @@
     );
 
     const unit = curUnit();
-    const params = { league: state.league, item, range: state.range };
-    // The chaos market sets the bucket; every other series is asked for the same one.
-    const hist = await api(state.realm, "/history", params);
-    if (mine !== seq) return;
-    const bucket = hist.bucket;
     const markets = state.compare
       ? state.realm.units.filter((q) => q !== "chaos" && UNITS[q].item !== item)
       : [];
-    // Chaos prices of every currency a series is converted through.
-    const rateItems = new Set(markets.map((q) => UNITS[q].item));
-    if (unit !== "chaos") rateItems.add(UNITS[unit].item);
-    const rateList = [...rateItems];
-    const [rateHists, direct] = await Promise.all([
-      Promise.all(rateList.map((r) => (r === item
-        ? hist
-        : api(state.realm, "/history", { ...params, item: r, bucket })))),
-      Promise.all(markets.map((q) => api(state.realm, "/history", { ...params, quote: UNITS[q].item, bucket }))),
-    ]);
+    // The server joins every series hour by hour: each converted price uses
+    // the rates of the hour it traded in, and an hour missing one is dropped.
+    const params = { league: state.league, item, range: state.range };
+    if (unit !== "chaos") params.unit = UNITS[unit].item;
+    if (markets.length) params.markets = markets.map((q) => UNITS[q].item).join(",");
+    const hist = await api(state.realm, "/history", params);
     if (mine !== seq) return;
-    const rates = new Map(rateList.map((r, i) => [r, rateAt(rateHists[i])]));
-    drawChart(chartBox, hist, item, rates, markets.map((q, i) => ({ quote: q, hist: direct[i] })));
+    drawChart(chartBox, hist, markets);
 
-    const empty = markets.filter((q, i) => !direct[i].points.length).map((q) => UNITS[q].label);
-    note.textContent = (bucket === "day"
+    const empty = markets.filter((q, i) => !hist.points.some((p) => p.markets && p.markets[i])).map((q) => UNITS[q].label);
+    note.textContent = (hist.bucket === "day"
       ? "Daily medians of the hourly low, mid and high; volume is the day's total."
       : "Hourly low–high band and midpoint; bars are volume traded.")
-      + (unit !== "chaos" ? ` ${UNITS[unit].label} prices use the ${UNITS[unit].orb}'s traded chaos rate at each point.` : "")
+      + (unit !== "chaos" ? ` ${UNITS[unit].label} prices divide each hour by the ${UNITS[unit].orb}'s traded chaos rate in that same hour.` : "")
       + (markets.length
-        ? " Compare: the item's volume-weighted price in each market it trades in, converted through that hour's traded chaos rates;"
+        ? " Compare: each hour, the item's traded rate in each market times that market currency's traded chaos rate in the same hour;"
+          + (hist.bucket === "day" ? " each day weights its joined hours by volume;" : "")
           + " the band is still the chaos market's low–high, and the hover shows each market against the chaos one."
           + (empty.length ? ` No ${empty.join(" or ")} market for this item in this range.` : "")
         : "");
   }
 
-  /// A currency's chaos price at or before `t`, from its own history.
-  function rateAt(series) {
-    if (!series || !series.points.length) return () => null;
-    const pts = series.points;
-    return (t) => {
-      let lo = 0, hi = pts.length - 1, best = 0;
-      while (lo <= hi) {
-        const m = (lo + hi) >> 1;
-        if (pts[m].hour <= t) { best = m; lo = m + 1; } else hi = m - 1;
-      }
-      return rateOf(pts[best]);
-    };
-  }
-
-  /// `rates` maps a currency item to its chaos price at a time; `others` are
-  /// the item's other markets ({quote, hist}), priced in their quote currency.
-  function drawChart(box, hist, item, rates, others) {
+  /// `hist` comes from `/history`, already in the display unit; `markets` are
+  /// the quote currencies its points' `markets` entries follow.
+  function drawChart(box, hist, markets) {
     destroyChart();
     const pts = hist.points;
-    if (!pts.length && !others.some((o) => o.hist.points.length)) {
+    if (!pts.length) {
       box.replaceChildren(el("p", { class: "status", text: "No trades in this range." }));
       return;
     }
     const unit = curUnit();
-    // Chaos at time t into the display currency.
-    const toUnit = (x, t) => {
-      if (x == null || unit === "chaos") return x;
-      const r = rates.get(UNITS[unit].item)(t);
-      return r ? x / r : null;
-    };
-    // Every hour any series traded, so the overlays line up on one axis.
-    const byHour = (series) => new Map(series.points.map((p) => [p.hour, p]));
-    const main = byHour(hist);
-    const extra = others.map((o) => ({ ...o, at: byHour(o.hist), rate: rates.get(UNITS[o.quote].item) }));
-    const xs = [...new Set([...main.keys(), ...extra.flatMap((o) => [...o.at.keys()])])].sort((a, b) => a - b);
+    const extra = markets.map((quote) => ({ quote }));
     // Comparing markets compares what traded in each: their weighted rates.
     const weighted = extra.length > 0;
-    const hi = [], mid = [], lo = [], vol = [];
+    const xs = [], hi = [], mid = [], lo = [], vol = [];
     const lines = extra.map(() => []);
-    for (const t of xs) {
-      const p = main.get(t);
-      hi.push(p ? toUnit(p.high, t) : null);
-      mid.push(p ? toUnit(weighted ? rateOf(p) : p.chaos, t) : null);
-      lo.push(p ? toUnit(p.low, t) : null);
-      let v = p ? p.volume : 0;
+    for (const p of pts) {
+      xs.push(p.hour);
+      hi.push(p.high);
+      mid.push(weighted ? rateOf(p) : p.chaos);
+      lo.push(p.low);
+      let v = p.volume;
       extra.forEach((o, i) => {
-        const q = o.at.get(t);
-        const r = q && o.rate(t);
-        lines[i].push(q && r ? toUnit(rateOf(q) * r, t) : null);
-        if (q) v += q.volume;
+        const m = p.markets && p.markets[i];
+        lines[i].push(m ? m.price : null);
+        if (m) v += m.volume;
       });
       vol.push(v);
     }
