@@ -432,6 +432,14 @@ fractions (`null` when the item did not trade within six hours of the reference
 time), and `spark`, the median midpoint of each six-hour bucket (`null` where it
 did not trade). It is rebuilt only when a new hour is stored.
 
+`gold_fee` is the gold the exchange charges per unit of the item an order buys
+(Chaos Orb 160, Exalted Orb 120, Divine Orb 800). GGG's feed does not carry it,
+so it is a static table, `src/exchange/gold_fees_poe2.json`, taken from
+[poe2db's Currency Exchange page](https://poe2db.tw/us/Currency_Exchange) with
+names mapped to item ids through [RePoE](https://repoe-fork.github.io/poe2/).
+Refresh it when a patch changes the fees. It is `null` for items missing from
+the table and for every PoE1 item.
+
 `/history` returns points oldest first, hourly for `24h`/`7d`/`30d`. For `all`
 it stays hourly while the item's history spans at most 30 days and otherwise
 returns one point per UTC day: the median low, mid and high, and the day's total

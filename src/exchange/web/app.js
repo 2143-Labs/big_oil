@@ -111,6 +111,12 @@
     return x < 1 ? `${fmtPrice(1 / x)} : 1${unitSuffix()}` : `1 : ${fmtPrice(x)}${unitSuffix()}`;
   }
   const fmtInt = (n) => (n == null ? "—" : Math.round(n).toLocaleString());
+  /// The exchange's gold fee per unit bought, and per 1 display unit of value bought.
+  const fmtGold = (fee) => (fee == null ? "—" : `${fmtInt(fee)} g`);
+  function fmtGoldPerValue(fee, price) {
+    if (fee == null || price == null || !(price > 0)) return null;
+    return `${fmtPrice(fee / price)} g per 1${unitSuffix()}`;
+  }
   function fmtPct(x) {
     if (x == null) return "—";
     return (x > 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
@@ -249,6 +255,13 @@
     { key: "change_7d", label: "7d" },
     { key: null, label: "Last 7 days", cls: "hide-sm" },
     { key: "volume_24h", label: "Volume 24h", cls: "hide-sm" },
+    {
+      key: "gold_fee",
+      label: "Gold fee",
+      cls: "hide-sm",
+      fees: true,
+      title: "Gold the exchange charges per unit you buy (poe2db's table; GGG's feed does not carry it). Below: the gold per 1 unit of value bought.",
+    },
     { key: "traded", label: "Traded 24h", title: "Volume × price: what the default order sorts by" },
   ];
 
@@ -264,6 +277,9 @@
         price: priceOf(it),
         traded: priceOf(it) == null ? null : priceOf(it) * it.volume_24h,
       }));
+    // Only PoE2's fees are known; PoE1 hides the column.
+    const hasFees = overview.items.some((it) => it.gold_fee != null);
+    const columns = COLUMNS.filter((c) => hasFees || !c.fees);
     const { key, dir } = state.sort;
     rows.sort((a, b) => {
       const x = a[key], y = b[key];
@@ -273,7 +289,7 @@
       return (typeof x === "string" ? x.localeCompare(y) : x - y) * dir;
     });
 
-    const head = el("tr", {}, ...COLUMNS.map((c) => el("th", {
+    const head = el("tr", {}, ...columns.map((c) => el("th", {
       class: [c.cls, c.key && c.key === key ? "sorted" : null].filter(Boolean).join(" ") || null,
       title: c.title || null,
       text: c.label + (c.key === key ? (dir > 0 ? " ▲" : " ▼") : ""),
@@ -298,6 +314,10 @@
         el("td", { class: trend(r.change_7d), text: fmtPct(r.change_7d) }),
         el("td", { class: "hide-sm" }, spark(r.spark, trend(r.change_7d))),
         el("td", { class: "hide-sm", text: fmtInt(r.volume_24h) }),
+        hasFees
+          ? el("td", { class: "hide-sm" }, fmtGold(r.gold_fee),
+            el("span", { class: "ratio", text: fmtGoldPerValue(r.gold_fee, r.price) }))
+          : null,
         el("td", { text: fmtPrice(r.traded) + unitSuffix() }),
       );
       body.append(tr);
@@ -382,6 +402,9 @@
         stat("24h", fmtPct(it && it.change_24h), trend(it && it.change_24h)),
         stat("7d", fmtPct(it && it.change_7d), trend(it && it.change_7d)),
         stat("Volume 24h", fmtInt(it && it.volume_24h)),
+        it && it.gold_fee != null
+          ? stat("Gold fee to buy", [fmtGold(it.gold_fee) + " each", fmtGoldPerValue(it.gold_fee, priceOf(it))].filter(Boolean).join(" · "))
+          : null,
         stat("Last traded", it ? utc(it.hour) : "not in the last 7 days")),
       el("div", { class: "controls" }, ranges,
         el("label", { class: "field" }, logBox, "Log scale"),
