@@ -82,6 +82,23 @@ const ASSET_VERSION: u64 = fnv1a(&[APP_JS, APP_CSS, UPLOT_JS, UPLOT_CSS]);
 static INDEX: std::sync::LazyLock<String> =
     std::sync::LazyLock::new(|| INDEX_HTML.replace("{{v}}", &format!("{ASSET_VERSION:016x}")));
 
+/// Gold the PoE2 exchange charges per unit of the item an order wants, by item
+/// id. GGG's feed does not carry it; the table is poe2db's Currency_Exchange
+/// page (2026-12-19) with names mapped to ids through RePoE. PoE1 has none.
+const GOLD_FEES_POE2: &str = include_str!("gold_fees_poe2.json");
+
+static GOLD_FEES: std::sync::LazyLock<HashMap<String, u32>> = std::sync::LazyLock::new(|| {
+    serde_json::from_str(GOLD_FEES_POE2).expect("gold_fees_poe2.json is a map of item id to gold")
+});
+
+/// The gold fee to buy one `item` on `realm`'s exchange, when known.
+fn gold_fee(realm: Realm, item: &str) -> Option<u32> {
+    match realm {
+        Realm::Poe1 => None,
+        Realm::Poe2 => GOLD_FEES.get(item).copied(),
+    }
+}
+
 /// FNV-1a over the assets, at compile time: a cache key, not a checksum.
 const fn fnv1a(parts: &[&str]) -> u64 {
     let mut hash = 0xcbf2_9ce4_8422_2325_u64;
@@ -461,6 +478,8 @@ struct OverviewItem {
     /// Median midpoint per six-hour bucket over the last seven days, oldest
     /// first; `null` where the item did not trade.
     spark: Vec<Option<f64>>,
+    /// Gold the exchange charges per unit bought; `null` where unknown.
+    gold_fee: Option<u32>,
 }
 
 #[derive(serde::Serialize)]
@@ -667,7 +686,9 @@ async fn overview_route(
         let body = match cache.get(&league) {
             Some((hour, body)) if *hour == newest => body.clone(),
             _ => {
-                let body = Bytes::from(serde_json::to_vec(&overview(store, &league, newest)?)?);
+                let body = Bytes::from(serde_json::to_vec(&overview(
+                    store, &league, newest, app.realm,
+                )?)?);
                 cache.insert(league, (newest, body.clone()));
                 body
             }
@@ -685,7 +706,12 @@ async fn overview_route(
 }
 
 /// Every chaos-quoted item of `league` over the week ending at `newest`.
-fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<OverviewResponse> {
+fn overview(
+    store: &ExchangeStore,
+    league: &str,
+    newest: i64,
+    realm: Realm,
+) -> Result<OverviewResponse> {
     // One hour past a week, so the 7d change has its reference hour.
     let from = newest - 7 * DAY;
     let mut series: BTreeMap<String, Vec<Point>> = BTreeMap::new();
@@ -731,6 +757,7 @@ fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<Overview
                 change_24h: change(&points, DAY),
                 change_7d: change(&points, 7 * DAY),
                 spark,
+                gold_fee: gold_fee(realm, &item),
                 item,
             })
         })
@@ -1794,6 +1821,57 @@ mod tests {
         let (status, json) = get_json(store_for_overview(), "/v1/overview?league=Nope").await;
         assert_eq!(status, StatusCode::NOT_FOUND);
         assert_eq!(json["error"], "unknown league");
+    }
+
+    #[tokio::test]
+    async fn overview_carries_poe2_gold_fees_only() {
+        let mut store = store_with_poe2_leagues();
+        record(
+            &mut store,
+            HOUR,
+            vec![
+                market("Standard", DIVINE, 160, 170, 35),
+                market("Standard", EXALT, 10, 12, 400),
+                market("Standard", "Metadata/Items/Currency/NotInTheTable", 1, 1, 1),
+            ],
+        );
+        let (status, response) = get_with(
+            store,
+            Realm::Poe2,
+            "/v1/poe2",
+            "/v1/poe2/overview?league=Standard",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        let fee = |item: &str| {
+            json["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|i| i["item"] == item)
+                .unwrap()["gold_fee"]
+                .clone()
+        };
+        assert_eq!(fee(DIVINE), 800);
+        assert_eq!(fee(EXALT), 120);
+        assert!(fee("Metadata/Items/Currency/NotInTheTable").is_null());
+
+        // PoE1's exchange fees are not known.
+        let (status, json) =
+            get_json(store_with_poe2_leagues(), "/v1/overview?league=Standard").await;
+        assert_eq!(status, StatusCode::OK);
+        let items = json["items"].as_array().unwrap();
+        assert!(!items.is_empty());
+        assert!(items.iter().all(|i| i["gold_fee"].is_null()));
+    }
+
+    #[test]
+    fn gold_fee_table_parses_and_covers_the_base_orbs() {
+        assert!(GOLD_FEES.len() > 700);
+        assert!(GOLD_FEES.values().all(|&g| g > 0));
+        assert_eq!(gold_fee(Realm::Poe2, CHAOS), Some(160));
+        assert_eq!(gold_fee(Realm::Poe1, CHAOS), None);
     }
 
     #[tokio::test]
