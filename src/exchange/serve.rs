@@ -10,7 +10,7 @@
 use crate::exchange::metrics;
 use crate::exchange::store::ExchangeStore;
 use crate::exchange::walk::{current_hour, walk};
-use crate::exchange::{HOUR, Realm};
+use crate::exchange::{CHAOS, HOUR, Realm};
 use anyhow::{Context, Result, bail};
 use axum::Json;
 use axum::Router;
@@ -382,6 +382,9 @@ struct Point {
     low: f64,
     high: f64,
     volume: i64,
+    /// Volume-weighted price: quote traded over item traded. `null` when
+    /// the market reported no volume.
+    vwap: Option<f64>,
 }
 
 #[derive(serde::Serialize)]
@@ -434,6 +437,8 @@ struct OverviewItem {
     chaos: f64,
     low: f64,
     high: f64,
+    /// The newest hour's volume-weighted price, when it reported volume.
+    vwap: Option<f64>,
     volume_24h: i64,
     /// Fractional change of the midpoint, e.g. `0.05` for +5%.
     change_24h: Option<f64>,
@@ -485,17 +490,33 @@ impl HistoryRange {
     }
 }
 
+/// What each history point spans. Left out, it follows the data: daily once
+/// the series covers more than `HOURLY_SPAN`. Charts that overlay several
+/// series pass the first series' bucket so the rest line up with it.
+#[derive(serde::Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum Bucket {
+    Hour,
+    Day,
+}
+
 #[derive(serde::Deserialize)]
 struct HistoryQuery {
     league: Option<String>,
     item: Option<String>,
     range: Option<HistoryRange>,
+    /// The currency the item is priced in: the other side of its market.
+    /// Chaos when left out.
+    quote: Option<String>,
+    bucket: Option<Bucket>,
 }
 
 #[derive(serde::Serialize)]
 struct HistoryResponse {
     league: String,
     item: String,
+    /// The currency the points are priced in.
+    quote: String,
     generated_at: i64,
     newest_hour: i64,
     range: &'static str,
@@ -579,7 +600,7 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
     };
     let from = newest - (i64::from(hours) - 1) * HOUR;
     let mut series: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-    for row in store.prices_range(&league, from, newest, query.item.as_deref())? {
+    for row in store.prices_range(&league, from, newest, query.item.as_deref(), CHAOS)? {
         // Rows arrive newest hour first, so each series does too.
         series.entry(row.item).or_default().push(Point {
             hour: row.hour,
@@ -587,6 +608,7 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
             low: round6(row.chaos_low),
             high: round6(row.chaos_high),
             volume: row.volume,
+            vwap: row.vwap.map(round6),
         });
     }
     Ok(api_json(PricesResponse {
@@ -641,13 +663,14 @@ fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<Overview
     // One hour past a week, so the 7d change has its reference hour.
     let from = newest - 7 * DAY;
     let mut series: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-    for row in store.prices_range(league, from, newest, None)? {
+    for row in store.prices_range(league, from, newest, None, CHAOS)? {
         series.entry(row.item).or_default().push(Point {
             hour: row.hour,
             chaos: row.chaos_mid,
             low: row.chaos_low,
             high: row.chaos_high,
             volume: row.volume,
+            vwap: row.vwap,
         });
     }
     let items = series
@@ -672,6 +695,7 @@ fn overview(store: &ExchangeStore, league: &str, newest: i64) -> Result<Overview
                 chaos: round6(latest.chaos),
                 low: round6(latest.low),
                 high: round6(latest.high),
+                vwap: latest.vwap.map(round6),
                 volume_24h: points
                     .iter()
                     .filter(|p| p.hour > newest - DAY)
@@ -716,6 +740,14 @@ async fn history_route(
         return json_error(StatusCode::BAD_REQUEST, "item is required");
     };
     let range = query.range.unwrap_or(HistoryRange::Week);
+    let quote = match query.quote.clone() {
+        None => CHAOS.to_string(),
+        Some(q) if !q.is_empty() && q != item => q,
+        Some(_) => {
+            return json_error(StatusCode::BAD_REQUEST, "quote must be another item");
+        }
+    };
+    let forced = query.bucket;
     with_store(app, move |app, store| {
         let (newest, league) = match resolve_league(store, query.league, app.realm)? {
             Ok(found) => found,
@@ -726,7 +758,7 @@ async fn history_route(
             None => 0,
         };
         let mut points: Vec<Point> = store
-            .prices_range(&league, from, newest, Some(&item))?
+            .prices_range(&league, from, newest, Some(&item), &quote)?
             .into_iter()
             .rev()
             .map(|row| Point {
@@ -735,21 +767,29 @@ async fn history_route(
                 low: round6(row.chaos_low),
                 high: round6(row.chaos_high),
                 volume: row.volume,
+                vwap: row.vwap.map(round6),
             })
             .collect();
         let span = match (points.first(), points.last()) {
             (Some(first), Some(last)) => last.hour - first.hour,
             _ => 0,
         };
-        let bucket = if span > HOURLY_SPAN {
-            points = daily(points);
-            "day"
+        let auto = if span > HOURLY_SPAN {
+            Bucket::Day
         } else {
-            "hour"
+            Bucket::Hour
+        };
+        let bucket = match forced.unwrap_or(auto) {
+            Bucket::Day => {
+                points = daily(points);
+                "day"
+            }
+            Bucket::Hour => "hour",
         };
         Ok(api_json(HistoryResponse {
             league,
             item,
+            quote,
             generated_at: crate::store::unix_now(),
             newest_hour: newest,
             range: range.name(),
@@ -761,7 +801,8 @@ async fn history_route(
 }
 
 /// Hourly points (oldest first) as one point per UTC day: the median low, mid
-/// and high, so a single odd hour cannot spike a day, and the summed volume.
+/// and high, so a single odd hour cannot spike a day, the summed volume, and
+/// the day's volume-weighted price over the hours that reported one.
 fn daily(points: Vec<Point>) -> Vec<Point> {
     let mut days: BTreeMap<i64, Vec<Point>> = BTreeMap::new();
     for p in points {
@@ -777,6 +818,13 @@ fn daily(points: Vec<Point>) -> Vec<Point> {
                 low: round6(median(ps.iter().map(|p| p.low).collect())?),
                 high: round6(median(ps.iter().map(|p| p.high).collect())?),
                 volume: ps.iter().map(|p| p.volume).sum(),
+                vwap: {
+                    let (paid, units) = ps
+                        .iter()
+                        .filter_map(|p| p.vwap.map(|v| (v * p.volume as f64, p.volume)))
+                        .fold((0.0, 0), |(a, n), (v, k)| (a + v, n + k));
+                    (units > 0).then(|| round6(paid / units as f64))
+                },
             })
         })
         .collect()
@@ -1239,6 +1287,9 @@ mod tests {
             "/v1/history".to_string(),
             "/v1/history?item=".to_string(),
             format!("/v1/history?item={DIVINE}&range=1y"),
+            format!("/v1/history?item={DIVINE}&quote={DIVINE}"),
+            format!("/v1/history?item={DIVINE}&quote="),
+            format!("/v1/history?item={DIVINE}&bucket=week"),
         ] {
             let (status, json) = get_json(store_with_hours(2), &uri).await;
             assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
@@ -1263,6 +1314,8 @@ mod tests {
         assert_eq!(points[1]["chaos"], 160.0);
         assert_eq!(points[1]["high"], 170.0);
         assert_eq!(points[1]["volume"], 240);
+        // market() trades every unit at the low end: 150 chaos each.
+        assert_eq!(points[1]["vwap"], 150.0);
     }
 
     #[tokio::test]
@@ -1274,6 +1327,78 @@ mod tests {
         .await;
         assert_eq!(json["bucket"], "hour");
         assert_eq!(json["points"].as_array().unwrap().len(), 48);
+    }
+
+    #[tokio::test]
+    async fn history_prices_an_item_in_another_quote() {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![
+                market("Covens", EXALT, 100, 100, 10),
+                // 1 exalt for 3 divines on both ends, 10 exalts traded.
+                serde_json::json!({
+                    "league": "Covens",
+                    "market_id": format!("{DIVINE}|{EXALT}"),
+                    "market_pair": [DIVINE, EXALT],
+                    "volume_traded": json_dict(&[(DIVINE, 30), (EXALT, 10)]),
+                    "lowest_ratio": json_dict(&[(DIVINE, 3), (EXALT, 1)]),
+                    "highest_ratio": json_dict(&[(DIVINE, 3), (EXALT, 1)]),
+                }),
+            ],
+        );
+        let (status, json) = get_json(
+            store,
+            &format!("/v1/history?item={EXALT}&quote={DIVINE}&range=24h"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(json["quote"], DIVINE);
+        let points = json["points"].as_array().unwrap();
+        assert_eq!(points.len(), 1);
+        assert_eq!(points[0]["chaos"], 3.0);
+        assert_eq!(points[0]["volume"], 10);
+        assert_eq!(points[0]["vwap"], 3.0);
+    }
+
+    #[tokio::test]
+    async fn history_quotes_chaos_by_default() {
+        let (_, json) = get_json(
+            store_with_hours(2),
+            &format!("/v1/history?item={DIVINE}&range=24h"),
+        )
+        .await;
+        assert_eq!(json["quote"], CHAOS);
+        assert_eq!(json["points"][0]["chaos"], 160.0);
+
+        // A market that reported no volume has a price but no weighted one.
+        let (_, json) = get_json(
+            store_with_one_hour(),
+            &format!("/v1/history?item={DIVINE}&range=24h"),
+        )
+        .await;
+        assert_eq!(json["points"][0]["chaos"], 850.0);
+        assert!(json["points"][0]["vwap"].is_null());
+    }
+
+    #[tokio::test]
+    async fn history_bucket_can_be_forced_either_way() {
+        let (_, json) = get_json(
+            store_with_hours(48),
+            &format!("/v1/history?item={DIVINE}&range=7d&bucket=day"),
+        )
+        .await;
+        assert_eq!(json["bucket"], "day");
+        assert_eq!(json["points"].as_array().unwrap().len(), 2);
+
+        let (_, json) = get_json(
+            store_with_hours(32 * 24),
+            &format!("/v1/history?item={DIVINE}&range=all&bucket=hour"),
+        )
+        .await;
+        assert_eq!(json["bucket"], "hour");
+        assert_eq!(json["points"].as_array().unwrap().len(), 32 * 24);
     }
 
     #[tokio::test]

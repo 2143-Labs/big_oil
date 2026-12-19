@@ -79,7 +79,9 @@ pub struct PriceRow {
     pub volume: i64,
 }
 
-/// One (hour, item) point of a league's price series.
+/// One (hour, item) point of a league's price series. The `chaos_*` prices
+/// are in whatever currency the series was quoted in: chaos unless the
+/// caller asked `prices_range` for another quote.
 #[derive(Debug, Clone)]
 pub struct SeriesRow {
     pub hour: i64,
@@ -88,6 +90,9 @@ pub struct SeriesRow {
     pub chaos_low: f64,
     pub chaos_high: f64,
     pub volume: i64,
+    /// Quote units traded per item unit traded: the hour's volume-weighted
+    /// rate. `None` when either side reports no volume.
+    pub vwap: Option<f64>,
 }
 
 pub struct ExchangeStore {
@@ -231,7 +236,10 @@ impl ExchangeStore {
         let mut out = Vec::new();
         while let Some(r) = rows.next()? {
             let league: String = r.get(0)?;
-            let Some((item, (_, chaos_mid, _), volume)) = chaos_band_row(
+            let Some(MarketPrice {
+                item, mid, volume, ..
+            }) = band_row(
+                CHAOS,
                 r.get(1)?,
                 r.get(2)?,
                 r.get(3)?,
@@ -240,11 +248,12 @@ impl ExchangeStore {
                 r.get(6)?,
                 r.get(7)?,
                 r.get(8)?,
-            ) else {
+            )
+            else {
                 continue;
             };
             out.push(PriceRow {
-                chaos_mid,
+                chaos_mid: mid,
                 league,
                 item,
                 volume,
@@ -253,14 +262,15 @@ impl ExchangeStore {
         Ok(out)
     }
 
-    /// One league's chaos-quoted items across an inclusive hour range, newest
-    /// hour first. `item` narrows it to that item's chaos market.
+    /// One league's items quoted in `quote` (normally chaos) across an
+    /// inclusive hour range, newest hour first. `item` narrows it to that
+    /// item's market against `quote`.
     ///
     /// The league and pair ids are resolved in subqueries on purpose: as a
     /// plain join, SQLite walks every market the league ever had through
     /// `exchange_market_pair` and filters the hours afterwards, so the cost grew
     /// with the stored history (15 s per request after a month of PoE1). With
-    /// both ids fixed, each chaos pair is one seek on
+    /// both ids fixed, each quoted pair is one seek on
     /// `(league_id, pair_id, hour)` bounded by the hour range.
     pub fn prices_range(
         &self,
@@ -268,6 +278,7 @@ impl ExchangeStore {
         from: i64,
         to: i64,
         item: Option<&str>,
+        quote: &str,
     ) -> Result<Vec<SeriesRow>> {
         let mut stmt = self.conn.prepare_cached(
             "SELECT m.hour, p.a, p.b, m.ratio_lo_a, m.ratio_hi_a, m.ratio_lo_b,
@@ -282,11 +293,19 @@ impl ExchangeStore {
                AND m.hour BETWEEN ?1 AND ?2
              ORDER BY m.hour DESC, p.a, p.b",
         )?;
-        let mut rows = stmt.query(params![from, to, CHAOS, league, item])?;
+        let mut rows = stmt.query(params![from, to, quote, league, item])?;
         let mut out = Vec::new();
         while let Some(r) = rows.next()? {
             let hour: i64 = r.get(0)?;
-            let Some((item, (chaos_low, chaos_mid, chaos_high), volume)) = chaos_band_row(
+            let Some(MarketPrice {
+                item,
+                low,
+                mid,
+                high,
+                volume,
+                vwap,
+            }) = band_row(
+                quote,
                 r.get(1)?,
                 r.get(2)?,
                 r.get(3)?,
@@ -295,16 +314,18 @@ impl ExchangeStore {
                 r.get(6)?,
                 r.get(7)?,
                 r.get(8)?,
-            ) else {
+            )
+            else {
                 continue;
             };
             out.push(SeriesRow {
                 hour,
                 item,
-                chaos_mid,
-                chaos_low,
-                chaos_high,
+                chaos_mid: mid,
+                chaos_low: low,
+                chaos_high: high,
                 volume,
+                vwap,
             });
         }
         Ok(out)
@@ -424,10 +445,27 @@ impl ExchangeStore {
     }
 }
 
-/// The item and its chaos `(low, mid, high)` and volume for one market row,
-/// whichever side chaos is on. `None` when either end has an unusable ratio.
+/// One market row read from the side of its non-quote item.
+struct MarketPrice {
+    item: String,
+    low: f64,
+    mid: f64,
+    high: f64,
+    volume: i64,
+    vwap: Option<f64>,
+}
+
+/// The item, its `(low, mid, high)` price in `quote`, its volume and its
+/// volume-weighted price for one market row, whichever side the quote is on.
+/// `None` when either end has an unusable ratio.
+///
+/// The band comes from whole-number ratios, so for an item worth a few quote
+/// units its ends sit a whole unit apart (an Exalted Orb's chaos band is 1:16
+/// to 1:9, a midpoint 25% above what traded); the volume-weighted price has no
+/// such step.
 #[allow(clippy::too_many_arguments)]
-fn chaos_band_row(
+fn band_row(
+    quote: &str,
     a: String,
     b: String,
     lo_a: i64,
@@ -436,15 +474,23 @@ fn chaos_band_row(
     hi_b: i64,
     vol_a: i64,
     vol_b: i64,
-) -> Option<(String, (f64, f64, f64), i64)> {
-    let (item, base_lo, base_hi, chaos_lo, chaos_hi, volume) = if a == CHAOS {
-        (b, lo_b, hi_b, lo_a, hi_a, vol_b)
+) -> Option<MarketPrice> {
+    let (item, base_lo, base_hi, chaos_lo, chaos_hi, volume, quote_volume) = if a == quote {
+        (b, lo_b, hi_b, lo_a, hi_a, vol_b, vol_a)
     } else {
-        (a, lo_a, hi_a, lo_b, hi_b, vol_a)
+        (a, lo_a, hi_a, lo_b, hi_b, vol_a, vol_b)
     };
     let p_lo = price(base_lo, chaos_lo)?;
     let p_hi = price(base_hi, chaos_hi)?;
-    Some((item, chaos_band(p_lo, p_hi), volume))
+    let (low, mid, high) = chaos_band(p_lo, p_hi);
+    Some(MarketPrice {
+        item,
+        low,
+        mid,
+        high,
+        volume,
+        vwap: price(volume, quote_volume),
+    })
 }
 
 /// A chaos price band `(low, mid, high)` from the two reported rates, without
