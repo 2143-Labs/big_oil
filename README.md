@@ -400,7 +400,8 @@ client; every other path there sits behind an Anubis browser challenge.
 GET /v1/leagues                          public leagues in the newest stored hour
 GET /v1/prices?league=&hours=&item=      hourly chaos prices per item
 GET /v1/overview?league=                 every item's latest price, 24h/7d change, 7-day sparkline
-GET /v1/history?league=&item=&range=     one item's chart series: range 24h, 7d (default), 30d or all
+GET /v1/history?league=&item=&range=&quote=&bucket=
+                                         one item's chart series: range 24h, 7d (default), 30d or all
 ```
 
 - `league` defaults to the realm's league (`Covens`, `Conquerors of Wraeclast`),
@@ -412,8 +413,12 @@ GET /v1/history?league=&item=&range=     one item's chart series: range 24h, 7d 
 
 Each point is one hour of one item: `chaos` is the price used by `/metrics`,
 `low`/`high` the two ends it was derived from (equal when a parity trade was
-dropped), and `volume` the units of the item traded that hour. Only items with a
-direct chaos market appear.
+dropped), `volume` the units of the item traded that hour, and `vwap` the
+chaos traded per unit traded (`null` when the hour reported no volume). The
+ratios are whole numbers, so for cheap items `low`/`high` sit a whole step
+apart and `vwap` is the closer price: an Exalted Orb's band of 1:16 to 1:9
+chaos has a midpoint 25% above its `vwap`. Only items with a direct chaos
+market appear.
 
 ```
 $ curl -s 'https://big-oil.john2143.com/v1/prices?hours=1&item=Metadata/Items/Currency/CurrencyModValues'
@@ -430,7 +435,10 @@ did not trade). It is rebuilt only when a new hour is stored.
 `/history` returns points oldest first, hourly for `24h`/`7d`/`30d`. For `all`
 it stays hourly while the item's history spans at most 30 days and otherwise
 returns one point per UTC day: the median low, mid and high, and the day's total
-volume (`"bucket": "day"`).
+volume (`"bucket": "day"`). `bucket=hour|day` forces either. `quote` prices the
+item in its market against another item instead of chaos (e.g. the Divine Orb
+or Exalted Orb path); the point fields keep their names and the response echoes
+`quote`.
 
 Private leagues (GGG names them `<name> (PL<digits>)`) are never listed and are
 answered with the same 404 as a league that does not exist. Responses carry
@@ -441,7 +449,11 @@ answered with the same 404 as a league that does not exist. Responses carry
 `/` serves a page over those routes: pick PoE1 or PoE2 and a league, browse
 items by the first folder of their path (`Currency`, `DivinationCards`,
 `SoulCores`, …) with a filter box, then open an item for its chart (low–high
-band, midpoint, volume bars; 24h/7d/30d/all; chaos or divine; log scale).
+band, midpoint, volume bars; 24h/7d/30d/all; chaos, divine or, in PoE2, exalt;
+log scale). "Compare markets" overlays the item's price in each market it
+trades in (chaos, divine and, in PoE2, exalt), every series converted to the
+display currency with that hour's chaos rates, and the hover shows each
+market's gap to the chaos one.
 Items are shown by their raw game path. The page, its script and
 [uPlot](https://github.com/leeoniya/uPlot) (MIT, `src/exchange/web/`) are
 compiled into the binary; asset URLs carry a hash of their contents, so they are

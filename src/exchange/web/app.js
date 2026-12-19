@@ -3,11 +3,22 @@
 // /leagues for the league picker, /overview for the item table and
 // /history for one item's chart. Item names are the raw game paths.
 (() => {
-  const REALMS = [
-    { id: "poe2", label: "PoE2", api: "/v1/poe2" },
-    { id: "poe1", label: "PoE1", api: "/v1" },
-  ];
   const DIVINE = "Metadata/Items/Currency/CurrencyModValues";
+  const EXALT = "Metadata/Items/Currency/CurrencyAddModToRare";
+  // Display currencies. `item` is the currency's own item, whose chaos price
+  // converts chaos into it; chaos has none.
+  const UNITS = {
+    chaos: { label: "Chaos", orb: "Chaos Orb", suffix: " c", item: null },
+    divine: { label: "Divine", orb: "Divine Orb", suffix: " div", item: DIVINE },
+    exalt: { label: "Exalt", orb: "Exalted Orb", suffix: " ex", item: EXALT },
+  };
+  // Exalts are a quote currency only in PoE2: PoE1 has a couple of exalt markets an hour.
+  const REALMS = [
+    { id: "poe2", label: "PoE2", api: "/v1/poe2", units: ["chaos", "divine", "exalt"] },
+    { id: "poe1", label: "PoE1", api: "/v1", units: ["chaos", "divine"] },
+  ];
+  // Overlay colours for each market an item trades in, by quote currency.
+  const MARKET_COLOURS = { chaos: "#e0b040", divine: "#6fa8ff", exalt: "#c58af9" };
   const PREFIX = "Metadata/Items/";
   const RANGES = ["24h", "7d", "30d", "all"];
   const OVERVIEW_TTL_MS = 5 * 60 * 1000;
@@ -20,9 +31,10 @@
     category: "All",
     item: null,
     query: "",
-    unit: localStorage.getItem("unit") === "divine" ? "divine" : "chaos",
+    unit: UNITS[localStorage.getItem("unit")] ? localStorage.getItem("unit") : "chaos",
     range: RANGES.includes(localStorage.getItem("range")) ? localStorage.getItem("range") : "7d",
     log: localStorage.getItem("log") === "1",
+    compare: localStorage.getItem("compare") === "1",
     sort: { key: "traded", dir: -1 },
   };
   const leaguesByRealm = {};
@@ -104,18 +116,31 @@
     return (x > 0 ? "+" : "") + (x * 100).toFixed(1) + "%";
   }
   const trend = (x) => (x == null || Math.abs(x) < 0.005 ? "flat" : x > 0 ? "up" : "down");
-  const unitSuffix = () => (state.unit === "divine" ? " div" : " c");
+  /// The display currency: the saved choice when this realm offers it, else chaos.
+  const curUnit = () => (state.realm.units.includes(state.unit) ? state.unit : "chaos");
+  const unitSuffix = () => UNITS[curUnit()].suffix;
   const utc = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
 
-  /// The Divine Orb's chaos price in the current overview, or null.
-  function divineChaos() {
-    const d = overview && overview.items.find((i) => i.item === DIVINE);
-    return d ? d.chaos : null;
+  /// A point's exchange rate: what actually traded (volume-weighted), else the
+  /// band midpoint. The midpoint of whole-number ratios is off by a whole step
+  /// for cheap currencies: an Exalted Orb's chaos band 1:16 to 1:9 has a
+  /// midpoint 25% above what traded.
+  const rateOf = (p) => (p.vwap != null ? p.vwap : p.chaos);
+
+  /// The display currency's chaos price in the current overview, or null.
+  function unitChaos() {
+    const target = UNITS[curUnit()].item;
+    const d = target && overview && overview.items.find((i) => i.item === target);
+    return d ? rateOf(d) : null;
+  }
+  /// An overview item's price in the display currency; the currency itself is 1.
+  function priceOf(it) {
+    return it.item === UNITS[curUnit()].item ? 1 : inUnit(it.chaos);
   }
   function inUnit(chaos) {
     if (chaos == null) return null;
-    if (state.unit !== "divine") return chaos;
-    const d = divineChaos();
+    if (curUnit() === "chaos") return chaos;
+    const d = unitChaos();
     return d ? chaos / d : null;
   }
 
@@ -179,11 +204,11 @@
   }
 
   function renderUnits() {
-    $("units").replaceChildren(...["chaos", "divine"].map((u) =>
+    $("units").replaceChildren(...state.realm.units.map((u) =>
       el("button", {
         type: "button",
-        class: state.unit === u ? "on" : null,
-        text: u === "chaos" ? "Chaos" : "Divine",
+        class: curUnit() === u ? "on" : null,
+        text: UNITS[u].label,
         onclick: () => {
           state.unit = u;
           localStorage.setItem("unit", u);
@@ -236,8 +261,8 @@
       .map((it) => ({
         ...it,
         name: nameOf(it.item),
-        price: inUnit(it.chaos),
-        traded: inUnit(it.chaos * it.volume_24h),
+        price: priceOf(it),
+        traded: priceOf(it) == null ? null : priceOf(it) * it.volume_24h,
       }));
     const { key, dir } = state.sort;
     rows.sort((a, b) => {
@@ -278,8 +303,8 @@
       body.append(tr);
     }
 
-    const note = state.unit === "divine" && divineChaos() == null
-      ? el("p", { class: "status error", text: "No Divine Orb price in this league, so prices cannot be shown in divines." })
+    const note = curUnit() !== "chaos" && unitChaos() == null
+      ? el("p", { class: "status error", text: `No ${UNITS[curUnit()].orb} price in this league, so prices cannot be shown in it.` })
       : null;
     $("main").replaceChildren(...[
       note,
@@ -335,6 +360,12 @@
       localStorage.setItem("log", state.log ? "1" : "0");
       route();
     });
+    const compareBox = el("input", { type: "checkbox", checked: state.compare ? "" : null });
+    compareBox.addEventListener("change", () => {
+      state.compare = compareBox.checked;
+      localStorage.setItem("compare", state.compare ? "1" : "0");
+      route();
+    });
     const note = el("p", { class: "note" });
 
     $("main").replaceChildren(
@@ -345,69 +376,116 @@
       el("h1", { class: "item", text: nameOf(item) }),
       el("div", { class: "fullpath" }, el("code", { text: item })),
       el("div", { class: "stats" },
-        stat("Price", it ? fmtPrice(inUnit(it.chaos)) + unitSuffix() : "—"),
-        stat("Ratio (item : currency)", it ? fmtRatio(inUnit(it.chaos)) : "—"),
+        stat("Price", it ? fmtPrice(priceOf(it)) + unitSuffix() : "—"),
+        stat("Ratio (item : currency)", it ? fmtRatio(priceOf(it)) : "—"),
         stat("Low – high", it ? `${fmtPrice(inUnit(it.low))} – ${fmtPrice(inUnit(it.high))}` : "—"),
         stat("24h", fmtPct(it && it.change_24h), trend(it && it.change_24h)),
         stat("7d", fmtPct(it && it.change_7d), trend(it && it.change_7d)),
         stat("Volume 24h", fmtInt(it && it.volume_24h)),
         stat("Last traded", it ? utc(it.hour) : "not in the last 7 days")),
-      el("div", { class: "controls" }, ranges, el("label", { class: "field" }, logBox, "Log scale")),
+      el("div", { class: "controls" }, ranges,
+        el("label", { class: "field" }, logBox, "Log scale"),
+        el("label", { class: "field", title: "Overlay the item's price in each market it trades in, converted with each hour's rates" }, compareBox, "Compare markets")),
       chartBox,
       note,
     );
 
-    const needDivine = state.unit === "divine" && item !== DIVINE;
-    const [hist, div] = await Promise.all([
-      api(state.realm, "/history", { league: state.league, item, range: state.range }),
-      needDivine ? api(state.realm, "/history", { league: state.league, item: DIVINE, range: state.range }) : null,
+    const unit = curUnit();
+    const params = { league: state.league, item, range: state.range };
+    // The chaos market sets the bucket; every other series is asked for the same one.
+    const hist = await api(state.realm, "/history", params);
+    if (mine !== seq) return;
+    const bucket = hist.bucket;
+    const markets = state.compare
+      ? state.realm.units.filter((q) => q !== "chaos" && UNITS[q].item !== item)
+      : [];
+    // Chaos prices of every currency a series is converted through.
+    const rateItems = new Set(markets.map((q) => UNITS[q].item));
+    if (unit !== "chaos") rateItems.add(UNITS[unit].item);
+    const rateList = [...rateItems];
+    const [rateHists, direct] = await Promise.all([
+      Promise.all(rateList.map((r) => (r === item
+        ? hist
+        : api(state.realm, "/history", { ...params, item: r, bucket })))),
+      Promise.all(markets.map((q) => api(state.realm, "/history", { ...params, quote: UNITS[q].item, bucket }))),
     ]);
     if (mine !== seq) return;
-    drawChart(chartBox, hist, div, item);
-    note.textContent = (hist.bucket === "day"
+    const rates = new Map(rateList.map((r, i) => [r, rateAt(rateHists[i])]));
+    drawChart(chartBox, hist, item, rates, markets.map((q, i) => ({ quote: q, hist: direct[i] })));
+
+    const empty = markets.filter((q, i) => !direct[i].points.length).map((q) => UNITS[q].label);
+    note.textContent = (bucket === "day"
       ? "Daily medians of the hourly low, mid and high; volume is the day's total."
       : "Hourly low–high band and midpoint; bars are volume traded.")
-      + (state.unit === "divine" ? " Divine prices use the Divine Orb's chaos price at each point." : "");
+      + (unit !== "chaos" ? ` ${UNITS[unit].label} prices use the ${UNITS[unit].orb}'s traded chaos rate at each point.` : "")
+      + (markets.length
+        ? " Compare: the item's volume-weighted price in each market it trades in, converted through that hour's traded chaos rates;"
+          + " the band is still the chaos market's low–high, and the hover shows each market against the chaos one."
+          + (empty.length ? ` No ${empty.join(" or ")} market for this item in this range.` : "")
+        : "");
   }
 
-  /// The Divine Orb's chaos price at or before `t`, from its own history.
-  function divineAt(div) {
-    if (!div || !div.points.length) return () => null;
-    const pts = div.points;
+  /// A currency's chaos price at or before `t`, from its own history.
+  function rateAt(series) {
+    if (!series || !series.points.length) return () => null;
+    const pts = series.points;
     return (t) => {
       let lo = 0, hi = pts.length - 1, best = 0;
       while (lo <= hi) {
         const m = (lo + hi) >> 1;
         if (pts[m].hour <= t) { best = m; lo = m + 1; } else hi = m - 1;
       }
-      return pts[best].chaos;
+      return rateOf(pts[best]);
     };
   }
 
-  function drawChart(box, hist, div, item) {
+  /// `rates` maps a currency item to its chaos price at a time; `others` are
+  /// the item's other markets ({quote, hist}), priced in their quote currency.
+  function drawChart(box, hist, item, rates, others) {
     destroyChart();
     const pts = hist.points;
-    if (!pts.length) {
+    if (!pts.length && !others.some((o) => o.hist.points.length)) {
       box.replaceChildren(el("p", { class: "status", text: "No trades in this range." }));
       return;
     }
-    const divine = item === DIVINE ? (() => null) : divineAt(div);
-    const conv = (x, t) => {
-      if (state.unit !== "divine") return x;
-      if (item === DIVINE) return 1;
-      const d = divine(t);
-      return d ? x / d : null;
+    const unit = curUnit();
+    // Chaos at time t into the display currency.
+    const toUnit = (x, t) => {
+      if (x == null || unit === "chaos") return x;
+      const r = rates.get(UNITS[unit].item)(t);
+      return r ? x / r : null;
     };
-    const xs = [], hi = [], mid = [], lo = [], vol = [];
-    for (const p of pts) {
-      xs.push(p.hour);
-      hi.push(conv(p.high, p.hour));
-      mid.push(conv(p.chaos, p.hour));
-      lo.push(conv(p.low, p.hour));
-      vol.push(p.volume);
+    // Every hour any series traded, so the overlays line up on one axis.
+    const byHour = (series) => new Map(series.points.map((p) => [p.hour, p]));
+    const main = byHour(hist);
+    const extra = others.map((o) => ({ ...o, at: byHour(o.hist), rate: rates.get(UNITS[o.quote].item) }));
+    const xs = [...new Set([...main.keys(), ...extra.flatMap((o) => [...o.at.keys()])])].sort((a, b) => a - b);
+    // Comparing markets compares what traded in each: their weighted rates.
+    const weighted = extra.length > 0;
+    const hi = [], mid = [], lo = [], vol = [];
+    const lines = extra.map(() => []);
+    for (const t of xs) {
+      const p = main.get(t);
+      hi.push(p ? toUnit(p.high, t) : null);
+      mid.push(p ? toUnit(weighted ? rateOf(p) : p.chaos, t) : null);
+      lo.push(p ? toUnit(p.low, t) : null);
+      let v = p ? p.volume : 0;
+      extra.forEach((o, i) => {
+        const q = o.at.get(t);
+        const r = q && o.rate(t);
+        lines[i].push(q && r ? toUnit(rateOf(q) * r, t) : null);
+        if (q) v += q.volume;
+      });
+      vol.push(v);
     }
-    const unit = state.unit === "divine" ? "div" : "chaos";
+    const unitName = unit === "chaos" ? "chaos" : UNITS[unit].suffix.trim();
     const price = (u, v) => (v == null ? "—" : fmtPrice(v));
+    // An overlay's hover value with its gap to the chaos market at that point.
+    const versus = (u, v, si, idx) => {
+      if (v == null) return "—";
+      const base = idx == null ? null : mid[idx];
+      return base ? `${fmtPrice(v)} (${fmtPct(v / base - 1)})` : fmtPrice(v);
+    };
     const opts = {
       width: chartWidth(box),
       height: 420,
@@ -419,10 +497,23 @@
       series: [
         { label: hist.bucket === "day" ? "Day (UTC)" : "Hour (UTC)" },
         { label: "High", stroke: "rgba(224,176,64,0.45)", width: 1, value: price },
-        { label: `Mid (${unit})`, stroke: "#e0b040", width: 2, value: (u, v) => (v == null ? "—" : `${fmtPrice(v)} (${fmtRatio(v)})`) },
-        { label: "Low", stroke: "rgba(224,176,64,0.45)", width: 1, value: price },
         {
-          label: "Volume",
+          label: weighted ? `Chaos market (${unitName})` : `Mid (${unitName})`,
+          stroke: MARKET_COLOURS.chaos,
+          width: 2,
+          spanGaps: weighted,
+          value: (u, v) => (v == null ? "—" : `${fmtPrice(v)} (${fmtRatio(v)})`),
+        },
+        { label: "Low", stroke: "rgba(224,176,64,0.45)", width: 1, value: price },
+        ...extra.map((o) => ({
+          label: `${UNITS[o.quote].label} market`,
+          stroke: MARKET_COLOURS[o.quote],
+          width: 2,
+          spanGaps: true,
+          value: versus,
+        })),
+        {
+          label: weighted ? "Volume (all markets)" : "Volume",
           scale: "vol",
           stroke: "rgba(110,150,210,0.7)",
           fill: "rgba(110,150,210,0.3)",
@@ -441,7 +532,7 @@
       legend: { live: true },
     };
     box.replaceChildren();
-    chart = new uPlot(opts, [xs, hi, mid, lo, vol], box);
+    chart = new uPlot(opts, [xs, hi, mid, lo, ...lines, vol], box);
   }
 
   /// The chart box's content width: its padding is 8px a side.
