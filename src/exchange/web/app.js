@@ -93,6 +93,11 @@
     if (a === 0) return "0";
     return x.toPrecision(3);
   }
+  /// A price as "items : currency" with the smaller side 1, so 0.000111 div reads 9,009 : 1 div.
+  function fmtRatio(x) {
+    if (x == null || !isFinite(x) || x <= 0) return "—";
+    return x < 1 ? `${fmtPrice(1 / x)} : 1${unitSuffix()}` : `1 : ${fmtPrice(x)}${unitSuffix()}`;
+  }
   const fmtInt = (n) => (n == null ? "—" : Math.round(n).toLocaleString());
   function fmtPct(x) {
     if (x == null) return "—";
@@ -262,7 +267,8 @@
         el("td", {},
           el("a", { class: "name", href: href(state.realm, state.league, "i", r.item), text: r.name }), stale,
           el("span", { class: "path", text: r.item })),
-        el("td", { text: fmtPrice(r.price) + unitSuffix() }),
+        el("td", {}, fmtPrice(r.price) + unitSuffix(),
+          el("span", { class: "ratio", title: "items : currency", text: fmtRatio(r.price) })),
         el("td", { class: trend(r.change_24h), text: fmtPct(r.change_24h) }),
         el("td", { class: trend(r.change_7d), text: fmtPct(r.change_7d) }),
         el("td", { class: "hide-sm" }, spark(r.spark, trend(r.change_7d))),
@@ -340,6 +346,7 @@
       el("div", { class: "fullpath" }, el("code", { text: item })),
       el("div", { class: "stats" },
         stat("Price", it ? fmtPrice(inUnit(it.chaos)) + unitSuffix() : "—"),
+        stat("Ratio (item : currency)", it ? fmtRatio(inUnit(it.chaos)) : "—"),
         stat("Low – high", it ? `${fmtPrice(inUnit(it.low))} – ${fmtPrice(inUnit(it.high))}` : "—"),
         stat("24h", fmtPct(it && it.change_24h), trend(it && it.change_24h)),
         stat("7d", fmtPct(it && it.change_7d), trend(it && it.change_7d)),
@@ -412,7 +419,7 @@
       series: [
         { label: hist.bucket === "day" ? "Day (UTC)" : "Hour (UTC)" },
         { label: "High", stroke: "rgba(224,176,64,0.45)", width: 1, value: price },
-        { label: `Mid (${unit})`, stroke: "#e0b040", width: 2, value: price },
+        { label: `Mid (${unit})`, stroke: "#e0b040", width: 2, value: (u, v) => (v == null ? "—" : `${fmtPrice(v)} (${fmtRatio(v)})`) },
         { label: "Low", stroke: "rgba(224,176,64,0.45)", width: 1, value: price },
         {
           label: "Volume",

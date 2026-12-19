@@ -90,6 +90,7 @@ table.items { width: 100%; border-collapse: collapse; }
 .items .name { font-weight: 600; }
 .items .path { display: block; color: var(--dim); font-size: 11px; white-space: normal; word-break: break-all; }
 .items .stale { color: var(--dim); font-size: 11px; margin-left: 6px; }
+.items .ratio { display: block; color: var(--dim); font-size: 11px; }
 .up { color: var(--up); }
 .down { color: var(--down); }
 .flat { color: var(--dim); }
