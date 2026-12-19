@@ -254,20 +254,35 @@ impl ExchangeStore {
     }
 
     /// One league's chaos-quoted items across an inclusive hour range, newest
-    /// hour first.
-    pub fn prices_range(&self, league: &str, from: i64, to: i64) -> Result<Vec<SeriesRow>> {
-        let mut stmt = self.conn.prepare(
+    /// hour first. `item` narrows it to that item's chaos market.
+    ///
+    /// The league and pair ids are resolved in subqueries on purpose: as a
+    /// plain join, SQLite walks every market the league ever had through
+    /// `exchange_market_pair` and filters the hours afterwards, so the cost grew
+    /// with the stored history (15 s per request after a month of PoE1). With
+    /// both ids fixed, each chaos pair is one seek on
+    /// `(league_id, pair_id, hour)` bounded by the hour range.
+    pub fn prices_range(
+        &self,
+        league: &str,
+        from: i64,
+        to: i64,
+        item: Option<&str>,
+    ) -> Result<Vec<SeriesRow>> {
+        let mut stmt = self.conn.prepare_cached(
             "SELECT m.hour, p.a, p.b, m.ratio_lo_a, m.ratio_hi_a, m.ratio_lo_b,
                     m.ratio_hi_b, m.vol_a, m.vol_b
              FROM exchange_market m
-             JOIN exchange_league l ON l.id = m.league_id
              JOIN exchange_pair p ON p.id = m.pair_id
-             WHERE m.hour BETWEEN ?1 AND ?2
-               AND (p.a = ?3 OR p.b = ?3)
-               AND l.name = ?4
+             WHERE m.league_id = (SELECT id FROM exchange_league WHERE name = ?4)
+               AND m.pair_id IN (
+                   SELECT id FROM exchange_pair
+                   WHERE (a = ?3 AND (?5 IS NULL OR b = ?5))
+                      OR (b = ?3 AND (?5 IS NULL OR a = ?5)))
+               AND m.hour BETWEEN ?1 AND ?2
              ORDER BY m.hour DESC, p.a, p.b",
         )?;
-        let mut rows = stmt.query(params![from, to, CHAOS, league])?;
+        let mut rows = stmt.query(params![from, to, CHAOS, league, item])?;
         let mut out = Vec::new();
         while let Some(r) = rows.next()? {
             let hour: i64 = r.get(0)?;

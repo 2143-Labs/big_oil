@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>big_oil — PoE currency exchange</title>
+<link rel="stylesheet" href="/assets/uPlot.min.css?v={{v}}">
+<link rel="stylesheet" href="/assets/app.css?v={{v}}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/">big_oil</a>
+  <nav class="realms" id="realms"></nav>
+  <label class="field">League <select id="league"></select></label>
+  <span class="field units" id="units"></span>
+  <span class="asof" id="asof"></span>
+</header>
+<div class="layout">
+  <aside class="side">
+    <input id="search" type="search" placeholder="Filter items…" autocomplete="off">
+    <ul id="categories"></ul>
+  </aside>
+  <main id="main">
+    <p class="status" id="status">Loading…</p>
+  </main>
+</div>
+<footer class="foot">
+  Hourly prices from GGG's currency exchange, quoted against chaos.
+  Raw JSON: <code id="apihint"></code>
+</footer>
+<script src="/assets/uPlot.iife.min.js?v={{v}}"></script>
+<script src="/assets/app.js?v={{v}}"></script>
+</body>
+</html>
