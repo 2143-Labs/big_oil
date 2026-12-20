@@ -180,7 +180,7 @@ pub fn run(opts: ServeOptions) -> Result<()> {
         .build()?;
     rt.block_on(async move {
         let listener = tokio::net::TcpListener::from_std(listener)?;
-        axum::serve(listener, router(app))
+        axum::serve(listener, crate::telemetry::with_http_tracing(router(app)))
             .with_graceful_shutdown(shutdown_signal())
             .await?;
         anyhow::Ok(())
@@ -246,6 +246,7 @@ async fn shutdown_signal() {
         _ = term => {},
     }
     tracing::info!("shutting down");
+    crate::telemetry::shutdown();
 }
 
 struct App {
