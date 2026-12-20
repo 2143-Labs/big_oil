@@ -22,3 +22,4 @@ pub mod price;
 pub mod rates;
 pub mod render;
 pub mod store;
+pub mod telemetry;

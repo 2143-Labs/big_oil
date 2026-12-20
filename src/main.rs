@@ -671,17 +671,32 @@ fn parse_since(raw: &str) -> Result<i64> {
     }
 }
 
-fn init_tracing() {
-    use tracing_subscriber::EnvFilter;
+fn fmt_filter() -> tracing_subscriber::EnvFilter {
     // The HTTP stack logs raw requests (cookies and bearer tokens included) at
     // debug/trace; cap it whatever RUST_LOG says.
-    let filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new("info"))
+    tracing_subscriber::EnvFilter::try_from_default_env()
+        .unwrap_or_else(|_| tracing_subscriber::EnvFilter::new("info"))
         .add_directive("ureq_proto=warn".parse().expect("static directive"))
-        .add_directive("ureq=warn".parse().expect("static directive"));
-    let _ = tracing_subscriber::fmt()
-        .with_env_filter(filter)
-        .with_target(false)
+        .add_directive("ureq=warn".parse().expect("static directive"))
+}
+
+fn init_tracing() {
+    use tracing_subscriber::prelude::*;
+    big_oil::telemetry::init(
+        "big-oil",
+        env!("CARGO_PKG_VERSION"),
+        vec![opentelemetry::KeyValue::new(
+            "service.instance.id",
+            big_oil::telemetry::instance_id(),
+        )],
+    );
+    let _ = tracing_subscriber::registry()
+        .with(big_oil::telemetry::layer().with_filter(big_oil::telemetry::otel_filter()))
+        .with(
+            tracing_subscriber::fmt::layer()
+                .with_target(false)
+                .with_filter(fmt_filter()),
+        )
         .try_init();
 }
 
