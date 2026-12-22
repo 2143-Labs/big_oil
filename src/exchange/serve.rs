@@ -7,7 +7,10 @@
 //! but not `Sync`, so it sits behind a mutex that is only ever taken on the
 //! blocking pool, never across an `.await`.
 
+use crate::exchange::books::{self, BookStore, BookTop, BookView};
+use crate::exchange::market::{self, MarketRow, PairHour};
 use crate::exchange::metrics;
+use crate::exchange::names;
 use crate::exchange::store::ExchangeStore;
 use crate::exchange::walk::{current_hour, walk};
 use crate::exchange::{CHAOS, HOUR, Realm};
@@ -15,11 +18,11 @@ use anyhow::{Context, Result, bail};
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::rejection::QueryRejection;
-use axum::extract::{Path, Query, State};
+use axum::extract::rejection::{JsonRejection, QueryRejection};
+use axum::extract::{DefaultBodyLimit, Path, Query, State};
 use axum::http::{StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use std::collections::{BTreeMap, HashMap};
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -45,12 +48,12 @@ const MAX_HOURS: u32 = 168;
 /// The data changes once an hour; a minute of caching absorbs bursts.
 const API_CACHE: &str = "public, max-age=60";
 
-const DAY: i64 = 24 * HOUR;
+pub(super) const DAY: i64 = 24 * HOUR;
 
 /// `/history?range=all` switches from hourly points to daily medians once the
 /// item's history is longer than this: a month of hours is as much as a chart
 /// can show point by point.
-const HOURLY_SPAN: i64 = 30 * DAY;
+pub(super) const HOURLY_SPAN: i64 = 30 * DAY;
 
 /// `/overview` sparkline: 28 buckets of six hours, the last seven days.
 const SPARK_BUCKET: i64 = 6 * HOUR;
@@ -58,7 +61,7 @@ const SPARK_POINTS: i64 = 28;
 
 /// A change needs a reference price no older than this before its target time;
 /// an item that did not trade then has no change rather than a stale one.
-const CHANGE_SLACK: i64 = 6 * HOUR;
+pub(super) const CHANGE_SLACK: i64 = 6 * HOUR;
 
 /// The page and its scripts are compiled in, so the binary stays the whole
 /// deployment.
@@ -92,7 +95,7 @@ static GOLD_FEES: std::sync::LazyLock<HashMap<String, u32>> = std::sync::LazyLoc
 });
 
 /// The gold fee to buy one `item` on `realm`'s exchange, when known.
-fn gold_fee(realm: Realm, item: &str) -> Option<u32> {
+pub(super) fn gold_fee(realm: Realm, item: &str) -> Option<u32> {
     match realm {
         Realm::Poe1 => None,
         Realm::Poe2 => GOLD_FEES.get(item).copied(),
@@ -126,6 +129,12 @@ pub struct ServeOptions {
     pub realm: Realm,
     /// Where the JSON routes live, e.g. `/v1` or `/v1/poe2`; no trailing slash.
     pub api_prefix: String,
+    /// Captured order books, in their own database file.
+    pub books_db: Option<PathBuf>,
+    /// A second listener for book uploads and undelayed books (tailnet only).
+    pub internal_listen: Option<SocketAddr>,
+    /// Seconds a captured book must age before the public listener shows it.
+    pub book_delay_secs: Option<u64>,
 }
 
 pub fn run(opts: ServeOptions) -> Result<()> {
@@ -138,6 +147,9 @@ pub fn run(opts: ServeOptions) -> Result<()> {
         pace,
         realm,
         api_prefix,
+        books_db,
+        internal_listen,
+        book_delay_secs,
     } = opts;
     let writer = ExchangeStore::open(&db)?;
     // Bind before doing any work: a port that cannot be taken must fail now,
@@ -145,8 +157,19 @@ pub fn run(opts: ServeOptions) -> Result<()> {
     let listener =
         std::net::TcpListener::bind(listen).with_context(|| format!("binding {listen}"))?;
     listener.set_nonblocking(true)?;
+    let internal = match internal_listen {
+        Some(addr) => {
+            let l = std::net::TcpListener::bind(addr).with_context(|| format!("binding {addr}"))?;
+            l.set_nonblocking(true)?;
+            Some(l)
+        }
+        None => None,
+    };
     // Opened after the writer, which has created the file and its WAL files.
     let reader = ExchangeStore::open_readonly(&db)?;
+    // A books database that cannot be opened ends the process here rather than
+    // running without books.
+    let books = books_db.as_deref().map(BookStore::open).transpose()?;
 
     let start = match writer.newest_hour()? {
         Some(newest) => {
@@ -173,16 +196,71 @@ pub fn run(opts: ServeOptions) -> Result<()> {
             walk_loop(writer, base, user_agent, start, pace, raw_dir, errors)
         });
     }
-    let app = Arc::new(App::new(reader, errors, started_at, realm, api_prefix));
+    let app = Arc::new(App::new(
+        reader,
+        errors,
+        started_at,
+        realm,
+        api_prefix,
+        books,
+        book_delay_secs,
+    ));
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()?;
     rt.block_on(async move {
         let listener = tokio::net::TcpListener::from_std(listener)?;
-        axum::serve(listener, crate::telemetry::with_http_tracing(router(app)))
-            .with_graceful_shutdown(shutdown_signal())
-            .await?;
+        let internal = internal
+            .map(tokio::net::TcpListener::from_std)
+            .transpose()?;
+        // One shutdown signal flips a watch both listeners wait on, so the
+        // telemetry flush happens once after both have stopped.
+        let (shutdown_tx, shutdown_rx) = tokio::sync::watch::channel(false);
+        let mut public_rx = shutdown_rx.clone();
+        let mut internal_rx = shutdown_rx;
+        let public = {
+            let app = Arc::clone(&app);
+            async move {
+                axum::serve(
+                    listener,
+                    crate::telemetry::with_http_tracing(router(app, Access::Public)),
+                )
+                .with_graceful_shutdown(async move {
+                    let _ = public_rx.wait_for(|v| *v).await;
+                })
+                .await?;
+                anyhow::Ok(())
+            }
+        };
+        let internal_serve = {
+            let app = Arc::clone(&app);
+            async move {
+                match internal {
+                    Some(listener) => {
+                        axum::serve(
+                            listener,
+                            crate::telemetry::with_http_tracing(router(app, Access::Internal)),
+                        )
+                        .with_graceful_shutdown(async move {
+                            let _ = internal_rx.wait_for(|v| *v).await;
+                        })
+                        .await?;
+                    }
+                    None => {
+                        let _ = internal_rx.wait_for(|v| *v).await;
+                    }
+                }
+                anyhow::Ok(())
+            }
+        };
+        let signal = async move {
+            shutdown_signal().await;
+            let _ = shutdown_tx.send(true);
+            anyhow::Ok(())
+        };
+        tokio::try_join!(public, internal_serve, signal)?;
+        crate::telemetry::shutdown();
         anyhow::Ok(())
     })
 }
@@ -246,7 +324,6 @@ async fn shutdown_signal() {
         _ = term => {},
     }
     tracing::info!("shutting down");
-    crate::telemetry::shutdown();
 }
 
 struct App {
@@ -259,15 +336,28 @@ struct App {
     /// built from. The data only changes when an hour lands, and one overview
     /// reads a week of every item.
     overviews: Mutex<HashMap<String, (i64, Bytes)>>,
+    /// The `/markets` rows by league, with the newest hour they were built
+    /// from, same rule as `overviews`.
+    market_lists: Mutex<MarketListCache>,
+    /// Captured order books; `None` when no books database was configured.
+    books: Option<Mutex<BookStore>>,
+    /// Public delay before a captured book is shown; `None` means the public
+    /// listener never shows books.
+    book_delay_s: Option<u64>,
+    /// Books rejected by the upload route.
+    books_rejected: AtomicU64,
 }
 
 impl App {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         store: ExchangeStore,
         errors: Arc<AtomicU64>,
         started_at: i64,
         realm: Realm,
         api_prefix: String,
+        books: Option<BookStore>,
+        book_delay_s: Option<u64>,
     ) -> Self {
         Self {
             store: Mutex::new(store),
@@ -276,23 +366,121 @@ impl App {
             realm,
             api_prefix,
             overviews: Mutex::new(HashMap::new()),
+            market_lists: Mutex::new(HashMap::new()),
+            books: books.map(Mutex::new),
+            book_delay_s,
+            books_rejected: AtomicU64::new(0),
         }
     }
 }
 
 type Shared = Arc<App>;
 
-fn router(app: Shared) -> Router {
+/// Cached `/markets` rows by league: the newest hour they were built from and
+/// the rows themselves.
+type MarketListCache = HashMap<String, (i64, Arc<Vec<MarketRow>>)>;
+
+/// Which listener a request arrived on: the public one (behind the bot check
+/// or the gateway) or the internal tailnet one that accepts book uploads and
+/// shows undelayed books.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Access {
+    Public,
+    Internal,
+}
+
+fn cache_control(access: Access) -> &'static str {
+    match access {
+        Access::Public => API_CACHE,
+        Access::Internal => "no-store",
+    }
+}
+
+/// The delay books are shown with on this listener; `None` when it never
+/// shows books.
+fn book_delay(app: &App, access: Access) -> Option<u64> {
+    app.books.as_ref()?;
+    match access {
+        Access::Internal => Some(0),
+        Access::Public => app.book_delay_s,
+    }
+}
+
+fn router(app: Shared, access: Access) -> Router {
     let prefix = app.api_prefix.clone();
-    Router::new()
+    let markets_path = format!("{prefix}/markets");
+    let market_path = format!("{prefix}/market");
+    let book_path = format!("{prefix}/book");
+    let mut router = Router::new()
         .route("/", get(index_route))
         .route("/assets/{name}", get(asset_route))
         .route("/metrics", get(metrics_route))
         .route("/healthz", get(healthz_route))
-        .route(&format!("{prefix}/leagues"), get(leagues_route))
-        .route(&format!("{prefix}/prices"), get(prices_route))
-        .route(&format!("{prefix}/overview"), get(overview_route))
-        .route(&format!("{prefix}/history"), get(history_route))
+        .route(
+            &format!("{prefix}/leagues"),
+            get(move |state: State<Shared>| async move { leagues_route(state, access).await }),
+        )
+        .route(
+            &format!("{prefix}/prices"),
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<PricesQuery>, QueryRejection>| async move {
+                    prices_route(state, query, access).await
+                },
+            ),
+        )
+        .route(
+            &format!("{prefix}/overview"),
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<OverviewQuery>, QueryRejection>| async move {
+                    overview_route(state, query, access).await
+                },
+            ),
+        )
+        .route(
+            &format!("{prefix}/history"),
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<HistoryQuery>, QueryRejection>| async move {
+                    history_route(state, query, access).await
+                },
+            ),
+        )
+        .route(
+            &markets_path,
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<MarketsQuery>, QueryRejection>| async move {
+                    markets_route(state, query, access).await
+                },
+            ),
+        )
+        .route(
+            &market_path,
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<MarketQuery>, QueryRejection>| async move {
+                    market_route(state, query, access).await
+                },
+            ),
+        )
+        .route(
+            &book_path,
+            get(
+                move |state: State<Shared>,
+                      query: Result<Query<BookQuery>, QueryRejection>| async move {
+                    book_route(state, query, access).await
+                },
+            ),
+        );
+    if access == Access::Internal {
+        router = router.route(
+            &format!("{prefix}/books"),
+            post(books_post_route).layer(DefaultBodyLimit::max(65536)),
+        );
+    }
+    router
         .fallback(not_found)
         .layer(tower_http::compression::CompressionLayer::new())
         .with_state(app)
@@ -324,13 +512,24 @@ where
 
 async fn metrics_route(State(app): State<Shared>) -> Response {
     with_store(app, |app, store| {
-        let body = metrics::render(
+        let mut body = metrics::render(
             store,
             app.realm,
             app.errors.load(Ordering::Relaxed),
             app.started_at,
             crate::store::unix_now(),
         )?;
+        if let Some(books) = &app.books {
+            // Lock order is store, then books.
+            let db = books.lock().unwrap_or_else(PoisonError::into_inner);
+            let (snapshots, last_ms) = db.newest()?;
+            body.push_str(&metrics::books(
+                app.realm,
+                snapshots,
+                last_ms,
+                app.books_rejected.load(Ordering::Relaxed),
+            ));
+        }
         Ok(([(header::CONTENT_TYPE, "text/plain; version=0.0.4")], body).into_response())
     })
     .await
@@ -571,8 +770,8 @@ struct HistoryResponse {
     points: Vec<Point>,
 }
 
-async fn leagues_route(State(app): State<Shared>) -> Response {
-    with_store(app, |_, store| {
+async fn leagues_route(State(app): State<Shared>, access: Access) -> Response {
+    with_store(app, move |_, store| {
         let Some(newest) = store.newest_hour()? else {
             return Ok(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data"));
         };
@@ -580,11 +779,14 @@ async fn leagues_route(State(app): State<Shared>) -> Response {
             .into_iter()
             .map(|(league, markets)| LeagueRow { league, markets })
             .collect();
-        Ok(api_json(LeaguesResponse {
-            generated_at: crate::store::unix_now(),
-            newest_hour: newest,
-            leagues,
-        }))
+        Ok(api_json(
+            access,
+            LeaguesResponse {
+                generated_at: crate::store::unix_now(),
+                newest_hour: newest,
+                leagues,
+            },
+        ))
     })
     .await
 }
@@ -592,6 +794,7 @@ async fn leagues_route(State(app): State<Shared>) -> Response {
 async fn prices_route(
     State(app): State<Shared>,
     query: Result<Query<PricesQuery>, QueryRejection>,
+    access: Access,
 ) -> Response {
     let Ok(Query(query)) = query else {
         return json_error(StatusCode::BAD_REQUEST, "invalid query");
@@ -601,7 +804,7 @@ async fn prices_route(
         return json_error(StatusCode::BAD_REQUEST, "hours must be 1..=168");
     }
     with_store(app, move |app, store| {
-        prices(store, query, hours, app.realm)
+        prices(store, query, hours, app.realm, access)
     })
     .await
 }
@@ -638,7 +841,13 @@ fn resolve_league(
     Ok(Ok((newest, league)))
 }
 
-fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -> Result<Response> {
+fn prices(
+    store: &ExchangeStore,
+    query: PricesQuery,
+    hours: u32,
+    realm: Realm,
+    access: Access,
+) -> Result<Response> {
     let (newest, league) = match resolve_league(store, query.league, realm)? {
         Ok(found) => found,
         Err(response) => return Ok(response),
@@ -657,23 +866,27 @@ fn prices(store: &ExchangeStore, query: PricesQuery, hours: u32, realm: Realm) -
             markets: None,
         });
     }
-    Ok(api_json(PricesResponse {
-        league,
-        generated_at: crate::store::unix_now(),
-        newest_hour: newest,
-        from,
-        to: newest,
-        hours,
-        items: series
-            .into_iter()
-            .map(|(item, points)| ItemSeries { item, points })
-            .collect(),
-    }))
+    Ok(api_json(
+        access,
+        PricesResponse {
+            league,
+            generated_at: crate::store::unix_now(),
+            newest_hour: newest,
+            from,
+            to: newest,
+            hours,
+            items: series
+                .into_iter()
+                .map(|(item, points)| ItemSeries { item, points })
+                .collect(),
+        },
+    ))
 }
 
 async fn overview_route(
     State(app): State<Shared>,
     query: Result<Query<OverviewQuery>, QueryRejection>,
+    access: Access,
 ) -> Response {
     let Ok(Query(query)) = query else {
         return json_error(StatusCode::BAD_REQUEST, "invalid query");
@@ -697,7 +910,7 @@ async fn overview_route(
         Ok((
             [
                 (header::CONTENT_TYPE, "application/json"),
-                (header::CACHE_CONTROL, API_CACHE),
+                (header::CACHE_CONTROL, cache_control(access)),
             ],
             body,
         )
@@ -787,6 +1000,7 @@ fn change(points: &[Point], ago: i64) -> Option<f64> {
 async fn history_route(
     State(app): State<Shared>,
     query: Result<Query<HistoryQuery>, QueryRejection>,
+    access: Access,
 ) -> Response {
     let Ok(Query(query)) = query else {
         return json_error(StatusCode::BAD_REQUEST, "invalid query");
@@ -940,18 +1154,21 @@ async fn history_route(
             }
             Bucket::Hour => "hour",
         };
-        Ok(api_json(HistoryResponse {
-            league,
-            item,
-            quote,
-            unit,
-            markets,
-            generated_at: crate::store::unix_now(),
-            newest_hour: newest,
-            range: range.name(),
-            bucket,
-            points,
-        }))
+        Ok(api_json(
+            access,
+            HistoryResponse {
+                league,
+                item,
+                quote,
+                unit,
+                markets,
+                generated_at: crate::store::unix_now(),
+                newest_hour: newest,
+                range: range.name(),
+                bucket,
+                points,
+            },
+        ))
     })
     .await
 }
@@ -1015,7 +1232,389 @@ fn daily(points: Vec<Point>) -> Vec<Point> {
         .collect()
 }
 
-fn median(mut xs: Vec<f64>) -> Option<f64> {
+// ---- market list, pair pages and captured books --------------------------
+
+#[derive(serde::Deserialize)]
+struct MarketsQuery {
+    league: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct MarketListEntry {
+    #[serde(flatten)]
+    row: MarketRow,
+    book: Option<BookTop>,
+}
+
+#[derive(serde::Serialize)]
+struct MarketListResponse {
+    league: String,
+    generated_at: i64,
+    newest_hour: i64,
+    book_delay_s: Option<u64>,
+    markets: Vec<MarketListEntry>,
+}
+
+async fn markets_route(
+    State(app): State<Shared>,
+    query: Result<Query<MarketsQuery>, QueryRejection>,
+    access: Access,
+) -> Response {
+    let Ok(Query(query)) = query else {
+        return json_error(StatusCode::BAD_REQUEST, "invalid query");
+    };
+    with_store(app, move |app, store| {
+        let (newest, league) = match resolve_league(store, query.league, app.realm)? {
+            Ok(found) => found,
+            Err(response) => return Ok(response),
+        };
+        let rows: Arc<Vec<MarketRow>> = {
+            let mut cache = app
+                .market_lists
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner);
+            match cache.get(&league) {
+                Some((hour, rows)) if *hour == newest => Arc::clone(rows),
+                _ => {
+                    let computed = Arc::new(market::list(
+                        &store.markets_between(&league, newest - 30 * HOUR, newest)?,
+                        newest,
+                        app.realm,
+                    ));
+                    cache.insert(league.clone(), (newest, Arc::clone(&computed)));
+                    computed
+                }
+            }
+        };
+        let delay = book_delay(app, access);
+        // Lock order is store, then books.
+        let tops: HashMap<String, BookTop> = match (delay, &app.books) {
+            (Some(delay), Some(books)) => {
+                let cutoff = crate::store::unix_now() * 1000 - delay as i64 * 1000;
+                let db = books.lock().unwrap_or_else(PoisonError::into_inner);
+                db.latest_all(&league, cutoff)?
+            }
+            _ => HashMap::new(),
+        };
+        let markets = rows
+            .iter()
+            .map(|row| {
+                let book = tops.get(&row.market_id).cloned().map(|top| {
+                    let flip = row
+                        .market_id
+                        .split_once('|')
+                        .is_some_and(|(a, _)| a == row.quote);
+                    books::flip_top_if(top, flip)
+                });
+                MarketListEntry {
+                    row: row.clone(),
+                    book,
+                }
+            })
+            .collect();
+        Ok(api_json(
+            access,
+            MarketListResponse {
+                league,
+                generated_at: crate::store::unix_now(),
+                newest_hour: newest,
+                book_delay_s: delay,
+                markets,
+            },
+        ))
+    })
+    .await
+}
+
+#[derive(serde::Deserialize)]
+struct MarketQuery {
+    league: Option<String>,
+    base: Option<String>,
+    quote: Option<String>,
+    range: Option<HistoryRange>,
+}
+
+#[derive(serde::Serialize)]
+struct MarketResponse {
+    league: String,
+    base: String,
+    quote: String,
+    base_name: Option<&'static str>,
+    quote_name: Option<&'static str>,
+    base_gold_fee: Option<u32>,
+    quote_gold_fee: Option<u32>,
+    generated_at: i64,
+    newest_hour: i64,
+    range: &'static str,
+    bucket: &'static str,
+    points: Vec<PairHour>,
+    book_tops: Vec<BookTop>,
+}
+
+fn canonical_pair_id(base: &str, quote: &str) -> String {
+    if base < quote {
+        format!("{base}|{quote}")
+    } else {
+        format!("{quote}|{base}")
+    }
+}
+
+/// The pair's two item ids, or the 400 when either is missing or they match.
+fn pair_request(
+    base: Option<String>,
+    quote: Option<String>,
+) -> std::result::Result<(String, String), &'static str> {
+    match (base, quote) {
+        (Some(base), Some(quote)) if !base.is_empty() && !quote.is_empty() && base != quote => {
+            Ok((base, quote))
+        }
+        _ => Err("base and quote are required and must differ"),
+    }
+}
+
+async fn market_route(
+    State(app): State<Shared>,
+    query: Result<Query<MarketQuery>, QueryRejection>,
+    access: Access,
+) -> Response {
+    let Ok(Query(query)) = query else {
+        return json_error(StatusCode::BAD_REQUEST, "invalid query");
+    };
+    let (base, quote) = match pair_request(query.base, query.quote) {
+        Ok(pair) => pair,
+        Err(message) => return json_error(StatusCode::BAD_REQUEST, message),
+    };
+    let range = query.range.unwrap_or(HistoryRange::Week);
+    with_store(app, move |app, store| {
+        let (newest, league) = match resolve_league(store, query.league, app.realm)? {
+            Ok(found) => found,
+            Err(response) => return Ok(response),
+        };
+        let from = match range.hours() {
+            Some(hours) => newest - (hours - 1) * HOUR,
+            None => 0,
+        };
+        let market_id = canonical_pair_id(&base, &quote);
+        let rows = store.market_hours(&league, &market_id, from, newest)?;
+        let (bucket, points) = market::series(rows, &quote);
+        let delay = book_delay(app, access);
+        let book_tops = match (delay, &app.books) {
+            (Some(delay), Some(books)) if !matches!(range, HistoryRange::All) => {
+                let cutoff = crate::store::unix_now() * 1000 - delay as i64 * 1000;
+                let db = books.lock().unwrap_or_else(PoisonError::into_inner);
+                let flip = quote.as_str() < base.as_str();
+                db.tops(&league, &market_id, from * 1000, cutoff)?
+                    .into_iter()
+                    .map(|top| books::flip_top_if(top, flip))
+                    .collect()
+            }
+            _ => Vec::new(),
+        };
+        Ok(api_json(
+            access,
+            MarketResponse {
+                league,
+                base_name: names::name_of(app.realm, &base),
+                quote_name: names::name_of(app.realm, &quote),
+                base_gold_fee: gold_fee(app.realm, &base),
+                quote_gold_fee: gold_fee(app.realm, &quote),
+                base,
+                quote,
+                generated_at: crate::store::unix_now(),
+                newest_hour: newest,
+                range: range.name(),
+                bucket,
+                points,
+                book_tops,
+            },
+        ))
+    })
+    .await
+}
+
+#[derive(serde::Deserialize)]
+struct BookQuery {
+    league: Option<String>,
+    base: Option<String>,
+    quote: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct BookResponse {
+    league: String,
+    base: String,
+    quote: String,
+    book_delay_s: Option<u64>,
+    book: Option<BookView>,
+}
+
+async fn book_route(
+    State(app): State<Shared>,
+    query: Result<Query<BookQuery>, QueryRejection>,
+    access: Access,
+) -> Response {
+    let Ok(Query(query)) = query else {
+        return json_error(StatusCode::BAD_REQUEST, "invalid query");
+    };
+    let (base, quote) = match pair_request(query.base, query.quote) {
+        Ok(pair) => pair,
+        Err(message) => return json_error(StatusCode::BAD_REQUEST, message),
+    };
+    with_store(app, move |app, store| {
+        let (_, league) = match resolve_league(store, query.league, app.realm)? {
+            Ok(found) => found,
+            Err(response) => return Ok(response),
+        };
+        let delay = book_delay(app, access);
+        let book = match (delay, &app.books) {
+            (Some(delay), Some(books)) => {
+                let cutoff = crate::store::unix_now() * 1000 - delay as i64 * 1000;
+                let market_id = canonical_pair_id(&base, &quote);
+                let db = books.lock().unwrap_or_else(PoisonError::into_inner);
+                db.latest(&league, &market_id, cutoff)?
+                    .map(|snapshot| books::view(&snapshot, &quote))
+            }
+            _ => None,
+        };
+        Ok(api_json(
+            access,
+            BookResponse {
+                league,
+                base,
+                quote,
+                book_delay_s: delay,
+                book,
+            },
+        ))
+    })
+    .await
+}
+
+async fn books_post_route(
+    State(app): State<Shared>,
+    body: Result<Json<serde_json::Value>, JsonRejection>,
+) -> Response {
+    let Json(value) = match body {
+        Ok(value) => value,
+        Err(rejection) => return json_error(rejection.status(), &rejection.body_text()),
+    };
+    let (league, lines) = match (
+        value.get("league").and_then(serde_json::Value::as_str),
+        value.get("books").and_then(serde_json::Value::as_array),
+    ) {
+        (Some(league), Some(lines)) => (league.to_string(), lines.clone()),
+        _ => {
+            return json_error(
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "expected a JSON object with league and books",
+            );
+        }
+    };
+    if lines.is_empty() || lines.len() > 20 {
+        return json_error(StatusCode::BAD_REQUEST, "books must hold 1..=20 books");
+    }
+    let joined = tokio::task::spawn_blocking(move || -> Result<Response> {
+        let app = app;
+        let store = app.store.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(newest) = store.newest_hour()? else {
+            return Ok(json_error(StatusCode::SERVICE_UNAVAILABLE, "no data"));
+        };
+        if !public_leagues(&store, newest)?
+            .iter()
+            .any(|(l, _)| *l == league)
+        {
+            return Ok(json_error(StatusCode::BAD_REQUEST, "unknown league"));
+        }
+        let now_ms = crate::store::unix_now() * 1000;
+        // Resolve names and canonicalise every line while the store lock is
+        // held; then release it before touching the books database.
+        let mut outcomes: Vec<(
+            Option<String>,
+            std::result::Result<books::Snapshot, &'static str>,
+        )> = Vec::with_capacity(lines.len());
+        for line in &lines {
+            let id = line
+                .get("id")
+                .and_then(serde_json::Value::as_str)
+                .filter(|s| !s.is_empty() && s.len() <= 64)
+                .map(str::to_string);
+            let names = match books::market_names(line) {
+                Ok(names) => names,
+                Err(reason) => {
+                    outcomes.push((id, Err(reason)));
+                    continue;
+                }
+            };
+            let mut resolved: [Option<String>; 2] = [None, None];
+            let mut rejected = None;
+            for (slot, name) in [names.0, names.1].into_iter().enumerate() {
+                let Some(name) = name else {
+                    continue;
+                };
+                match books::resolve_item(&store, app.realm, &league, &name, newest)? {
+                    Ok(id) => resolved[slot] = Some(id),
+                    Err(reason) => {
+                        rejected = Some(reason);
+                        break;
+                    }
+                }
+            }
+            if let Some(reason) = rejected {
+                outcomes.push((id, Err(reason)));
+                continue;
+            }
+            let outcome = books::canonical(line, resolved[0].as_deref(), resolved[1].as_deref());
+            outcomes.push((id, outcome));
+        }
+        drop(store);
+        let Some(books) = &app.books else {
+            return Ok(json_error(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "books database not configured",
+            ));
+        };
+        let mut db = books.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut results = Vec::with_capacity(outcomes.len());
+        for (id, outcome) in outcomes {
+            match outcome {
+                Ok(snapshot) => {
+                    let inserted = db.insert(&league, &snapshot, now_ms)?;
+                    results.push(serde_json::json!({
+                        "id": snapshot.id,
+                        "status": if inserted { "stored" } else { "duplicate" },
+                        "reason": serde_json::Value::Null,
+                    }));
+                }
+                Err(reason) => {
+                    app.books_rejected.fetch_add(1, Ordering::Relaxed);
+                    results.push(serde_json::json!({
+                        "id": id,
+                        "status": "rejected",
+                        "reason": reason,
+                    }));
+                }
+            }
+        }
+        Ok(api_json(
+            Access::Internal,
+            serde_json::json!({ "results": results }),
+        ))
+    })
+    .await;
+    match joined {
+        Ok(Ok(response)) => response,
+        Ok(Err(e)) => {
+            tracing::warn!(error = %format!("{e:#}"), "request failed");
+            json_error(StatusCode::INTERNAL_SERVER_ERROR, "internal error")
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "request handler panicked");
+            json_error(StatusCode::INTERNAL_SERVER_ERROR, "internal error")
+        }
+    }
+}
+
+pub(super) fn median(mut xs: Vec<f64>) -> Option<f64> {
     if xs.is_empty() {
         return None;
     }
@@ -1049,13 +1648,13 @@ fn is_public_league(name: &str) -> bool {
     digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit())
 }
 
-fn round6(x: f64) -> f64 {
+pub(super) fn round6(x: f64) -> f64 {
     (x * 1e6).round() / 1e6
 }
 
 /// A converted price: six decimals at or above 1, six significant digits
 /// below, so a cheap item in divines (0.000111) keeps its digits.
-fn round_price(x: f64) -> f64 {
+pub(super) fn round_price(x: f64) -> f64 {
     if x.abs() >= 1.0 || x == 0.0 {
         round6(x)
     } else {
@@ -1064,8 +1663,8 @@ fn round_price(x: f64) -> f64 {
     }
 }
 
-fn api_json<T: serde::Serialize>(body: T) -> Response {
-    ([(header::CACHE_CONTROL, API_CACHE)], Json(body)).into_response()
+fn api_json<T: serde::Serialize>(access: Access, body: T) -> Response {
+    ([(header::CACHE_CONTROL, cache_control(access))], Json(body)).into_response()
 }
 
 fn json_error(status: StatusCode, message: &str) -> Response {
@@ -1172,8 +1771,10 @@ mod tests {
             0,
             realm,
             api_prefix.to_string(),
+            None,
+            None,
         ));
-        let response = router(app)
+        let response = router(app, Access::Public)
             .oneshot(Request::get(uri).body(Body::empty()).unwrap())
             .await
             .unwrap();
@@ -1885,9 +2486,11 @@ mod tests {
             0,
             Realm::Poe1,
             "/v1".to_string(),
+            None,
+            None,
         ));
         let fetch = |app: Shared| async move {
-            let response = router(app)
+            let response = router(app, Access::Public)
                 .oneshot(Request::get("/v1/overview").body(Body::empty()).unwrap())
                 .await
                 .unwrap();
@@ -1954,6 +2557,439 @@ mod tests {
         assert_eq!(median(vec![3.0, 1.0, 2.0]), Some(2.0));
         assert_eq!(median(vec![4.0, 1.0, 3.0, 2.0]), Some(2.5));
         assert_eq!(median(vec![]), None);
+    }
+
+    // ---- market list, pair pages and captured books ----------------------
+
+    const POE2_LEAGUE: &str = "Conquerors of Wraeclast";
+
+    fn books_app(store: ExchangeStore, books: Option<BookStore>, delay: Option<u64>) -> Shared {
+        Arc::new(App::new(
+            store,
+            Arc::new(AtomicU64::new(0)),
+            0,
+            Realm::Poe2,
+            "/v1/poe2".to_string(),
+            books,
+            delay,
+        ))
+    }
+
+    async fn get_access(app: Shared, access: Access, uri: &str) -> (StatusCode, Response) {
+        let response = router(app, access)
+            .oneshot(Request::get(uri).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        (response.status(), response)
+    }
+
+    async fn post_json(
+        app: Shared,
+        access: Access,
+        uri: &str,
+        body: serde_json::Value,
+    ) -> (StatusCode, Response) {
+        let request = Request::post(uri)
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(body.to_string()))
+            .unwrap();
+        let response = router(app, access).oneshot(request).await.unwrap();
+        (response.status(), response)
+    }
+
+    fn test_book(id: &str, want: &str, have: &str, captured_ms: i64) -> serde_json::Value {
+        serde_json::json!({
+            "id": id,
+            "version": "0.1.0",
+            "ts_ms": captured_ms,
+            "market": {"want": want, "have": have},
+            "book": {
+                "market_ratio": null,
+                "unparsed_rows": 0,
+                "available": [{"ratio": [1, 27.40], "stock": 50, "row": 0, "beyond": false}],
+                "competing": [{"ratio": [1, 27.38], "stock": 1533, "row": 0, "beyond": false}],
+            },
+            "reads": 1,
+            "frame": null,
+        })
+    }
+
+    fn pair_market(league: &str, item: &str) -> serde_json::Value {
+        serde_json::json!({
+            "league": league,
+            "market_id": format!("{CHAOS}|{item}"),
+            "market_pair": [CHAOS, item],
+            "volume_traded": json_dict(&[(CHAOS, 10), (item, 1)]),
+            "lowest_ratio": json_dict(&[(CHAOS, 10), (item, 1)]),
+            "highest_ratio": json_dict(&[(CHAOS, 10), (item, 1)]),
+        })
+    }
+
+    fn poe2_store() -> ExchangeStore {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![
+                market(POE2_LEAGUE, DIVINE, 160, 170, 35),
+                market("Standard", EXALT, 10, 12, 400),
+            ],
+        );
+        store
+    }
+
+    #[tokio::test]
+    async fn markets_and_pair_routes_answer() {
+        let app = books_app(poe2_store(), None, None);
+        let (status, response) = get_access(
+            app.clone(),
+            Access::Public,
+            "/v1/poe2/markets?league=Conquerors%20of%20Wraeclast",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(
+            response.headers()[header::CACHE_CONTROL],
+            "public, max-age=60"
+        );
+        let json = json_of(response).await;
+        assert_eq!(json["league"], POE2_LEAGUE);
+        assert_eq!(json["book_delay_s"], serde_json::Value::Null);
+        let markets = json["markets"].as_array().unwrap();
+        assert_eq!(markets.len(), 1);
+        assert_eq!(markets[0]["base"], DIVINE);
+        assert_eq!(markets[0]["quote"], CHAOS);
+        assert_eq!(markets[0]["base_name"], "Divine Orb");
+        assert_eq!(markets[0]["quote_name"], "Chaos Orb");
+        assert_eq!(markets[0]["price"], 160.0);
+        assert_eq!(markets[0]["volume_24h"], 35);
+        assert_eq!(markets[0]["volume_quote_24h"], 5600);
+        assert_eq!(markets[0]["value_24h"], 5600.0);
+        assert!(markets[0]["book"].is_null());
+        assert!(markets[0].get("market_id").is_none());
+
+        let (status, response) = get_access(
+            app.clone(),
+            Access::Internal,
+            "/v1/poe2/markets?league=Conquerors%20of%20Wraeclast",
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+
+        let uri = format!(
+            "/v1/poe2/market?league=Conquerors%20of%20Wraeclast&base={DIVINE}&quote={CHAOS}&range=24h"
+        );
+        let (status, response) = get_access(app.clone(), Access::Public, &uri).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["league"], POE2_LEAGUE);
+        assert_eq!(json["base"], DIVINE);
+        assert_eq!(json["quote"], CHAOS);
+        assert_eq!(json["base_name"], "Divine Orb");
+        assert_eq!(json["quote_name"], "Chaos Orb");
+        assert_eq!(json["base_gold_fee"], 800);
+        assert_eq!(json["quote_gold_fee"], 160);
+        assert_eq!(json["range"], "24h");
+        assert_eq!(json["bucket"], "hour");
+        assert_eq!(json["points"][0]["price"], 160.0);
+        assert_eq!(json["points"][0]["volume"], 35);
+        assert_eq!(json["book_tops"], serde_json::json!([]));
+
+        for uri in [
+            "/v1/poe2/market?base=a&quote=a",
+            "/v1/poe2/market?base=a",
+            "/v1/poe2/market?quote=a",
+            "/v1/poe2/book?base=a&quote=a",
+            "/v1/poe2/book?lemma=1",
+        ] {
+            let (status, _) = get_access(app.clone(), Access::Public, uri).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
+        }
+
+        let uri =
+            format!("/v1/poe2/book?league=Conquerors%20of%20Wraeclast&base={DIVINE}&quote={CHAOS}");
+        let (status, response) = get_access(app.clone(), Access::Public, &uri).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["base"], DIVINE);
+        assert_eq!(json["quote"], CHAOS);
+        assert!(json["book"].is_null());
+        assert!(json["book_delay_s"].is_null());
+    }
+
+    #[tokio::test]
+    async fn captured_books_are_delayed_publicly_and_immediate_internally() {
+        let app = books_app(
+            poe2_store(),
+            Some(BookStore::open_memory().unwrap()),
+            Some(900),
+        );
+        let now_ms = crate::store::unix_now() * 1000;
+        let recent_ms = now_ms - 5 * 60_000;
+        let older_ms = now_ms - 16 * 60_000;
+        let body = serde_json::json!({
+            "league": POE2_LEAGUE,
+            "books": [
+                test_book("recent", "Divine Orb", "Chaos Orb", recent_ms),
+                test_book("older", "Divine Orb", "Chaos Orb", older_ms),
+            ],
+        });
+        let (status, response) =
+            post_json(app.clone(), Access::Internal, "/v1/poe2/books", body).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["results"][0]["status"], "stored");
+        assert_eq!(json["results"][1]["status"], "stored");
+
+        // The write route does not exist on the public listener.
+        let request = Request::post("/v1/poe2/books")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from("{}"))
+            .unwrap();
+        let response = router(app.clone(), Access::Public)
+            .oneshot(request)
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+
+        let uri =
+            format!("/v1/poe2/book?league=Conquerors%20of%20Wraeclast&base={DIVINE}&quote={CHAOS}");
+        let (status, response) = get_access(app.clone(), Access::Public, &uri).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["book_delay_s"], 900);
+        assert_eq!(json["book"]["captured_at_ms"], older_ms);
+        assert_eq!(json["book"]["best_bid"], 27.38);
+        assert_eq!(json["book"]["best_ask"], 27.4);
+        assert_eq!(json["book"]["asks"][0]["stock"], 50);
+        assert_eq!(json["book"]["bids"][0]["stock"], 1533);
+
+        let (status, response) = get_access(app.clone(), Access::Internal, &uri).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["book_delay_s"], 0);
+        assert_eq!(json["book"]["captured_at_ms"], recent_ms);
+
+        // The list carries the same visible top and delay.
+        let markets_uri = "/v1/poe2/markets?league=Conquerors%20of%20Wraeclast";
+        let (_, response) = get_access(app.clone(), Access::Public, markets_uri).await;
+        let json = json_of(response).await;
+        assert_eq!(json["book_delay_s"], 900);
+        assert_eq!(json["markets"][0]["book"]["captured_at_ms"], older_ms);
+        assert_eq!(json["markets"][0]["book"]["best_ask"], 27.4);
+        let (_, response) = get_access(app.clone(), Access::Internal, markets_uri).await;
+        let json = json_of(response).await;
+        assert_eq!(json["book_delay_s"], 0);
+        assert_eq!(json["markets"][0]["book"]["captured_at_ms"], recent_ms);
+    }
+
+    #[tokio::test]
+    async fn a_batch_stores_good_lines_and_reports_rejections() {
+        let mut store = ExchangeStore::open_memory().unwrap();
+        record(
+            &mut store,
+            0,
+            vec![
+                market(POE2_LEAGUE, DIVINE, 160, 170, 35),
+                pair_market(POE2_LEAGUE, "Metadata/Items/Pinnacle/PinnacleKey3"),
+            ],
+        );
+        let app = books_app(store, Some(BookStore::open_memory().unwrap()), None);
+        let now_ms = crate::store::unix_now() * 1000;
+        let mut empty_levels = test_book("bad", "Divine Orb", "Chaos Orb", now_ms - 60_000);
+        empty_levels["book"]["available"] = serde_json::json!([]);
+        empty_levels["book"]["competing"] = serde_json::json!([]);
+        let payload = serde_json::json!({
+            "league": POE2_LEAGUE,
+            "books": [
+                test_book("one", "Divine Orb", "Chaos Orb", now_ms - 60_000),
+                empty_levels,
+                test_book("one", "Divine Orb", "Chaos Orb", now_ms - 60_000),
+                test_book("two", "Not An Item", "Chaos Orb", now_ms - 60_000),
+                test_book("three", "Weathered Crisis Fragment", "Chaos Orb", now_ms - 60_000),
+                serde_json::json!("not an object"),
+            ],
+        });
+        let (status, response) =
+            post_json(app.clone(), Access::Internal, "/v1/poe2/books", payload).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+        let json = json_of(response).await;
+        let results = json["results"].as_array().unwrap();
+        assert_eq!(results.len(), 6);
+        assert_eq!(results[0]["status"], "stored");
+        assert_eq!(results[0]["id"], "one");
+        assert!(results[0]["reason"].is_null());
+        assert_eq!(results[1]["status"], "rejected");
+        assert_eq!(results[1]["id"], "bad");
+        assert_eq!(results[1]["reason"], "bad_levels");
+        assert_eq!(results[2]["status"], "duplicate");
+        assert_eq!(results[2]["id"], "one");
+        assert_eq!(results[3]["status"], "rejected");
+        assert_eq!(results[3]["reason"], "unknown_item");
+        // Only PinnacleKey3 traded, so the name resolves to it.
+        assert_eq!(results[4]["status"], "stored");
+        assert_eq!(results[4]["id"], "three");
+        assert_eq!(results[5]["status"], "rejected");
+        assert!(results[5]["id"].is_null());
+        assert_eq!(results[5]["reason"], "malformed");
+
+        // Two stored rows: the duplicate did not add one.
+        let (snapshots, last_ms) = app
+            .books
+            .as_ref()
+            .unwrap()
+            .lock()
+            .unwrap()
+            .newest()
+            .unwrap();
+        assert_eq!(snapshots, 2);
+        assert!(last_ms > 0);
+
+        // Metrics carry the books gauges and the rejection counter.
+        let (status, response) = get_access(app.clone(), Access::Public, "/metrics").await;
+        assert_eq!(status, StatusCode::OK);
+        let text = String::from_utf8(body(response).await).unwrap();
+        assert!(
+            text.contains("poe_book_snapshots{realm=\"poe2\"} 2\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("poe_book_rejected_total{realm=\"poe2\"} 3\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains(&format!(
+                "poe_book_last_captured_timestamp_seconds{{realm=\"poe2\"}} {}\n",
+                last_ms / 1000
+            )),
+            "{text}"
+        );
+
+        // Once the second Crisis Fragment id trades in the same league, the
+        // name is ambiguous.
+        {
+            let mut writer = app.store.lock().unwrap();
+            record(
+                &mut writer,
+                HOUR,
+                vec![pair_market(
+                    POE2_LEAGUE,
+                    "Metadata/Items/Pinnacle/BurningMonolithKey3",
+                )],
+            );
+        }
+        let payload = serde_json::json!({
+            "league": POE2_LEAGUE,
+            "books": [test_book("four", "Weathered Crisis Fragment", "Chaos Orb", now_ms - 60_000)],
+        });
+        let (status, response) =
+            post_json(app.clone(), Access::Internal, "/v1/poe2/books", payload).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["results"][0]["status"], "rejected");
+        assert_eq!(json["results"][0]["reason"], "ambiguous_item");
+    }
+
+    #[tokio::test]
+    async fn books_post_rejects_bad_requests() {
+        let app = books_app(poe2_store(), Some(BookStore::open_memory().unwrap()), None);
+        let now_ms = crate::store::unix_now() * 1000;
+        let good = test_book("x", "Divine Orb", "Chaos Orb", now_ms - 60_000);
+
+        // 415 wrong content type
+        let request = Request::post("/v1/poe2/books")
+            .header(header::CONTENT_TYPE, "text/plain")
+            .body(Body::from("{}"))
+            .unwrap();
+        let response = router(app.clone(), Access::Internal)
+            .oneshot(request)
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+
+        // 400 invalid JSON
+        let request = Request::post("/v1/poe2/books")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from("{nope"))
+            .unwrap();
+        let response = router(app.clone(), Access::Internal)
+            .oneshot(request)
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+        // 422 JSON without league/books
+        for body in [
+            serde_json::json!({"books": [good]}),
+            serde_json::json!({"league": POE2_LEAGUE}),
+            serde_json::json!([good]),
+        ] {
+            let (status, _) =
+                post_json(app.clone(), Access::Internal, "/v1/poe2/books", body).await;
+            assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        }
+
+        // 400 zero books and more than 20 books
+        for body in [
+            serde_json::json!({"league": POE2_LEAGUE, "books": []}),
+            serde_json::json!({"league": POE2_LEAGUE, "books": vec![serde_json::Value::Null; 21]}),
+            serde_json::json!({"league": "Nope", "books": [good]}),
+        ] {
+            let (status, _) =
+                post_json(app.clone(), Access::Internal, "/v1/poe2/books", body).await;
+            assert_eq!(status, StatusCode::BAD_REQUEST);
+        }
+
+        // 413 too large
+        let big = "x".repeat(70_000);
+        let request = Request::post("/v1/poe2/books")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(Body::from(format!(
+                r#"{{"league":"{POE2_LEAGUE}","books":["{big}"]}}"#
+            )))
+            .unwrap();
+        let response = router(app.clone(), Access::Internal)
+            .oneshot(request)
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+        // 503 before the first hour is stored
+        let empty = books_app(
+            ExchangeStore::open_memory().unwrap(),
+            Some(BookStore::open_memory().unwrap()),
+            None,
+        );
+        let body = serde_json::json!({"league": POE2_LEAGUE, "books": [good]});
+        let (status, _) = post_json(empty, Access::Internal, "/v1/poe2/books", body).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    #[tokio::test]
+    async fn metrics_carry_books_only_when_a_books_database_is_configured() {
+        let app = books_app(poe2_store(), None, None);
+        let (status, response) = get_access(app, Access::Public, "/metrics").await;
+        assert_eq!(status, StatusCode::OK);
+        let text = String::from_utf8(body(response).await).unwrap();
+        assert!(!text.contains("poe_book_"), "{text}");
+
+        let app = books_app(poe2_store(), Some(BookStore::open_memory().unwrap()), None);
+        let (_, response) = get_access(app, Access::Public, "/metrics").await;
+        let text = String::from_utf8(body(response).await).unwrap();
+        assert!(
+            text.contains("poe_book_snapshots{realm=\"poe2\"} 0\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("poe_book_last_captured_timestamp_seconds{realm=\"poe2\"} 0\n"),
+            "{text}"
+        );
+        assert!(
+            text.contains("poe_book_rejected_total{realm=\"poe2\"} 0\n"),
+            "{text}"
+        );
     }
 
     #[tokio::test]

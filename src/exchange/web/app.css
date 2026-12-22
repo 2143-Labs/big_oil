@@ -121,3 +121,73 @@ h1.item { margin: 0; font-size: 22px; }
   .side { width: auto; border-right: 0; border-bottom: 1px solid var(--line); }
   .items .hide-sm { display: none; }
 }
+
+/* ---- markets, pairs and captured books ---------------------------------- */
+[hidden] { display: none !important; }
+.marketlinks { color: var(--dim); margin: -6px 0 12px; }
+.flip {
+  font-size: 13px;
+  font-weight: 400;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.pair { display: flex; gap: 12px; align-items: flex-start; }
+.pair .left { flex: 2; min-width: 0; order: 1; }
+.pair .right { flex: 1; min-width: 0; order: 2; }
+.pair.single .left { flex: 1; }
+.charttabs { margin-left: 4px; }
+.bookbox {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.bookbox.dimmed { opacity: 0.7; }
+.lrow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 3px 6px;
+}
+.lrow > span { position: relative; text-align: right; white-space: nowrap; }
+.lrow > span.bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+}
+.lrow.ask .bar { background: rgba(224, 80, 80, 0.18); }
+.lrow.bid .bar { background: rgba(76, 175, 106, 0.18); }
+.lrow.head > span { color: var(--dim); font-size: 11px; }
+.lrow .dim { color: var(--dim); }
+.lrow.beyond > span { color: var(--dim); }
+.spread, .lmsg {
+  text-align: center;
+  color: var(--dim);
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin: 2px 0;
+}
+.lmsg { color: var(--accent); }
+.bookmeta { color: var(--dim); font-size: 12px; margin-top: 6px; }
+.warn {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.bookdetails summary { cursor: pointer; color: var(--dim); }
+.bookdetails[open] summary { margin-bottom: 6px; }
+
+@media (max-width: 760px) {
+  .pair { flex-direction: column; }
+  .pair .right { order: 1; width: 100%; }
+  .pair .left { order: 2; width: 100%; }
+}
+.tablewrap { overflow-x: auto; }

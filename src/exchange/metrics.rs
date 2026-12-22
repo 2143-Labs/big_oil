@@ -116,6 +116,31 @@ pub fn render(
     Ok(out)
 }
 
+/// Ingest and freshness of captured order books, appended only when a books
+/// database is configured.
+pub fn books(realm: Realm, snapshots: i64, last_captured_ms: i64, rejected: u64) -> String {
+    let r = realm.label();
+    let mut out = String::new();
+    out.push_str(
+        "# HELP poe_book_snapshots Stored order-book snapshots (the largest snapshot id).\n",
+    );
+    out.push_str("# TYPE poe_book_snapshots gauge\n");
+    let _ = writeln!(out, "poe_book_snapshots{{realm=\"{r}\"}} {snapshots}");
+    out.push_str(
+        "# HELP poe_book_last_captured_timestamp_seconds Unix time of the newest captured book.\n",
+    );
+    out.push_str("# TYPE poe_book_last_captured_timestamp_seconds gauge\n");
+    let _ = writeln!(
+        out,
+        "poe_book_last_captured_timestamp_seconds{{realm=\"{r}\"}} {}",
+        last_captured_ms / 1000
+    );
+    out.push_str("# HELP poe_book_rejected_total Books rejected by the upload route.\n");
+    out.push_str("# TYPE poe_book_rejected_total counter\n");
+    let _ = writeln!(out, "poe_book_rejected_total{{realm=\"{r}\"}} {rejected}");
+    out
+}
+
 /// Six significant decimals, so a value does not jitter between scrapes because
 /// of float printing.
 fn number(v: f64) -> String {

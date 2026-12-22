@@ -5,9 +5,13 @@
 //! SQLite file is the record — the metric layer is derived and may be dropped
 //! without losing data.
 
+pub mod books;
 pub mod client;
+pub mod market;
 pub mod metrics;
+pub mod names;
 pub mod page;
+pub mod post;
 pub mod report;
 pub mod serve;
 pub mod store;
@@ -15,6 +19,12 @@ pub mod walk;
 
 /// Chaos Orb: the unit of account for every chaos-denominated price here.
 pub const CHAOS: &str = "Metadata/Items/Currency/CurrencyRerollRare";
+
+/// Divine Orb.
+pub const DIVINE: &str = "Metadata/Items/Currency/CurrencyModValues";
+
+/// Exalted Orb.
+pub const EXALT: &str = "Metadata/Items/Currency/CurrencyAddModToRare";
 
 pub const DEFAULT_BASE_URL: &str = "https://web.poecdn.com/api/currency-exchange";
 

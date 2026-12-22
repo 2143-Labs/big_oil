@@ -79,6 +79,20 @@ pub struct PriceRow {
     pub volume: i64,
 }
 
+/// One stored market hour, sides in the stored (a < b) order.
+#[derive(Debug, Clone)]
+pub struct MarketHour {
+    pub hour: i64,
+    pub a: String,
+    pub b: String,
+    /// `[a, b]`
+    pub vol: [i64; 2],
+    pub stock_lo: [i64; 2],
+    pub stock_hi: [i64; 2],
+    pub ratio_lo: [i64; 2],
+    pub ratio_hi: [i64; 2],
+}
+
 /// One (hour, item) point of a league's price series. The `chaos_*` prices
 /// are in whatever currency the series was quoted in: chaos unless the
 /// caller asked `prices_range` for another quote.
@@ -331,6 +345,68 @@ impl ExchangeStore {
         Ok(out)
     }
 
+    /// Every market of `league` in the inclusive hour range, newest hour
+    /// first. Sides stay in the stored (a < b) order.
+    ///
+    /// The unary `+` on `m.league_id` is load-bearing: without it SQLite picks
+    /// `exchange_market_pair (league_id=?)` and walks every market the league
+    /// ever had for the hour filter; with it the hour range is a primary-key
+    /// seek on `(hour, league_id, pair_id)` and only that range's rows are
+    /// tested against the league.
+    pub fn markets_between(&self, league: &str, from: i64, to: i64) -> Result<Vec<MarketHour>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT m.hour, p.a, p.b, m.vol_a, m.vol_b, m.stock_lo_a, m.stock_hi_a,
+                    m.stock_lo_b, m.stock_hi_b, m.ratio_lo_a, m.ratio_hi_a,
+                    m.ratio_lo_b, m.ratio_hi_b
+             FROM exchange_market m
+             JOIN exchange_pair p ON p.id = m.pair_id
+             WHERE m.hour BETWEEN ?1 AND ?2 AND +m.league_id = (SELECT id FROM exchange_league WHERE name = ?3)
+             ORDER BY m.hour DESC, p.a, p.b",
+        )?;
+        let rows = stmt.query_map(params![from, to, league], market_hour_row)?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    /// One pair's hours in `league`, oldest first. League and pair ids are
+    /// resolved in subqueries, as in `prices_range`.
+    pub fn market_hours(
+        &self,
+        league: &str,
+        market_id: &str,
+        from: i64,
+        to: i64,
+    ) -> Result<Vec<MarketHour>> {
+        let mut stmt = self.conn.prepare_cached(
+            "SELECT m.hour, p.a, p.b, m.vol_a, m.vol_b, m.stock_lo_a, m.stock_hi_a,
+                    m.stock_lo_b, m.stock_hi_b, m.ratio_lo_a, m.ratio_hi_a,
+                    m.ratio_lo_b, m.ratio_hi_b
+             FROM exchange_market m
+             JOIN exchange_pair p ON p.id = m.pair_id
+             WHERE m.league_id = (SELECT id FROM exchange_league WHERE name = ?3)
+               AND m.pair_id = (SELECT id FROM exchange_pair WHERE market_id = ?4)
+               AND m.hour BETWEEN ?1 AND ?2
+             ORDER BY m.hour",
+        )?;
+        let rows = stmt.query_map(params![from, to, league, market_id], market_hour_row)?;
+        Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+    }
+
+    /// Whether `item` has a stored market in `league` at or after `since`.
+    pub fn item_traded(&self, league: &str, item: &str, since: i64) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT EXISTS(
+                 SELECT 1 FROM exchange_pair p
+                 JOIN exchange_market m
+                   ON m.pair_id = p.id
+                  AND m.league_id = (SELECT id FROM exchange_league WHERE name = ?1)
+                  AND m.hour >= ?2
+                 WHERE p.a = ?3 OR p.b = ?3
+             )",
+            params![league, since, item],
+            |r| r.get::<_, i64>(0),
+        )? != 0)
+    }
+
     pub fn leagues_at(&self, hour: i64) -> Result<Vec<(String, i64)>> {
         let mut stmt = self.conn.prepare(
             "SELECT l.name, COUNT(*) FROM exchange_market m
@@ -445,6 +521,19 @@ impl ExchangeStore {
     }
 }
 
+fn market_hour_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<MarketHour> {
+    Ok(MarketHour {
+        hour: r.get(0)?,
+        a: r.get(1)?,
+        b: r.get(2)?,
+        vol: [r.get(3)?, r.get(4)?],
+        stock_lo: [r.get(5)?, r.get(7)?],
+        stock_hi: [r.get(6)?, r.get(8)?],
+        ratio_lo: [r.get(9)?, r.get(11)?],
+        ratio_hi: [r.get(10)?, r.get(12)?],
+    })
+}
+
 /// One market row read from the side of its non-quote item.
 struct MarketPrice {
     item: String,
@@ -509,7 +598,7 @@ fn band_row(
 /// without parity keep the midpoint: there is no evidence which end is wrong.
 ///
 /// Only the derived price is affected; the stored ratios keep both ends.
-fn chaos_band(p_lo: f64, p_hi: f64) -> (f64, f64, f64) {
+pub(super) fn chaos_band(p_lo: f64, p_hi: f64) -> (f64, f64, f64) {
     let (lo, hi) = if p_lo <= p_hi {
         (p_lo, p_hi)
     } else {
@@ -593,6 +682,61 @@ mod tests {
     #[test]
     fn a_wide_spread_without_parity_keeps_the_midpoint() {
         assert_eq!(chaos_band(2.0, 40.0), (2.0, 21.0, 40.0));
+    }
+
+    #[test]
+    fn markets_between_seeks_the_hour_primary_key() {
+        let store = ExchangeStore::open_memory().unwrap();
+        let mut stmt = store
+            .conn
+            .prepare(
+                "EXPLAIN QUERY PLAN
+                 SELECT m.hour, p.a, p.b, m.vol_a, m.vol_b
+                 FROM exchange_market m
+                 JOIN exchange_pair p ON p.id = m.pair_id
+                 WHERE m.hour BETWEEN ?1 AND ?2 AND +m.league_id = (SELECT id FROM exchange_league WHERE name = ?3)
+                 ORDER BY m.hour DESC, p.a, p.b",
+            )
+            .unwrap();
+        let plan: Vec<String> = stmt
+            .query_map(params![0, 10, "Covens"], |r| r.get::<_, String>(3))
+            .unwrap()
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .unwrap();
+        assert!(
+            plan.iter().any(|d| d.contains("USING PRIMARY KEY (hour>?")),
+            "{plan:?}"
+        );
+    }
+
+    #[test]
+    fn market_queries_return_both_orders_and_item_traded() {
+        use crate::exchange::HOUR;
+        let mut store = ExchangeStore::open_memory().unwrap();
+        store.record_hour(0, &page_with(130, 150), 1, "h").unwrap();
+        store
+            .record_hour(HOUR, &page_with(140, 160), 1, "h")
+            .unwrap();
+        let rows = store.markets_between("Covens", 0, HOUR).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].hour, HOUR);
+        assert!(rows[0].a < rows[0].b);
+        let pair = format!("{}|{}", rows[0].a, rows[0].b);
+        let hours = store.market_hours("Covens", &pair, 0, HOUR).unwrap();
+        assert_eq!(
+            hours.iter().map(|r| r.hour).collect::<Vec<_>>(),
+            vec![0, HOUR]
+        );
+        assert_eq!(hours[1].ratio_lo, [1, 140]);
+        assert!(store.item_traded("Covens", CHAOS, 0).unwrap());
+        assert!(store.item_traded("Covens", DIVINE, HOUR).unwrap());
+        assert!(!store.item_traded("Covens", DIVINE, HOUR + 1).unwrap());
+        assert!(
+            !store
+                .item_traded("Covens", "Metadata/Items/Nope", 0)
+                .unwrap()
+        );
+        assert!(store.markets_between("Other", 0, HOUR).unwrap().is_empty());
     }
 
     #[test]
