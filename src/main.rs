@@ -397,6 +397,15 @@ enum ExchangeCommand {
         /// Path prefix for the JSON routes (leagues, prices)
         #[arg(long, default_value = "/v1")]
         api_prefix: String,
+        /// Separate database for captured order books
+        #[arg(long, value_name = "PATH")]
+        books_db: Option<PathBuf>,
+        /// Second listener for book uploads and undelayed books (tailnet only)
+        #[arg(long, requires = "books_db")]
+        internal_listen: Option<String>,
+        /// Seconds a captured book must age before the public listener shows it
+        #[arg(long, requires = "books_db")]
+        book_delay_secs: Option<u64>,
     },
     /// Prove the stored hours are complete
     Verify {
@@ -414,6 +423,17 @@ enum ExchangeCommand {
     },
     /// Row counts, date range, leagues and the busiest pairs
     Stats,
+    /// Post an existing little_oil books.jsonl file to a running /books endpoint
+    PostBooks {
+        /// File of captured books, one JSON object per line
+        file: PathBuf,
+        /// URL of the /books endpoint
+        #[arg(long)]
+        url: String,
+        /// League the books were captured in
+        #[arg(long)]
+        league: String,
+    },
 }
 
 #[derive(clap::Args)]
@@ -564,10 +584,21 @@ fn run_exchange(cli: &Cli) -> Result<()> {
             pace_ms,
             realm,
             api_prefix,
+            books_db,
+            internal_listen,
+            book_delay_secs,
         } => {
             let addr: SocketAddr = listen
                 .parse()
                 .map_err(|_| anyhow::anyhow!("--listen must be host:port, got {listen}"))?;
+            let internal_addr: Option<SocketAddr> = internal_listen
+                .as_deref()
+                .map(|raw| {
+                    raw.parse().map_err(|_| {
+                        anyhow::anyhow!("--internal-listen must be host:port, got {raw}")
+                    })
+                })
+                .transpose()?;
             let since = since.as_deref().map(parse_since).transpose()?;
             exchange_serve::run(exchange_serve::ServeOptions {
                 db,
@@ -578,6 +609,9 @@ fn run_exchange(cli: &Cli) -> Result<()> {
                 pace: Duration::from_millis(*pace_ms),
                 realm: *realm,
                 api_prefix: normalise_api_prefix(api_prefix)?,
+                books_db: books_db.clone(),
+                internal_listen: internal_addr,
+                book_delay_secs: *book_delay_secs,
             })
         }
         ExchangeCommand::Verify {
@@ -614,6 +648,9 @@ fn run_exchange(cli: &Cli) -> Result<()> {
             let store = ExchangeStore::open(&db)?;
             print!("{}", exchange_report::stats(&store, store::unix_now())?);
             Ok(())
+        }
+        ExchangeCommand::PostBooks { file, url, league } => {
+            big_oil::exchange::post::post(file, url, league)
         }
     }
 }
