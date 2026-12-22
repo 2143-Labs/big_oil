@@ -11,9 +11,9 @@
   // Display currencies. `item` is the currency's own item, whose chaos price
   // converts chaos into it; chaos has none.
   const UNITS = {
-    chaos: { label: "Chaos", orb: "Chaos Orb", suffix: " c", item: null },
-    divine: { label: "Divine", orb: "Divine Orb", suffix: " div", item: DIVINE },
-    exalt: { label: "Exalt", orb: "Exalted Orb", suffix: " ex", item: EXALT },
+    chaos: { label: "Chaos", orb: "Chaos Orb", suffix: " c", short: "chaos", item: null },
+    divine: { label: "Divine", orb: "Divine Orb", suffix: " div", short: "divine", item: DIVINE },
+    exalt: { label: "Exalt", orb: "Exalted Orb", suffix: " ex", short: "exalted", item: EXALT },
   };
   // Exalts are a quote currency only in PoE2: PoE1 has a couple of exalt markets an hour.
   const REALMS = [
@@ -140,11 +140,18 @@
     };
   }
 
+  // An item has three names: its internal metadata id (the item itself), its
+  // nice name ("Divine Orb"), and its short name ("divine"). The API carries
+  // the nice and short names; the internal name is the last path segment.
   const nameOf = (item) => item.split("/").pop();
+  const niceName = (item, name) => name || nameOf(item);
+  const shortName = (item, short) => short || nameOf(item);
   function categoryOf(item) {
     if (!item.startsWith(PREFIX)) return "Other";
     return item.slice(PREFIX.length).split("/")[0] || "Other";
   }
+  /// `SoulCores` -> `Soul Cores`; the category key stays internal.
+  const categoryLabel = (c) => c.replace(/([a-z0-9])([A-Z])/g, "$1 $2");
 
   function fmtPrice(x) {
     if (x == null || !isFinite(x)) return "—";
@@ -156,9 +163,9 @@
     return x.toPrecision(3);
   }
   /// A price as "items : currency" with the smaller side 1, so 0.000111 div reads 9,009 : 1 div.
-  function fmtRatio(x) {
+  function fmtRatio(x, suffix = unitSuffix()) {
     if (x == null || !isFinite(x) || x <= 0) return "—";
-    return x < 1 ? `${fmtPrice(1 / x)} : 1${unitSuffix()}` : `1 : ${fmtPrice(x)}${unitSuffix()}`;
+    return x < 1 ? `${fmtPrice(1 / x)} : 1${suffix}` : `1 : ${fmtPrice(x)}${suffix}`;
   }
   const fmtInt = (n) => (n == null ? "—" : Math.round(n).toLocaleString());
   /// The exchange's gold fee per unit bought, and per 1 display unit of value bought.
@@ -176,6 +183,12 @@
   /// The display currency: the saved choice when this realm offers it, else chaos.
   const curUnit = () => (state.realm.units.includes(state.unit) ? state.unit : "chaos");
   const unitSuffix = () => UNITS[curUnit()].suffix;
+  /// The short name of the chosen unit, from the overview when it carries it.
+  function unitShort(unit = curUnit()) {
+    const item = unit === "chaos" ? CHAOS : UNITS[unit].item;
+    const known = item && overview && overview.items.find((i) => i.item === item);
+    return (known && known.short) || UNITS[unit].short;
+  }
   const utc = (t) => new Date(t * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
   const stat = (k, v, cls) =>
     el("div", {}, el("span", { class: "k", text: k }), el("span", { class: "v " + (cls || ""), text: v }));
@@ -392,7 +405,7 @@
       el("li", {}, el("a", {
         href: href(state.realm, state.league, "c", c),
         class: c === state.category ? "on" : null,
-      }, el("span", { text: c }), el("span", { class: "n", text: String(n) })))));
+      }, el("span", { text: categoryLabel(c) }), el("span", { class: "n", text: String(n) })))));
   }
 
   function renderMarketFilters() {
@@ -437,10 +450,10 @@
     const q = state.query;
     const rows = overview.items
       .filter((it) => state.category === "All" || categoryOf(it.item) === state.category)
-      .filter((it) => !q || it.item.toLowerCase().includes(q))
+      .filter((it) => !q || [it.item, it.name, it.short].filter(Boolean).some((s) => s.toLowerCase().includes(q)))
       .map((it) => ({
         ...it,
-        name: nameOf(it.item),
+        name: niceName(it.item, it.name),
         price: priceOf(it),
         traded: priceOf(it) == null ? null : priceOf(it) * it.volume_24h,
       }));
@@ -495,7 +508,7 @@
       : null;
     $("main").replaceChildren(...[
       note,
-      el("p", { class: "status", text: `${rows.length} items in ${state.league} · ${state.category}` }),
+      el("p", { class: "status", text: `${rows.length} items in ${state.league} · ${categoryLabel(state.category)}` }),
       el("table", { class: "items" }, el("thead", {}, head), body),
     ].filter(Boolean));
   }
@@ -538,7 +551,7 @@
       "Markets: ",
       ...links.flatMap((x, i) => [
         i ? " · " : null,
-        el("a", { href: href(state.realm, state.league, "p", item, x.id), text: `vs ${UNITS[x.u].label}` }),
+        el("a", { href: href(state.realm, state.league, "p", item, x.id), text: `vs ${UNITS[x.u].orb}` }),
       ]).filter(Boolean));
   }
 
@@ -547,6 +560,7 @@
     pairData = null;
     const item = state.item;
     const it = overview.items.find((x) => x.item === item);
+    const title = el("h1", { class: "item", text: niceName(item, it && it.name) });
     const chartBox = el("div", { class: "chart" }, el("p", { class: "status", text: "Loading chart…" }));
     const ranges = el("div", { class: "ranges" }, ...RANGES.map((r) => el("button", {
       type: "button",
@@ -572,8 +586,8 @@
       el("div", { class: "crumbs" },
         el("a", { href: href(state.realm, state.league), text: `${state.realm.label} · ${state.league}` }),
         " / ",
-        el("a", { href: href(state.realm, state.league, "c", categoryOf(item)), text: categoryOf(item) })),
-      el("h1", { class: "item", text: nameOf(item) }),
+        el("a", { href: href(state.realm, state.league, "c", categoryOf(item)), text: categoryLabel(categoryOf(item)) })),
+      title,
       el("div", { class: "fullpath" }, el("code", { text: item })),
       marketLinks(item),
       el("div", { class: "stats" },
@@ -605,6 +619,7 @@
     if (markets.length) params.markets = markets.map((q) => UNITS[q].item).join(",");
     const hist = await api(state.realm, "/history", params);
     if (mine !== seq) return;
+    if (hist.item_name) title.textContent = hist.item_name;
     drawChart(chartBox, hist, markets);
 
     const empty = markets.filter((q, i) => !hist.points.some((p) => p.markets && p.markets[i])).map((q) => UNITS[q].label);
@@ -648,7 +663,7 @@
       });
       vol.push(v);
     }
-    const unitName = unit === "chaos" ? "chaos" : UNITS[unit].suffix.trim();
+    const unitName = unitShort(unit);
     const price = (u, v) => (v == null ? "—" : fmtPrice(v));
     // An overlay's hover value with its gap to the chaos market at that point.
     const versus = (u, v, si, idx) => {
@@ -733,12 +748,11 @@
     const q = state.query;
     const rows = ml.markets
       .filter((r) => rowMatchesFilter(r, state.marketFilter))
-      .filter((r) => !q || [r.base, r.quote, r.base_name, r.quote_name, nameOf(r.base), nameOf(r.quote)]
+      .filter((r) => !q || [r.base, r.quote, r.base_name, r.quote_name, r.base_short, r.quote_short, nameOf(r.base), nameOf(r.quote)]
         .filter(Boolean).some((s) => s.toLowerCase().includes(q)))
       .map((r) => ({
         ...r,
-        name: `${nameOf(r.base)} / ${nameOf(r.quote)}`,
-        name2: [r.base_name, r.quote_name].filter(Boolean).join(" / ") || null,
+        name: `${niceName(r.base, r.base_name)} / ${niceName(r.quote, r.quote_name)}`,
         stockMean: meanOf(r.stock),
         stockQuoteMean: meanOf(r.stock_quote),
         bookAge: r.book ? Date.now() - r.book.captured_at_ms : null,
@@ -770,9 +784,8 @@
       const go = href(state.realm, state.league, "p", r.base, r.quote);
       const tr = el("tr", { onclick: () => { location.hash = go; } },
         el("td", {},
-          el("a", { class: "name", href: go, text: r.name }),
-          r.name2 ? el("span", { class: "path", text: r.name2 }) : null),
-        el("td", {}, fmtPrice(r.price), el("span", { class: "ratio", text: nameOf(r.quote) })),
+          el("a", { class: "name", href: go, title: `${r.base} / ${r.quote}`, text: r.name })),
+        el("td", {}, fmtPrice(r.price), el("span", { class: "ratio", text: niceName(r.quote, r.quote_name) })),
         el("td", { class: trend(r.change_24h), text: fmtPct(r.change_24h) }),
         el("td", { text: fmtInt(r.volume_24h) }),
         el("td", { text: fmtPrice(r.value_24h) }),
@@ -848,7 +861,8 @@
     if (!pairData || !pairData.statsBox) return;
     const v = pairStatsValues();
     const m = v.market;
-    const q = nameOf(v.quote);
+    const q = niceName(v.quote, m.quote_name);
+    const base = niceName(v.base, m.base_name);
     const goldText = () => {
       if (m.base_gold_fee == null && m.quote_gold_fee == null) return "—";
       const buy = m.base_gold_fee == null ? "—" : fmtGold(m.base_gold_fee);
@@ -868,7 +882,7 @@
       stat("Volume 24h",
         v.volBase == null && v.volQuote == null
           ? "—"
-          : `${fmtInt(v.volBase)} ${nameOf(v.base)} · ${fmtInt(v.volQuote)} ${q}`),
+          : `${fmtInt(v.volBase)} ${base} · ${fmtInt(v.volQuote)} ${q}`),
       stat("Imbalance", fmtImbalance(v.imbalance)),
       stat("Best bid / ask",
         v.bid == null && v.ask == null ? "—" : `${fmtPrice(v.bid)} / ${fmtPrice(v.ask)}`),
@@ -914,11 +928,12 @@
     for (const l of asks) if (!l.beyond) maxTotal = Math.max(maxTotal, l.stock * l.price);
     for (const l of bids) if (!l.beyond) maxTotal = Math.max(maxTotal, l.stock);
 
+    const { baseName, quoteName } = pairData;
     const rows = [];
     rows.push(el("div", { class: "lrow head" },
       el("span", { text: "Price" }),
-      el("span", { text: "Size (base)" }),
-      el("span", { text: "Total (quote)" })));
+      el("span", { text: `Size (${baseName})` }),
+      el("span", { text: `Total (${quoteName})` })));
     if (!ask0) rows.push(el("div", { class: "lmsg", text: "best ask not read" }));
     for (const l of [...asks].reverse()) rows.push(bookRow("ask", l, maxTotal));
     let spread = "—";
@@ -962,8 +977,8 @@
   }
 
   function chartNote() {
-    const { market, bookResp, quote, chartTab } = pairData;
-    const q = nameOf(quote);
+    const { market, bookResp, quote, chartTab, quoteName } = pairData;
+    const q = quoteName;
     if (chartTab === "stock") {
       return `Value terms in ${q} per ${market.bucket === "day" ? "day" : "hour"}: value for sale = mean stock × price; value waiting to buy = mean quote stock.`
         + (market.bucket === "day" ? " Days are medians of the hourly values." : "");
@@ -1036,11 +1051,11 @@
         { label: market.bucket === "day" ? "Day (UTC)" : "Hour (UTC)" },
         { label: "High", stroke: "rgba(224,176,64,0.45)", width: 1, spanGaps: true, value: (u, v) => fmtPrice(v) },
         {
-          label: `Price (${nameOf(quote)})`,
+          label: `Price (${niceName(quote, market.quote_name)})`,
           stroke: MARKET_COLOURS.chaos,
           width: 2,
           spanGaps: true,
-          value: (u, v) => (v == null ? "—" : `${fmtPrice(v)} (${fmtRatio(v)})`),
+          value: (u, v) => (v == null ? "—" : `${fmtPrice(v)} (${fmtRatio(v, ` ${shortName(quote, market.quote_short)}`)})`),
         },
         { label: "Low", stroke: "rgba(224,176,64,0.45)", width: 1, spanGaps: true, value: (u, v) => fmtPrice(v) },
         {
@@ -1102,8 +1117,8 @@
       scales: { x: { time: true }, y: { distr: state.log ? 3 : 1 } },
       series: [
         { label: market.bucket === "day" ? "Day (UTC)" : "Hour (UTC)" },
-        { label: `Value for sale (${nameOf(quote)})`, stroke: "#e05050", width: 2, value: (u, v) => fmtPrice(v) },
-        { label: `Value waiting to buy (${nameOf(quote)})`, stroke: "#4caf6a", width: 2, value: (u, v) => fmtPrice(v) },
+        { label: `Value for sale (${niceName(quote, market.quote_name)})`, stroke: "#e05050", width: 2, value: (u, v) => fmtPrice(v) },
+        { label: `Value waiting to buy (${niceName(quote, market.quote_name)})`, stroke: "#4caf6a", width: 2, value: (u, v) => fmtPrice(v) },
       ],
       axes: [
         { stroke: "#8a919c", grid: { stroke: "#2a2f38" }, ticks: { stroke: "#2a2f38" } },
@@ -1147,11 +1162,12 @@
       }
       return any ? v : null;
     });
-    const series = [{ label: `Price (${nameOf(quote)} per ${nameOf(base)})`, value: (u, v) => fmtPrice(v) }];
+    const { baseName, quoteName } = pairData;
+    const series = [{ label: `Price (${quoteName} per ${baseName})`, value: (u, v) => fmtPrice(v) }];
     const data = [prices];
     if (askMap.size) {
       series.push({
-        label: `Asks (${nameOf(quote)})`,
+        label: `Asks (${quoteName})`,
         stroke: "#e05050",
         width: 2,
         fill: "rgba(224,80,80,0.12)",
@@ -1163,7 +1179,7 @@
     }
     if (bidMap.size) {
       series.push({
-        label: `Bids (${nameOf(quote)})`,
+        label: `Bids (${quoteName})`,
         stroke: "#4caf6a",
         width: 2,
         fill: "rgba(76,175,106,0.12)",
@@ -1249,16 +1265,17 @@
     if (mine !== seq) return;
     const showBooks = bookResp.book_delay_s != null;
     if (!showBooks && state.pairChart === "depth") state.pairChart = "price";
+    const baseName = niceName(base, market.base_name);
+    const quoteName = niceName(quote, market.quote_name);
     pairData = {
       realm, league, base, quote,
+      baseName,
+      quoteName,
       markets: state.markets,
       market,
       bookResp,
       chartTab: state.pairChart,
     };
-    const names = market.base_name || market.quote_name
-      ? `${market.base_name || nameOf(base)} / ${market.quote_name || nameOf(quote)}`
-      : `${base} / ${quote}`;
     const statsBox = el("div", { class: "stats" });
     const chartBox = el("div", { class: "chart" }, el("p", { class: "status", text: "Loading chart…" }));
     const noteBox = el("p", { class: "note" });
@@ -1286,10 +1303,10 @@
       el("div", { class: "crumbs" },
         el("a", { href: href(realm, league, "m"), text: `${realm.label} · ${league} · Markets` })),
       el("h1", { class: "item" },
-        `${nameOf(base)} / ${nameOf(quote)}`,
+        `${baseName} / ${quoteName}`,
         " ",
         el("a", { class: "flip", href: href(realm, league, "p", quote, base), text: "Flip" })),
-      el("div", { class: "fullpath", text: names }),
+      el("div", { class: "fullpath" }, el("code", { text: `${base} / ${quote}` })),
       statsBox,
       el("div", { class: "pair" + (showBooks ? "" : " single") }, left, right),
     );

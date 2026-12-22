@@ -149,6 +149,8 @@ pub struct MarketRow {
     pub quote: String,
     pub base_name: Option<&'static str>,
     pub quote_name: Option<&'static str>,
+    pub base_short: Option<&'static str>,
+    pub quote_short: Option<&'static str>,
     /// Newest hour with trades; `0` when the pair never traded in the window.
     pub hour: i64,
     pub price: Option<f64>,
@@ -243,6 +245,8 @@ pub fn list(rows: &[MarketHour], newest: i64, realm: Realm) -> Vec<MarketRow> {
             market_id: format!("{a}|{b}"),
             base_name: names::name_of(realm, &base),
             quote_name: names::name_of(realm, &quote),
+            base_short: names::short_of(realm, &base),
+            quote_short: names::short_of(realm, &quote),
             base,
             quote,
             hour,
@@ -469,6 +473,8 @@ mod tests {
         assert_eq!(divine.change_24h, Some(0.1));
         assert_eq!(divine.base_name, Some("Divine Orb"));
         assert_eq!(divine.quote_name, Some("Chaos Orb"));
+        assert_eq!(divine.base_short, Some("divine"));
+        assert_eq!(divine.quote_short, Some("chaos"));
 
         let exalt = by(EXALT, CHAOS);
         assert_eq!(exalt.price, Some(12.0));
