@@ -1,738 +1,3682 @@
 {
-"Metadata/Items/Currency/Abyss/AbyssPinnacleKey": "Kulemak's Invitation",
-"Metadata/Items/Currency/AbyssalBenchTicketArmour": "Preserved Rib",
-"Metadata/Items/Currency/AbyssalBenchTicketArmourHigh": "Ancient Rib",
-"Metadata/Items/Currency/AbyssalBenchTicketArmourLow": "Gnawed Rib",
-"Metadata/Items/Currency/AbyssalBenchTicketBreach": "Altered Collarbone",
-"Metadata/Items/Currency/AbyssalBenchTicketJewel": "Preserved Cranium",
-"Metadata/Items/Currency/AbyssalBenchTicketJewellery": "Preserved Collarbone",
-"Metadata/Items/Currency/AbyssalBenchTicketJewelleryHigh": "Ancient Collarbone",
-"Metadata/Items/Currency/AbyssalBenchTicketJewelleryLow": "Gnawed Collarbone",
-"Metadata/Items/Currency/AbyssalBenchTicketWaystone": "Preserved Vertebrae",
-"Metadata/Items/Currency/AbyssalBenchTicketWeapon": "Preserved Jawbone",
-"Metadata/Items/Currency/AbyssalBenchTicketWeaponHigh": "Ancient Jawbone",
-"Metadata/Items/Currency/AbyssalBenchTicketWeaponLow": "Gnawed Jawbone",
-"Metadata/Items/Currency/Breach/BreachPinnacleKey": "Breachlord Sac",
-"Metadata/Items/Currency/Conquerors/EzomyteKey": "Sevira's First Signet",
-"Metadata/Items/Currency/Conquerors/KaruiKey": "Sevira's Third Signet",
-"Metadata/Items/Currency/Conquerors/MarakethKey": "Sevira's Second Signet",
-"Metadata/Items/Currency/ConquerorsBloodmoon": "Mark of Silas",
-"Metadata/Items/Currency/ConquerorsReforgeArmour": "Incurable Hide",
-"Metadata/Items/Currency/ConquerorsReforgeArmourHigh": "Undying Hide",
-"Metadata/Items/Currency/ConquerorsReforgeArmourLow": "Scarlet Hide",
-"Metadata/Items/Currency/ConquerorsReforgeArmourModTier": "Sanguar Thread",
-"Metadata/Items/Currency/ConquerorsReforgeEzomyte": "Bloodvial of Eldra",
-"Metadata/Items/Currency/ConquerorsReforgeJewel": "Raw Bloodstone",
-"Metadata/Items/Currency/ConquerorsReforgeJewellery": "Auric Gold",
-"Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh": "Eternal Gold",
-"Metadata/Items/Currency/ConquerorsReforgeJewelleryLow": "Vermilion Gold",
-"Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier": "Sanguar Oil",
-"Metadata/Items/Currency/ConquerorsReforgeKarui": "Bloodvial of Komaki",
-"Metadata/Items/Currency/ConquerorsReforgeMaraketh": "Bloodvial of Rithva",
-"Metadata/Items/Currency/ConquerorsReforgeVampireJewel": "Bloodstone of Sevira",
-"Metadata/Items/Currency/ConquerorsReforgeVampireJewellery": "Bloodvial of Sevira",
-"Metadata/Items/Currency/ConquerorsReforgeWeapon": "Sanguine Iron",
-"Metadata/Items/Currency/ConquerorsReforgeWeaponHigh": "Sovereign Iron",
-"Metadata/Items/Currency/ConquerorsReforgeWeaponLow": "Crimson Iron",
-"Metadata/Items/Currency/ConquerorsReforgeWeaponModTier": "Sanguar Resin",
-"Metadata/Items/Currency/CurrencyAddEquipmentSocket": "Artificer's Orb",
-"Metadata/Items/Currency/CurrencyAddEquipmentSocketShard": "Artificer's Shard",
-"Metadata/Items/Currency/CurrencyAddModToMagic": "Orb of Augmentation",
-"Metadata/Items/Currency/CurrencyAddModToMagic2": "Greater Orb of Augmentation",
-"Metadata/Items/Currency/CurrencyAddModToMagic3": "Perfect Orb of Augmentation",
-"Metadata/Items/Currency/CurrencyAddModToRare": "Exalted Orb",
-"Metadata/Items/Currency/CurrencyAddModToRare2": "Greater Exalted Orb",
-"Metadata/Items/Currency/CurrencyAddModToRare3": "Perfect Exalted Orb",
-"Metadata/Items/Currency/CurrencyAddSkillGemSocket3": "Lesser Jeweller's Orb",
-"Metadata/Items/Currency/CurrencyAddSkillGemSocket4": "Greater Jeweller's Orb",
-"Metadata/Items/Currency/CurrencyAddSkillGemSocket5": "Perfect Jeweller's Orb",
-"Metadata/Items/Currency/CurrencyAfflictionShard": "Simulacrum Splinter",
-"Metadata/Items/Currency/CurrencyArcaneFluxChaos": "Void Flux",
-"Metadata/Items/Currency/CurrencyArcaneFluxCold": "Chilling Flux",
-"Metadata/Items/Currency/CurrencyArcaneFluxFire": "Blazing Flux",
-"Metadata/Items/Currency/CurrencyArcaneFluxLightning": "Crackling Flux",
-"Metadata/Items/Currency/CurrencyArmourQuality": "Armourer's Scrap",
-"Metadata/Items/Currency/CurrencyBreachShard": "Breach Splinter",
-"Metadata/Items/Currency/CurrencyCorrupt": "Vaal Orb",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss": "Essence of the Abyss",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceBreach": "Essence of the Breach",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceDelirium": "Essence of Delirium",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceHorror": "Essence of Horror",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceHysteria": "Essence of Hysteria",
-"Metadata/Items/Currency/CurrencyCorruptedEssenceInsanity": "Essence of Insanity",
-"Metadata/Items/Currency/CurrencyDuplicate": "Mirror of Kalandra",
-"Metadata/Items/Currency/CurrencyEssenceAlly": "Essence of Command",
-"Metadata/Items/Currency/CurrencyEssenceAttack": "Essence of Battle",
-"Metadata/Items/Currency/CurrencyEssenceAttribute": "Essence of the Infinite",
-"Metadata/Items/Currency/CurrencyEssenceCaster": "Essence of Sorcery",
-"Metadata/Items/Currency/CurrencyEssenceChaos": "Essence of Ruin",
-"Metadata/Items/Currency/CurrencyEssenceCold": "Essence of Ice",
-"Metadata/Items/Currency/CurrencyEssenceColdResist": "Essence of Thawing",
-"Metadata/Items/Currency/CurrencyEssenceCritical": "Essence of Seeking",
-"Metadata/Items/Currency/CurrencyEssenceDefences": "Essence of Enhancement",
-"Metadata/Items/Currency/CurrencyEssenceFire": "Essence of Flames",
-"Metadata/Items/Currency/CurrencyEssenceFireResist": "Essence of Insulation",
-"Metadata/Items/Currency/CurrencyEssenceLife": "Essence of the Body",
-"Metadata/Items/Currency/CurrencyEssenceLightning": "Essence of Electricity",
-"Metadata/Items/Currency/CurrencyEssenceLightningResist": "Essence of Grounding",
-"Metadata/Items/Currency/CurrencyEssenceMana": "Essence of the Mind",
-"Metadata/Items/Currency/CurrencyEssencePhysical": "Essence of Abrasion",
-"Metadata/Items/Currency/CurrencyEssenceRarity": "Essence of Opulence",
-"Metadata/Items/Currency/CurrencyEssenceSpeed": "Essence of Haste",
-"Metadata/Items/Currency/CurrencyEssenceSpeedCaster": "Essence of Alacrity",
-"Metadata/Items/Currency/CurrencyExpeditionShard": "Runic Splinter",
-"Metadata/Items/Currency/CurrencyFlaskQuality": "Glassblower's Bauble",
-"Metadata/Items/Currency/CurrencyFractureRare": "Fracturing Orb",
-"Metadata/Items/Currency/CurrencyGemQuality": "Gemcutter's Prism",
-"Metadata/Items/Currency/CurrencyGreaterEssenceAlly": "Greater Essence of Command",
-"Metadata/Items/Currency/CurrencyGreaterEssenceAttack": "Greater Essence of Battle",
-"Metadata/Items/Currency/CurrencyGreaterEssenceAttribute": "Greater Essence of the Infinite",
-"Metadata/Items/Currency/CurrencyGreaterEssenceCaster": "Greater Essence of Sorcery",
-"Metadata/Items/Currency/CurrencyGreaterEssenceChaos": "Greater Essence of Ruin",
-"Metadata/Items/Currency/CurrencyGreaterEssenceCold": "Greater Essence of Ice",
-"Metadata/Items/Currency/CurrencyGreaterEssenceColdResist": "Greater Essence of Thawing",
-"Metadata/Items/Currency/CurrencyGreaterEssenceCritical": "Greater Essence of Seeking",
-"Metadata/Items/Currency/CurrencyGreaterEssenceDefences": "Greater Essence of Enhancement",
-"Metadata/Items/Currency/CurrencyGreaterEssenceFire": "Greater Essence of Flames",
-"Metadata/Items/Currency/CurrencyGreaterEssenceFireResist": "Greater Essence of Insulation",
-"Metadata/Items/Currency/CurrencyGreaterEssenceLife": "Greater Essence of the Body",
-"Metadata/Items/Currency/CurrencyGreaterEssenceLightning": "Greater Essence of Electricity",
-"Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist": "Greater Essence of Grounding",
-"Metadata/Items/Currency/CurrencyGreaterEssenceMana": "Greater Essence of the Mind",
-"Metadata/Items/Currency/CurrencyGreaterEssencePhysical": "Greater Essence of Abrasion",
-"Metadata/Items/Currency/CurrencyGreaterEssenceRarity": "Greater Essence of Opulence",
-"Metadata/Items/Currency/CurrencyGreaterEssenceSpeed": "Greater Essence of Haste",
-"Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster": "Greater Essence of Alacrity",
-"Metadata/Items/Currency/CurrencyHinekorasLock": "Hinekora's Lock",
-"Metadata/Items/Currency/CurrencyIdentification": "Scroll of Wisdom",
-"Metadata/Items/Currency/CurrencyIncursionCasterWeaponQuality": "Vaal Arcanist's Infuser",
-"Metadata/Items/Currency/CurrencyIncursionCorruptTablet": "Ancient Infuser",
-"Metadata/Items/Currency/CurrencyIncursionDoubleCorrupt": "Architect's Orb",
-"Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem": "Crystallised Corruption",
-"Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency": "Orb of Extraction",
-"Metadata/Items/Currency/CurrencyIncursionJewelleryQuality": "Vaal Catalysing Infuser",
-"Metadata/Items/Currency/CurrencyIncursionMartialWeaponQuality": "Vaal Blacksmith's Infuser",
-"Metadata/Items/Currency/CurrencyIncursionModifySoulCore": "Core Destabiliser",
-"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour": "Kopec's Orb of Sacrifice",
-"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewel": "Yugul's Orb of Sacrifice",
-"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery": "Kamasa's Orb of Sacrifice",
-"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantWeapon": "Yaomac's Orb of Sacrifice",
-"Metadata/Items/Currency/CurrencyIncursionMutateUnique": "Vaal Cultivation Orb",
-"Metadata/Items/Currency/CurrencyIncursionVaalIncubator": "Vaal Siphoner",
-"Metadata/Items/Currency/CurrencyIncursionWeaponOrArmourQualityHigh": "Vaal Armourer's Infuser",
-"Metadata/Items/Currency/CurrencyJewelQualityAttack": "Refined Reaver Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityAttribute": "Refined Adaptive Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityCaster": "Refined Sibilant Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityChaos": "Refined Chayula's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityCold": "Refined Tul's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityDefences": "Refined Carapace Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityFire": "Refined Xoph's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityLife": "Refined Flesh Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityLightning": "Refined Esh's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityMana": "Refined Neural Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityMinion": "Refined Necrotic Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualityPhysical": "Refined Uul-Netol's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelQualitySpeed": "Refined Skittering Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityAttack": "Reaver Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityAttribute": "Adaptive Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityCaster": "Sibilant Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityChaos": "Chayula's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityCold": "Tul's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityDefences": "Carapace Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityFire": "Xoph's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityLife": "Flesh Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityLightning": "Esh's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityMana": "Neural Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityMinion": "Necrotic Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualityPhysical": "Uul-Netol's Catalyst",
-"Metadata/Items/Currency/CurrencyJewelleryQualitySpeed": "Skittering Catalyst",
-"Metadata/Items/Currency/CurrencyLesserEssenceAlly": "Lesser Essence of Command",
-"Metadata/Items/Currency/CurrencyLesserEssenceAttack": "Lesser Essence of Battle",
-"Metadata/Items/Currency/CurrencyLesserEssenceAttribute": "Lesser Essence of the Infinite",
-"Metadata/Items/Currency/CurrencyLesserEssenceCaster": "Lesser Essence of Sorcery",
-"Metadata/Items/Currency/CurrencyLesserEssenceChaos": "Lesser Essence of Ruin",
-"Metadata/Items/Currency/CurrencyLesserEssenceCold": "Lesser Essence of Ice",
-"Metadata/Items/Currency/CurrencyLesserEssenceColdResist": "Lesser Essence of Thawing",
-"Metadata/Items/Currency/CurrencyLesserEssenceCritical": "Lesser Essence of Seeking",
-"Metadata/Items/Currency/CurrencyLesserEssenceDefences": "Lesser Essence of Enhancement",
-"Metadata/Items/Currency/CurrencyLesserEssenceFire": "Lesser Essence of Flames",
-"Metadata/Items/Currency/CurrencyLesserEssenceFireResist": "Lesser Essence of Insulation",
-"Metadata/Items/Currency/CurrencyLesserEssenceLife": "Lesser Essence of the Body",
-"Metadata/Items/Currency/CurrencyLesserEssenceLightning": "Lesser Essence of Electricity",
-"Metadata/Items/Currency/CurrencyLesserEssenceLightningResist": "Lesser Essence of Grounding",
-"Metadata/Items/Currency/CurrencyLesserEssenceMana": "Lesser Essence of the Mind",
-"Metadata/Items/Currency/CurrencyLesserEssencePhysical": "Lesser Essence of Abrasion",
-"Metadata/Items/Currency/CurrencyLesserEssenceRarity": "Lesser Essence of Opulence",
-"Metadata/Items/Currency/CurrencyLesserEssenceSpeed": "Lesser Essence of Haste",
-"Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster": "Lesser Essence of Alacrity",
-"Metadata/Items/Currency/CurrencyMagicQuality": "Arcanist's Etcher",
-"Metadata/Items/Currency/CurrencyModValues": "Divine Orb",
-"Metadata/Items/Currency/CurrencyPerfectEssenceAlly": "Perfect Essence of Command",
-"Metadata/Items/Currency/CurrencyPerfectEssenceAttack": "Perfect Essence of Battle",
-"Metadata/Items/Currency/CurrencyPerfectEssenceAttribute": "Perfect Essence of the Infinite",
-"Metadata/Items/Currency/CurrencyPerfectEssenceCaster": "Perfect Essence of Sorcery",
-"Metadata/Items/Currency/CurrencyPerfectEssenceChaos": "Perfect Essence of Ruin",
-"Metadata/Items/Currency/CurrencyPerfectEssenceCold": "Perfect Essence of Ice",
-"Metadata/Items/Currency/CurrencyPerfectEssenceColdResist": "Perfect Essence of Thawing",
-"Metadata/Items/Currency/CurrencyPerfectEssenceCritical": "Perfect Essence of Seeking",
-"Metadata/Items/Currency/CurrencyPerfectEssenceDefences": "Perfect Essence of Enhancement",
-"Metadata/Items/Currency/CurrencyPerfectEssenceFire": "Perfect Essence of Flames",
-"Metadata/Items/Currency/CurrencyPerfectEssenceFireResist": "Perfect Essence of Insulation",
-"Metadata/Items/Currency/CurrencyPerfectEssenceLife": "Perfect Essence of the Body",
-"Metadata/Items/Currency/CurrencyPerfectEssenceLightning": "Perfect Essence of Electricity",
-"Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist": "Perfect Essence of Grounding",
-"Metadata/Items/Currency/CurrencyPerfectEssenceMana": "Perfect Essence of the Mind",
-"Metadata/Items/Currency/CurrencyPerfectEssencePhysical": "Perfect Essence of Abrasion",
-"Metadata/Items/Currency/CurrencyPerfectEssenceRarity": "Perfect Essence of Opulence",
-"Metadata/Items/Currency/CurrencyPerfectEssenceSpeed": "Perfect Essence of Haste",
-"Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster": "Perfect Essence of Alacrity",
-"Metadata/Items/Currency/CurrencyRefreshExpedition": "Exotic Coinage",
-"Metadata/Items/Currency/CurrencyRemoveMod": "Orb of Annulment",
-"Metadata/Items/Currency/CurrencyRerollRare": "Chaos Orb",
-"Metadata/Items/Currency/CurrencyRerollRare2": "Greater Chaos Orb",
-"Metadata/Items/Currency/CurrencyRerollRare3": "Perfect Chaos Orb",
-"Metadata/Items/Currency/CurrencyRerollRemnant": "Liquid Verisium",
-"Metadata/Items/Currency/CurrencyRitualShard": "Petition Splinter",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10": "Thaumaturgic Flux (Level 10)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11": "Thaumaturgic Flux (Level 11)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12": "Thaumaturgic Flux (Level 12)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13": "Thaumaturgic Flux (Level 13)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14": "Thaumaturgic Flux (Level 14)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15": "Thaumaturgic Flux (Level 15)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16": "Thaumaturgic Flux (Level 16)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17": "Thaumaturgic Flux (Level 17)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18": "Thaumaturgic Flux (Level 18)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19": "Thaumaturgic Flux (Level 19)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20": "Thaumaturgic Flux (Level 20)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5": "Thaumaturgic Flux (Level 5)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6": "Thaumaturgic Flux (Level 6)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7": "Thaumaturgic Flux (Level 7)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8": "Thaumaturgic Flux (Level 8)",
-"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9": "Thaumaturgic Flux (Level 9)",
-"Metadata/Items/Currency/CurrencyUpgradeInherentTo20": "Perfect Flux",
-"Metadata/Items/Currency/CurrencyUpgradeMagicToRare": "Regal Orb",
-"Metadata/Items/Currency/CurrencyUpgradeMagicToRare2": "Greater Regal Orb",
-"Metadata/Items/Currency/CurrencyUpgradeMagicToRare3": "Perfect Regal Orb",
-"Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard": "Regal Shard",
-"Metadata/Items/Currency/CurrencyUpgradeRandomly": "Orb of Chance",
-"Metadata/Items/Currency/CurrencyUpgradeRandomlyShard": "Chance Shard",
-"Metadata/Items/Currency/CurrencyUpgradeToMagic": "Orb of Transmutation",
-"Metadata/Items/Currency/CurrencyUpgradeToMagic2": "Greater Orb of Transmutation",
-"Metadata/Items/Currency/CurrencyUpgradeToMagic3": "Perfect Orb of Transmutation",
-"Metadata/Items/Currency/CurrencyUpgradeToMagicShard": "Transmutation Shard",
-"Metadata/Items/Currency/CurrencyUpgradeToRare": "Orb of Alchemy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy1": "Runic Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy10": "Celestial Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy11": "Transcendent Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy12": "The Runebinder's Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy13": "The Runefather's Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy2": "Adaptive Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy3": "Protective Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy4": "Expansive Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy5": "Swift Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy6": "Cyclonic Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy7": "Prismatic Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy8": "Mystic Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumAlloy9": "Sovereign Alloy",
-"Metadata/Items/Currency/CurrencyVerisiumMetal1": "Verisium",
-"Metadata/Items/Currency/CurrencyVerisiumMetal2": "Exceptional Verisium",
-"Metadata/Items/Currency/CurrencyVerisiumMetalUnique1": "Medved's Crest of the Circle",
-"Metadata/Items/Currency/CurrencyVerisiumMetalUnique2": "Vorana's Crest of the Scythe",
-"Metadata/Items/Currency/CurrencyVerisiumMetalUnique3": "Uhtred's Crest of the Chalice",
-"Metadata/Items/Currency/CurrencyVerisiumMetalUnique4": "Olroth's Crest of the Sun",
-"Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals": "Veridical Starlit Ore",
-"Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather": "Venerable Starlit Ore",
-"Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit": "Starlit Ore",
-"Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim": "Warding Starlit Ore",
-"Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed": "Revered Starlit Ore",
-"Metadata/Items/Currency/CurrencyWeaponQuality": "Blacksmith's Whetstone",
-"Metadata/Items/Currency/Delirium/DeliriumPinnacleKey": "Raven's Reflection",
-"Metadata/Items/Currency/DistilledEmotion1": "Diluted Liquid Ire",
-"Metadata/Items/Currency/DistilledEmotion10": "Concentrated Liquid Isolation",
-"Metadata/Items/Currency/DistilledEmotion2": "Diluted Liquid Guilt",
-"Metadata/Items/Currency/DistilledEmotion3": "Diluted Liquid Greed",
-"Metadata/Items/Currency/DistilledEmotion4": "Liquid Paranoia",
-"Metadata/Items/Currency/DistilledEmotion5": "Liquid Envy",
-"Metadata/Items/Currency/DistilledEmotion6": "Liquid Disgust",
-"Metadata/Items/Currency/DistilledEmotion7": "Liquid Despair",
-"Metadata/Items/Currency/DistilledEmotion8": "Concentrated Liquid Fear",
-"Metadata/Items/Currency/DistilledEmotion9": "Concentrated Liquid Suffering",
-"Metadata/Items/Currency/DistilledEmotionTimeLost1": "Ancient Diluted Liquid Ire",
-"Metadata/Items/Currency/DistilledEmotionTimeLost10": "Ancient Concentrated Liquid Isolation",
-"Metadata/Items/Currency/DistilledEmotionTimeLost2": "Ancient Diluted Liquid Guilt",
-"Metadata/Items/Currency/DistilledEmotionTimeLost3": "Ancient Diluted Liquid Greed",
-"Metadata/Items/Currency/DistilledEmotionTimeLost4": "Ancient Liquid Paranoia",
-"Metadata/Items/Currency/DistilledEmotionTimeLost5": "Ancient Liquid Envy",
-"Metadata/Items/Currency/DistilledEmotionTimeLost6": "Ancient Liquid Disgust",
-"Metadata/Items/Currency/DistilledEmotionTimeLost7": "Ancient Liquid Despair",
-"Metadata/Items/Currency/DistilledEmotionTimeLost8": "Ancient Concentrated Liquid Fear",
-"Metadata/Items/Currency/DistilledEmotionTimeLost9": "Ancient Concentrated Liquid Suffering",
-"Metadata/Items/Currency/EndgameDistilledEmotion1": "Potent Liquid Melancholy",
-"Metadata/Items/Currency/EndgameDistilledEmotion2": "Potent Liquid Ferocity",
-"Metadata/Items/Currency/EndgameDistilledEmotion3": "Potent Liquid Contempt",
-"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1": "Ancient Potent Liquid Melancholy",
-"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2": "Ancient Potent Liquid Ferocity",
-"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3": "Ancient Potent Liquid Contempt",
-"Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey": "The Triskelion Reforged",
-"Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard": "Shattered Triskelion",
-"Metadata/Items/Currency/OmenGambleNoGoldCost": "Omen of Gambling",
-"Metadata/Items/Currency/OmenOnAbyssAddPrefixes": "Omen of Sinistral Necromancy",
-"Metadata/Items/Currency/OmenOnAbyssAddSuffixes": "Omen of Dextral Necromancy",
-"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1": "Omen of the Sovereign",
-"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2": "Omen of the Liege",
-"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3": "Omen of the Blackblooded",
-"Metadata/Items/Currency/OmenOnAbyssRerollOptions": "Omen of Abyssal Echoes",
-"Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt": "Omen of Putrefaction",
-"Metadata/Items/Currency/OmenOnAlchemyMaximumPrefixes": "Omen of Sinistral Alchemy",
-"Metadata/Items/Currency/OmenOnAlchemyMaximumSuffixes": "Omen of Dextral Alchemy",
-"Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod": "Omen of Light",
-"Metadata/Items/Currency/OmenOnAnnulRemovePrefixes": "Omen of Sinistral Annulment",
-"Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes": "Omen of Dextral Annulment",
-"Metadata/Items/Currency/OmenOnAnnulRemoveTwoMods": "Omen of Greater Annulment",
-"Metadata/Items/Currency/OmenOnChanceAncientOrb": "Omen of the Ancients",
-"Metadata/Items/Currency/OmenOnChanceNotDestroy": "Omen of Chance",
-"Metadata/Items/Currency/OmenOnChaosLowestLevelMod": "Omen of Whittling",
-"Metadata/Items/Currency/OmenOnChaosMapItemRarity": "Omen of Chaotic Rarity",
-"Metadata/Items/Currency/OmenOnChaosMapMonsterEffectiveness": "Omen of Chaotic Effectiveness",
-"Metadata/Items/Currency/OmenOnChaosMapMonsterRarity": "Omen of Chaotic Monsters",
-"Metadata/Items/Currency/OmenOnChaosMapPackSize": "Omen of Chaotic Quantity",
-"Metadata/Items/Currency/OmenOnChaosPrefix": "Omen of Sinistral Erasure",
-"Metadata/Items/Currency/OmenOnChaosSuffix": "Omen of Dextral Erasure",
-"Metadata/Items/Currency/OmenOnDeathPreventExpLoss": "Omen of Amelioration",
-"Metadata/Items/Currency/OmenOnDivineRerollImplicits": "Omen of the Blessed",
-"Metadata/Items/Currency/OmenOnDivineSanctify": "Omen of Sanctification",
-"Metadata/Items/Currency/OmenOnExaltAddExistingModType": "Omen of Homogenising Exaltation",
-"Metadata/Items/Currency/OmenOnExaltAddPrefixes": "Omen of Sinistral Exaltation",
-"Metadata/Items/Currency/OmenOnExaltAddSuffixes": "Omen of Dextral Exaltation",
-"Metadata/Items/Currency/OmenOnExaltAddTwoMods": "Omen of Greater Exaltation",
-"Metadata/Items/Currency/OmenOnExaltConsumeQuality": "Omen of Catalysing Exaltation",
-"Metadata/Items/Currency/OmenOnLowLifeFullyHeal": "Omen of Resurgence",
-"Metadata/Items/Currency/OmenOnLowLifeRecoverCharges": "Omen of Refreshment",
-"Metadata/Items/Currency/OmenOnPerfectEssencePrefix": "Omen of Sinistral Crystallisation",
-"Metadata/Items/Currency/OmenOnPerfectEssenceSuffix": "Omen of Dextral Crystallisation",
-"Metadata/Items/Currency/OmenOnRegalAddExistingModType": "Omen of Homogenising Coronation",
-"Metadata/Items/Currency/OmenOnRegalPrefix": "Omen of Sinistral Coronation",
-"Metadata/Items/Currency/OmenOnRegalSuffix": "Omen of Dextral Coronation",
-"Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome": "Omen of Corruption",
-"Metadata/Items/Currency/OmenRogueExileSummonsPartyMember": "Omen of Reinforcements",
-"Metadata/Items/Currency/OmenSellVendorRandomise": "Omen of Bartering",
-"Metadata/Items/Currency/OmenShrineAdditionalEffect": "Omen of Answered Prayers",
-"Metadata/Items/Currency/OmenStrongboxOpenableAgain": "Omen of Secret Compartments",
-"Metadata/Items/Currency/OmenTormentedMonsterReleased": "Omen of the Hunt",
-"Metadata/Items/Currency/Ritual/RitualPinnacleKey": "Head of the King",
-"Metadata/Items/Currency/StrongboxKey": "Cryptic Key",
-"Metadata/Items/Expedition/Expedition2Logbook": "Expedition Logbook",
-"Metadata/Items/Expedition/Expedition2LogbookMedved": "Medved's Saga",
-"Metadata/Items/Expedition/Expedition2LogbookOlroth": "Olroth's Saga",
-"Metadata/Items/Expedition/Expedition2LogbookSpecial": "Aldur's Saga",
-"Metadata/Items/Expedition/Expedition2LogbookUhtred": "Uhtred's Saga",
-"Metadata/Items/Expedition/Expedition2LogbookVorana": "Vorana's Saga",
-"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction1": "Broken Circle Artifact",
-"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction2": "Black Scythe Artifact",
-"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction3": "Order Artifact",
-"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction4": "Sun Artifact",
-"Metadata/Items/Gem/SupportGemAmanamusTithe": "Amanamu's Tithe",
-"Metadata/Items/Gem/SupportGemAmmoConservationFour": "Arjun's Medal",
-"Metadata/Items/Gem/SupportGemArakaalisLust": "Arakaali's Lust",
-"Metadata/Items/Gem/SupportGemArbitersIgnition": "Arbiter's Ignition",
-"Metadata/Items/Gem/SupportGemArbitersReach": "Arbiter's Reach",
-"Metadata/Items/Gem/SupportGemAtzirisAllure": "Atziri's Allure",
-"Metadata/Items/Gem/SupportGemAtzirisCommunion": "Atziri's Communion",
-"Metadata/Items/Gem/SupportGemAtzirisImpatience": "Atziri's Impatience",
-"Metadata/Items/Gem/SupportGemBreachlordsAmalgam": "Breachlord's Amalgam",
-"Metadata/Items/Gem/SupportGemBreachlordsRift": "Breachlord's Rift",
-"Metadata/Items/Gem/SupportGemCathasBrilliance": "Catha's Brilliance",
-"Metadata/Items/Gem/SupportGemCombatReload": "Ratha's Assault",
-"Metadata/Items/Gem/SupportGemDaressosPassion": "Daresso's Passion",
-"Metadata/Items/Gem/SupportGemDarktonguesReproach": "Darktongue's Reproach",
-"Metadata/Items/Gem/SupportGemDiallasDesire": "Dialla's Desire",
-"Metadata/Items/Gem/SupportGemDoedresUndoing": "Doedre's Undoing",
-"Metadata/Items/Gem/SupportGemEshsProwess": "Esh's Prowess",
-"Metadata/Items/Gem/SupportGemEshsRadiance": "Esh's Radiance",
-"Metadata/Items/Gem/SupportGemFlamepierce": "Innocence's Ambition",
-"Metadata/Items/Gem/SupportGemFlukeTwo": "Ixchel's Torment",
-"Metadata/Items/Gem/SupportGemFreezefork": "Sin's Lament",
-"Metadata/Items/Gem/SupportGemGarukhansResolve": "Garukhan's Resolve",
-"Metadata/Items/Gem/SupportGemGreatwood": "Cirel's Cultivation",
-"Metadata/Items/Gem/SupportGemGuatelitzi": "Guatelitzi's Ablation",
-"Metadata/Items/Gem/SupportGemHardyTotemsThree": "Tawhoa's Tending",
-"Metadata/Items/Gem/SupportGemHayoxisFulmination": "Hayoxi's Fulmination",
-"Metadata/Items/Gem/SupportGemHelbrymsHide": "Helbrym's Hide",
-"Metadata/Items/Gem/SupportGemHerDeclaration": "Her Declaration",
-"Metadata/Items/Gem/SupportGemKalisasCrescendo": "Kalisa's Crescendo",
-"Metadata/Items/Gem/SupportGemKaomsMadness": "Kaom's Madness",
-"Metadata/Items/Gem/SupportGemKhatalsRejuvenation": "Khatal's Rejuvenation",
-"Metadata/Items/Gem/SupportGemKulemaksDominion": "Kulemak's Dominion",
-"Metadata/Items/Gem/SupportGemKurgalsLeash": "Kurgal's Leash",
-"Metadata/Items/Gem/SupportGemLundarasGale": "Lundara's Gale",
-"Metadata/Items/Gem/SupportGemMedvedsFelling": "Medved's Felling",
-"Metadata/Items/Gem/SupportGemMeginordsPride": "Meginord's Pride",
-"Metadata/Items/Gem/SupportGemMorganasTempest": "Morgana's Tempest",
-"Metadata/Items/Gem/SupportGemMorrigansInsight": "Mórrigan's Insight",
-"Metadata/Items/Gem/SupportGemPietysMercy": "Dominus' Grasp",
-"Metadata/Items/Gem/SupportGemPrototypeSeventeen": "Prototype Seventeen",
-"Metadata/Items/Gem/SupportGemRakiatasFlow": "Rakiata's Flow",
-"Metadata/Items/Gem/SupportGemRigwaldsFerocity": "Rigwald's Ferocity",
-"Metadata/Items/Gem/SupportGemRomirasRequital": "Romira's Requital",
-"Metadata/Items/Gem/SupportGemSeraphsHeart": "Seraph's Heart",
-"Metadata/Items/Gem/SupportGemStyrnsFerocity": "Styrn's Ferocity",
-"Metadata/Items/Gem/SupportGemStyrnsMountain": "Styrn's Mountain",
-"Metadata/Items/Gem/SupportGemTacatisIre": "Tacati's Ire",
-"Metadata/Items/Gem/SupportGemTangmazusThurible": "Tangmazu's Thurible",
-"Metadata/Items/Gem/SupportGemTasaliosRhythm": "Tasalio's Rhythm",
-"Metadata/Items/Gem/SupportGemTecrodsRevenge": "Tecrod's Revenge",
-"Metadata/Items/Gem/SupportGemTrickstersShard": "Trickster's Shard",
-"Metadata/Items/Gem/SupportGemTulsAvalanche": "Tul's Avalanche",
-"Metadata/Items/Gem/SupportGemTulsStillness": "Tul's Stillness",
-"Metadata/Items/Gem/SupportGemUhtredsAugury": "Uhtred's Augury",
-"Metadata/Items/Gem/SupportGemUhtredsConstellation": "Uhtred's Constellation",
-"Metadata/Items/Gem/SupportGemUhtredsExodus": "Uhtred's Exodus",
-"Metadata/Items/Gem/SupportGemUhtredsOmen": "Uhtred's Omen",
-"Metadata/Items/Gem/SupportGemUhtredsRite": "Uhtred's Rite",
-"Metadata/Items/Gem/SupportGemUulNetolsEmbrace": "Uul-Netol's Embrace",
-"Metadata/Items/Gem/SupportGemVarashtasBlessing": "Varashta's Blessing",
-"Metadata/Items/Gem/SupportGemVoranasSiege": "Vorana's Siege",
-"Metadata/Items/Gem/SupportGemVruunsAftermath": "Vruun's Aftermath",
-"Metadata/Items/Gem/SupportGemVruunsInevitability": "Vruun's Inevitability",
-"Metadata/Items/Gem/SupportGemWildshardsThree": "Sione's Temper",
-"Metadata/Items/Gem/SupportGemXibaquasRending": "Xibaqua's Rending",
-"Metadata/Items/Gem/SupportGemXophsPyre": "Xoph's Pyre",
-"Metadata/Items/Gem/SupportGemZarokhsRefrain": "Zarokh's Refrain",
-"Metadata/Items/Gem/SupportGemZerphisLegacy": "Zerphi's Infamy",
-"Metadata/Items/Gems/ReservationGemUncut10": "Uncut Spirit Gem (Level 10)",
-"Metadata/Items/Gems/ReservationGemUncut11": "Uncut Spirit Gem (Level 11)",
-"Metadata/Items/Gems/ReservationGemUncut12": "Uncut Spirit Gem (Level 12)",
-"Metadata/Items/Gems/ReservationGemUncut13": "Uncut Spirit Gem (Level 13)",
-"Metadata/Items/Gems/ReservationGemUncut14": "Uncut Spirit Gem (Level 14)",
-"Metadata/Items/Gems/ReservationGemUncut15": "Uncut Spirit Gem (Level 15)",
-"Metadata/Items/Gems/ReservationGemUncut16": "Uncut Spirit Gem (Level 16)",
-"Metadata/Items/Gems/ReservationGemUncut17": "Uncut Spirit Gem (Level 17)",
-"Metadata/Items/Gems/ReservationGemUncut18": "Uncut Spirit Gem (Level 18)",
-"Metadata/Items/Gems/ReservationGemUncut19": "Uncut Spirit Gem (Level 19)",
-"Metadata/Items/Gems/ReservationGemUncut20": "Uncut Spirit Gem (Level 20)",
-"Metadata/Items/Gems/ReservationGemUncut4": "Uncut Spirit Gem (Level 4)",
-"Metadata/Items/Gems/ReservationGemUncut5": "Uncut Spirit Gem (Level 5)",
-"Metadata/Items/Gems/ReservationGemUncut6": "Uncut Spirit Gem (Level 6)",
-"Metadata/Items/Gems/ReservationGemUncut7": "Uncut Spirit Gem (Level 7)",
-"Metadata/Items/Gems/ReservationGemUncut8": "Uncut Spirit Gem (Level 8)",
-"Metadata/Items/Gems/ReservationGemUncut9": "Uncut Spirit Gem (Level 9)",
-"Metadata/Items/Gems/SkillGemUncut1": "Uncut Skill Gem (Level 1)",
-"Metadata/Items/Gems/SkillGemUncut10": "Uncut Skill Gem (Level 10)",
-"Metadata/Items/Gems/SkillGemUncut11": "Uncut Skill Gem (Level 11)",
-"Metadata/Items/Gems/SkillGemUncut12": "Uncut Skill Gem (Level 12)",
-"Metadata/Items/Gems/SkillGemUncut13": "Uncut Skill Gem (Level 13)",
-"Metadata/Items/Gems/SkillGemUncut14": "Uncut Skill Gem (Level 14)",
-"Metadata/Items/Gems/SkillGemUncut15": "Uncut Skill Gem (Level 15)",
-"Metadata/Items/Gems/SkillGemUncut16": "Uncut Skill Gem (Level 16)",
-"Metadata/Items/Gems/SkillGemUncut17": "Uncut Skill Gem (Level 17)",
-"Metadata/Items/Gems/SkillGemUncut18": "Uncut Skill Gem (Level 18)",
-"Metadata/Items/Gems/SkillGemUncut19": "Uncut Skill Gem (Level 19)",
-"Metadata/Items/Gems/SkillGemUncut2": "Uncut Skill Gem (Level 2)",
-"Metadata/Items/Gems/SkillGemUncut20": "Uncut Skill Gem (Level 20)",
-"Metadata/Items/Gems/SkillGemUncut3": "Uncut Skill Gem (Level 3)",
-"Metadata/Items/Gems/SkillGemUncut4": "Uncut Skill Gem (Level 4)",
-"Metadata/Items/Gems/SkillGemUncut5": "Uncut Skill Gem (Level 5)",
-"Metadata/Items/Gems/SkillGemUncut6": "Uncut Skill Gem (Level 6)",
-"Metadata/Items/Gems/SkillGemUncut7": "Uncut Skill Gem (Level 7)",
-"Metadata/Items/Gems/SkillGemUncut8": "Uncut Skill Gem (Level 8)",
-"Metadata/Items/Gems/SkillGemUncut9": "Uncut Skill Gem (Level 9)",
-"Metadata/Items/Gems/SupportGemAhnsCitadel": "Ahn's Citadel",
-"Metadata/Items/Gems/SupportGemAilithLineage": "Ailith's Chimes",
-"Metadata/Items/Gems/SupportGemAtaluiBloodletting": "Atalui's Bloodletting",
-"Metadata/Items/Gems/SupportGemBhatairsVengeance": "Bhatair's Vengeance",
-"Metadata/Items/Gems/SupportGemBrutusBrain": "Brutus' Brain",
-"Metadata/Items/Gems/SupportGemCorruptingCryThree": "Paquate's Pact",
-"Metadata/Items/Gems/SupportGemEinharsBeastrite": "Einhar's Beastrite",
-"Metadata/Items/Gems/SupportGemEonyrsThunder": "Eonyr's Thunder",
-"Metadata/Items/Gems/SupportGemGreatwolfsBane": "Greatwolf's Bane",
-"Metadata/Items/Gems/SupportGemHyrrisDraw": "Hyrri's Draw",
-"Metadata/Items/Gems/SupportGemLineageViridisLead": "Viridi's Lead",
-"Metadata/Items/Gems/SupportGemNgamahusFire": "Ngamahu's Fire",
-"Metadata/Items/Gems/SupportGemOisinsOath": "Oisín's Oath",
-"Metadata/Items/Gems/SupportGemOlrothsHubris": "Olroth's Hubris",
-"Metadata/Items/Gems/SupportGemSevirasDevotion": "Sevira's Devotion",
-"Metadata/Items/Gems/SupportGemSevirasMalice": "Sevira's Malice",
-"Metadata/Items/Gems/SupportGemSilasHunger": "Silas' Hunger",
-"Metadata/Items/Gems/SupportGemSoleraisSpite": "Solerai's Spite",
-"Metadata/Items/Gems/SupportGemUncut1": "Uncut Support Gem (Level 1)",
-"Metadata/Items/Gems/SupportGemUncut2": "Uncut Support Gem (Level 2)",
-"Metadata/Items/Gems/SupportGemUncut3": "Uncut Support Gem (Level 3)",
-"Metadata/Items/Gems/SupportGemUncut4": "Uncut Support Gem (Level 4)",
-"Metadata/Items/Gems/SupportGemUncut5": "Uncut Support Gem (Level 5)",
-"Metadata/Items/Gems/SupportGemUruksSmelting": "Uruk's Smelting",
-"Metadata/Items/Gems/SupportGemVilentasPropulsion": "Vilenta's Propulsion",
-"Metadata/Items/Gems/SupportGemZarokhsRevolt": "Zarokh's Revolt",
-"Metadata/Items/Gems/SupportOlrothsConviction": "Olroth's Conviction",
-"Metadata/Items/MapFragments/CurrencyAfflictionFragment": "Simulacrum",
-"Metadata/Items/MapFragments/CurrencyBreachFragment": "Breachstone",
-"Metadata/Items/MapFragments/CurrencyRitualBossFragment": "An Audience with the King",
-"Metadata/Items/MapFragments/CurrencyWildwoodFragment": "Sacred Bloom",
-"Metadata/Items/MapFragments/VaultKeyAzmeriSpirits": "Azmeri Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyBreach": "Xesht's Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyDelirium": "Tangmazu's Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyExpedition": "Olroth's Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyPinnacle": "The Arbiter's Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyRitual": "Ritualistic Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeySanctumRelic2": "Zarokh's Reliquary Key: Against the Darkness",
-"Metadata/Items/MapFragments/VaultKeySanctumRelic3": "Zarokh's Reliquary Key: Sandstorm Visage",
-"Metadata/Items/MapFragments/VaultKeySanctumRelic4": "Zarokh's Reliquary Key: Blessed Bonds",
-"Metadata/Items/MapFragments/VaultKeySanctumRelic5": "Zarokh's Reliquary Key: Sekhema's Resolve",
-"Metadata/Items/MapFragments/VaultKeySanctumRelic6": "Zarokh's Reliquary Key: Temporalis",
-"Metadata/Items/MapFragments/VaultKeyUltimatum": "The Trialmaster's Reliquary Key",
-"Metadata/Items/MapFragments/VaultKeyWorldDrop": "Twilight Reliquary Key",
-"Metadata/Items/Pinnacle/BurningMonolithKey1": "Ancient Crisis Fragment",
-"Metadata/Items/Pinnacle/BurningMonolithKey2": "Faded Crisis Fragment",
-"Metadata/Items/Pinnacle/BurningMonolithKey3": "Weathered Crisis Fragment",
-"Metadata/Items/Pinnacle/MothersoulCombined": "Origin Core",
-"Metadata/Items/Pinnacle/MothersoulEgg": "Origin Cradle",
-"Metadata/Items/Pinnacle/MothersoulEmbryo": "Origin Spark",
-"Metadata/Items/Pinnacle/PinnacleKey1": "Ancient Crisis Fragment",
-"Metadata/Items/Pinnacle/PinnacleKey2": "Faded Crisis Fragment",
-"Metadata/Items/Pinnacle/PinnacleKey3": "Weathered Crisis Fragment",
-"Metadata/Items/Pinnacle/PinnacleKeyUber1": "Primary Calamity Fragment",
-"Metadata/Items/Pinnacle/RitualPinnacleEffigyPiece": "Call of the Shadows",
-"Metadata/Items/SoulCores/AmanamusGaze": "Amanamu's Gaze",
-"Metadata/Items/SoulCores/AugmentAnoint": "Raven-Touched Shard",
-"Metadata/Items/SoulCores/CarvedCunning": "Carved Cunning",
-"Metadata/Items/SoulCores/CarvedMajesty": "Carved Majesty",
-"Metadata/Items/SoulCores/CarvedMischief": "Carved Mischief",
-"Metadata/Items/SoulCores/CarvedTenacity": "Carved Tenacity",
-"Metadata/Items/SoulCores/EmergentInstinct": "Emergent Instinct",
-"Metadata/Items/SoulCores/EmergentPossibility": "Emergent Possibility",
-"Metadata/Items/SoulCores/EmergentProtection": "Emergent Protection",
-"Metadata/Items/SoulCores/EmergentVigour": "Emergent Vigour",
-"Metadata/Items/SoulCores/IdolCorrupted1": "Idol of the Sycophant",
-"Metadata/Items/SoulCores/IdolCorrupted2": "Idol of the Martyr",
-"Metadata/Items/SoulCores/IdolCorrupted3": "Idol of the Pharisee",
-"Metadata/Items/SoulCores/IdolHawk": "Hawk Idol",
-"Metadata/Items/SoulCores/IdolPanther": "Panther Idol",
-"Metadata/Items/SoulCores/IdolSpecial1": "Idol of Greust",
-"Metadata/Items/SoulCores/IdolSpecial2": "Idol of Yeena",
-"Metadata/Items/SoulCores/IdolSpecial3": "Idol of Eramir",
-"Metadata/Items/SoulCores/IdolSpecial4": "Idol of Oak",
-"Metadata/Items/SoulCores/IdolSpecial5": "Idol of Alira",
-"Metadata/Items/SoulCores/IdolSpecial6": "Idol of Kraityn",
-"Metadata/Items/SoulCores/IdolSpecial7": "Idol of Silk",
-"Metadata/Items/SoulCores/IdolStoat": "Stoat Idol",
-"Metadata/Items/SoulCores/KurgalsGaze": "Kurgal's Gaze",
-"Metadata/Items/SoulCores/RuneAccuracy": "Vision Rune",
-"Metadata/Items/SoulCores/RuneAccuracyGreater": "Greater Vision Rune",
-"Metadata/Items/SoulCores/RuneAccuracyLesser": "Lesser Vision Rune",
-"Metadata/Items/SoulCores/RuneAccuracyPerfect": "Perfect Vision Rune",
-"Metadata/Items/SoulCores/RuneCold": "Glacial Rune",
-"Metadata/Items/SoulCores/RuneColdGreater": "Greater Glacial Rune",
-"Metadata/Items/SoulCores/RuneColdLesser": "Lesser Glacial Rune",
-"Metadata/Items/SoulCores/RuneColdPerfect": "Perfect Glacial Rune",
-"Metadata/Items/SoulCores/RuneConvertChaos": "Betrayal of Aldur",
-"Metadata/Items/SoulCores/RuneConvertCold": "Breath of Aldur",
-"Metadata/Items/SoulCores/RuneConvertFire": "Passion of Aldur",
-"Metadata/Items/SoulCores/RuneConvertLightning": "Ire of Aldur",
-"Metadata/Items/SoulCores/RuneDexterity": "Adept Rune",
-"Metadata/Items/SoulCores/RuneDexterityGreater": "Greater Adept Rune",
-"Metadata/Items/SoulCores/RuneDexterityLesser": "Lesser Adept Rune",
-"Metadata/Items/SoulCores/RuneDexterityPerfect": "Perfect Adept Rune",
-"Metadata/Items/SoulCores/RuneEnhance": "Iron Rune",
-"Metadata/Items/SoulCores/RuneEnhanceGreater": "Greater Iron Rune",
-"Metadata/Items/SoulCores/RuneEnhanceLesser": "Lesser Iron Rune",
-"Metadata/Items/SoulCores/RuneEnhancePerfect": "Perfect Iron Rune",
-"Metadata/Items/SoulCores/RuneFire": "Desert Rune",
-"Metadata/Items/SoulCores/RuneFireGreater": "Greater Desert Rune",
-"Metadata/Items/SoulCores/RuneFireLesser": "Lesser Desert Rune",
-"Metadata/Items/SoulCores/RuneFirePerfect": "Perfect Desert Rune",
-"Metadata/Items/SoulCores/RuneIntelligence": "Resolve Rune",
-"Metadata/Items/SoulCores/RuneIntelligenceGreater": "Greater Resolve Rune",
-"Metadata/Items/SoulCores/RuneIntelligenceLesser": "Lesser Resolve Rune",
-"Metadata/Items/SoulCores/RuneIntelligencePerfect": "Perfect Resolve Rune",
-"Metadata/Items/SoulCores/RuneLife": "Body Rune",
-"Metadata/Items/SoulCores/RuneLifeGreater": "Greater Body Rune",
-"Metadata/Items/SoulCores/RuneLifeLesser": "Lesser Body Rune",
-"Metadata/Items/SoulCores/RuneLifePerfect": "Perfect Body Rune",
-"Metadata/Items/SoulCores/RuneLifeRecovery": "Rebirth Rune",
-"Metadata/Items/SoulCores/RuneLifeRecoveryGreater": "Greater Rebirth Rune",
-"Metadata/Items/SoulCores/RuneLifeRecoveryLesser": "Lesser Rebirth Rune",
-"Metadata/Items/SoulCores/RuneLifeRecoveryPerfect": "Perfect Rebirth Rune",
-"Metadata/Items/SoulCores/RuneLightning": "Storm Rune",
-"Metadata/Items/SoulCores/RuneLightningGreater": "Greater Storm Rune",
-"Metadata/Items/SoulCores/RuneLightningLesser": "Lesser Storm Rune",
-"Metadata/Items/SoulCores/RuneLightningPerfect": "Perfect Storm Rune",
-"Metadata/Items/SoulCores/RuneMana": "Mind Rune",
-"Metadata/Items/SoulCores/RuneManaGreater": "Greater Mind Rune",
-"Metadata/Items/SoulCores/RuneManaLesser": "Lesser Mind Rune",
-"Metadata/Items/SoulCores/RuneManaPerfect": "Perfect Mind Rune",
-"Metadata/Items/SoulCores/RuneManaRecovery": "Inspiration Rune",
-"Metadata/Items/SoulCores/RuneManaRecoveryGreater": "Greater Inspiration Rune",
-"Metadata/Items/SoulCores/RuneManaRecoveryLesser": "Lesser Inspiration Rune",
-"Metadata/Items/SoulCores/RuneManaRecoveryPerfect": "Perfect Inspiration Rune",
-"Metadata/Items/SoulCores/RuneOfTheAncients1": "Ancient Rune of Splinters",
-"Metadata/Items/SoulCores/RuneOfTheAncients10": "Ancient Rune of the Horde",
-"Metadata/Items/SoulCores/RuneOfTheAncients11": "Ancient Rune of Animosity",
-"Metadata/Items/SoulCores/RuneOfTheAncients12": "Ancient Rune of Detonation",
-"Metadata/Items/SoulCores/RuneOfTheAncients13": "Ancient Rune of Retaliation",
-"Metadata/Items/SoulCores/RuneOfTheAncients14": "Rune of Vitality",
-"Metadata/Items/SoulCores/RuneOfTheAncients15": "Rune of the Hunt",
-"Metadata/Items/SoulCores/RuneOfTheAncients16": "Rune of Liberation",
-"Metadata/Items/SoulCores/RuneOfTheAncients17": "Rune of Culmination",
-"Metadata/Items/SoulCores/RuneOfTheAncients18": "Rune of Renown",
-"Metadata/Items/SoulCores/RuneOfTheAncients19": "Rune of Accumulation",
-"Metadata/Items/SoulCores/RuneOfTheAncients2": "Ancient Rune of Dueling",
-"Metadata/Items/SoulCores/RuneOfTheAncients20": "Rune of Foundations",
-"Metadata/Items/SoulCores/RuneOfTheAncients21": "Rune of the Prism",
-"Metadata/Items/SoulCores/RuneOfTheAncients22": "Rune of the Blossom",
-"Metadata/Items/SoulCores/RuneOfTheAncients23": "Rune of Consistency",
-"Metadata/Items/SoulCores/RuneOfTheAncients24": "Rune of Reach",
-"Metadata/Items/SoulCores/RuneOfTheAncients25": "Rune of Vital Flame",
-"Metadata/Items/SoulCores/RuneOfTheAncients26": "Rune of Confrontation",
-"Metadata/Items/SoulCores/RuneOfTheAncients27": "Ancient Rune of Extraction",
-"Metadata/Items/SoulCores/RuneOfTheAncients28": "Ancient Rune of Blades",
-"Metadata/Items/SoulCores/RuneOfTheAncients29": "Ancient Rune of Mechanism",
-"Metadata/Items/SoulCores/RuneOfTheAncients3": "Ancient Rune of the Titan",
-"Metadata/Items/SoulCores/RuneOfTheAncients4": "Ancient Rune of Shattering",
-"Metadata/Items/SoulCores/RuneOfTheAncients5": "Ancient Rune of Prowess",
-"Metadata/Items/SoulCores/RuneOfTheAncients6": "Ancient Rune of Control",
-"Metadata/Items/SoulCores/RuneOfTheAncients7": "Ancient Rune of Discovery",
-"Metadata/Items/SoulCores/RuneOfTheAncients8": "Ancient Rune of Decay",
-"Metadata/Items/SoulCores/RuneOfTheAncients9": "Ancient Rune of Witchcraft",
-"Metadata/Items/SoulCores/RuneSpecial1": "Greater Rune of Leadership",
-"Metadata/Items/SoulCores/RuneSpecial10": "Craiceann's Rune of Warding",
-"Metadata/Items/SoulCores/RuneSpecial11": "Saqawal's Rune of Memory",
-"Metadata/Items/SoulCores/RuneSpecial12": "Saqawal's Rune of Erosion",
-"Metadata/Items/SoulCores/RuneSpecial13": "Farrul's Rune of the Hunt",
-"Metadata/Items/SoulCores/RuneSpecial14": "Craiceann's Rune of Recovery",
-"Metadata/Items/SoulCores/RuneSpecial15": "Courtesan Mannan's Rune of Cruelty",
-"Metadata/Items/SoulCores/RuneSpecial16": "Thane Grannell's Rune of Mastery",
-"Metadata/Items/SoulCores/RuneSpecial17": "Fenumus' Rune of Spinning",
-"Metadata/Items/SoulCores/RuneSpecial18": "Countess Seske's Rune of Archery",
-"Metadata/Items/SoulCores/RuneSpecial19": "Thane Girt's Rune of Wildness",
-"Metadata/Items/SoulCores/RuneSpecial2": "Greater Rune of Tithing",
-"Metadata/Items/SoulCores/RuneSpecial20": "Fenumus' Rune of Draining",
-"Metadata/Items/SoulCores/RuneSpecial21": "Thane Myrk's Rune of Summer",
-"Metadata/Items/SoulCores/RuneSpecial22": "Lady Hestra's Rune of Winter",
-"Metadata/Items/SoulCores/RuneSpecial23": "Thane Leld's Rune of Spring",
-"Metadata/Items/SoulCores/RuneSpecial24": "The Greatwolf's Rune of Claws",
-"Metadata/Items/SoulCores/RuneSpecial25": "The Greatwolf's Rune of Willpower",
-"Metadata/Items/SoulCores/RuneSpecial3": "Greater Rune of Alacrity",
-"Metadata/Items/SoulCores/RuneSpecial4": "Greater Rune of Nobility",
-"Metadata/Items/SoulCores/RuneSpecial5": "Hedgewitch Assandra's Rune of Wisdom",
-"Metadata/Items/SoulCores/RuneSpecial6": "Saqawal's Rune of the Sky",
-"Metadata/Items/SoulCores/RuneSpecial7": "Fenumus' Rune of Agony",
-"Metadata/Items/SoulCores/RuneSpecial8": "Farrul's Rune of Grace",
-"Metadata/Items/SoulCores/RuneSpecial9": "Farrul's Rune of the Chase",
-"Metadata/Items/SoulCores/RuneStrength": "Robust Rune",
-"Metadata/Items/SoulCores/RuneStrengthGreater": "Greater Robust Rune",
-"Metadata/Items/SoulCores/RuneStrengthLesser": "Lesser Robust Rune",
-"Metadata/Items/SoulCores/RuneStrengthPerfect": "Perfect Robust Rune",
-"Metadata/Items/SoulCores/RuneStun": "Stone Rune",
-"Metadata/Items/SoulCores/RuneStunGreater": "Greater Stone Rune",
-"Metadata/Items/SoulCores/RuneStunLesser": "Lesser Stone Rune",
-"Metadata/Items/SoulCores/RuneStunPerfect": "Perfect Stone Rune",
-"Metadata/Items/SoulCores/RuneUpgrade": "Masterwork Rune",
-"Metadata/Items/SoulCores/RuneWard1Greater": "Greater Ward Rune",
-"Metadata/Items/SoulCores/RuneWard1Lesser": "Lesser Ward Rune",
-"Metadata/Items/SoulCores/RuneWard1Normal": "Ward Rune",
-"Metadata/Items/SoulCores/RuneWard1Perfect": "Perfect Ward Rune",
-"Metadata/Items/SoulCores/RuneWard2Greater": "Greater Charging Rune",
-"Metadata/Items/SoulCores/RuneWard2Lesser": "Lesser Charging Rune",
-"Metadata/Items/SoulCores/RuneWard2Normal": "Charging Rune",
-"Metadata/Items/SoulCores/RuneWard2Perfect": "Perfect Charging Rune",
-"Metadata/Items/SoulCores/RuneWardSpecial1": "Warding Rune of Reinforcement",
-"Metadata/Items/SoulCores/RuneWardSpecial10": "Warding Rune of Stability",
-"Metadata/Items/SoulCores/RuneWardSpecial13": "Warding Rune of Glancing",
-"Metadata/Items/SoulCores/RuneWardSpecial14": "Warding Rune of Heart",
-"Metadata/Items/SoulCores/RuneWardSpecial15": "Warding Rune of Nourishment",
-"Metadata/Items/SoulCores/RuneWardSpecial16": "Warding Rune of Annihilation",
-"Metadata/Items/SoulCores/RuneWardSpecial18": "Warding Rune of Armature",
-"Metadata/Items/SoulCores/RuneWardSpecial19": "Warding Rune of Obsession",
-"Metadata/Items/SoulCores/RuneWardSpecial2": "Warding Rune of Protection",
-"Metadata/Items/SoulCores/RuneWardSpecial20": "Warding Rune of Equinox",
-"Metadata/Items/SoulCores/RuneWardSpecial21": "Warding Rune of Salvaging",
-"Metadata/Items/SoulCores/RuneWardSpecial23": "Warding Rune of Bodyguards",
-"Metadata/Items/SoulCores/RuneWardSpecial24": "Warding Rune of Hollowing",
-"Metadata/Items/SoulCores/RuneWardSpecial3": "Warding Rune of Disintegration",
-"Metadata/Items/SoulCores/RuneWardSpecial4": "Warding Rune of Desperation",
-"Metadata/Items/SoulCores/RuneWardSpecial8": "Warding Rune of Symbiosis",
-"Metadata/Items/SoulCores/RuneWardSpecial9": "Warding Rune of Courage",
-"Metadata/Items/SoulCores/RuneWarpingAdditionalCraftedMod": "Astrid's Creativity",
-"Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix": "Serle's Triumph",
-"Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence": "Vorana's Carnage",
-"Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket": "Cadigan's Epiphany",
-"Metadata/Items/SoulCores/RuneWarpingDecayInfluence": "Katla's Gloom",
-"Metadata/Items/SoulCores/RuneWarpingDestructionInfluence": "Thrud's Might",
-"Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence": "Kolr's Hunt",
-"Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy": "Aldur's Legacy",
-"Metadata/Items/SoulCores/RuneWarpingSoulInfluence": "Medved's Tending",
-"Metadata/Items/SoulCores/RuneWarpingTimeInfluence": "Uhtred's Sidereus",
-"Metadata/Items/SoulCores/SoulCoreBleed": "Soul Core of Opiloti",
-"Metadata/Items/SoulCores/SoulCoreChaos": "Soul Core of Tacati",
-"Metadata/Items/SoulCores/SoulCoreCrit": "Soul Core of Ticaba",
-"Metadata/Items/SoulCores/SoulCoreDexterity": "Soul Core of Cholotl",
-"Metadata/Items/SoulCores/SoulCoreElemental": "Soul Core of Topotante",
-"Metadata/Items/SoulCores/SoulCoreEnlighten": "Soul Core of Citaqualotl",
-"Metadata/Items/SoulCores/SoulCoreFreeze": "Soul Core of Tzamoto",
-"Metadata/Items/SoulCores/SoulCoreIgnite": "Soul Core of Puhuarte",
-"Metadata/Items/SoulCores/SoulCoreIntelligence": "Soul Core of Zantipi",
-"Metadata/Items/SoulCores/SoulCoreLight": "Soul Core of Azcapa",
-"Metadata/Items/SoulCores/SoulCoreMaxLife": "Soul Core of Jiquani",
-"Metadata/Items/SoulCores/SoulCoreMaxMana": "Soul Core of Zalatl",
-"Metadata/Items/SoulCores/SoulCoreShock": "Soul Core of Xopec",
-"Metadata/Items/SoulCores/SoulCoreSpecial1": "Hayoxi's Soul Core of Heatproofing",
-"Metadata/Items/SoulCores/SoulCoreSpecial10": "Xopec's Soul Core of Power",
-"Metadata/Items/SoulCores/SoulCoreSpecial11": "Estazunti's Soul Core of Convalescence",
-"Metadata/Items/SoulCores/SoulCoreSpecial12": "Tacati's Soul Core of Affliction",
-"Metadata/Items/SoulCores/SoulCoreSpecial13": "Cholotl's Soul Core of War",
-"Metadata/Items/SoulCores/SoulCoreSpecial14": "Citaqualotl's Soul Core of Foulness",
-"Metadata/Items/SoulCores/SoulCoreSpecial15": "Xipocado's Soul Core of Dominion",
-"Metadata/Items/SoulCores/SoulCoreSpecial16": "Jiquani's Soul Core of Automation",
-"Metadata/Items/SoulCores/SoulCoreSpecial17": "Jiquani's Soul Core of Malediction",
-"Metadata/Items/SoulCores/SoulCoreSpecial18": "Jiquani's Soul Core of Targeting",
-"Metadata/Items/SoulCores/SoulCoreSpecial19": "Jiquani's Soul Core of Rallying",
-"Metadata/Items/SoulCores/SoulCoreSpecial2": "Zalatl's Soul Core of Insulation",
-"Metadata/Items/SoulCores/SoulCoreSpecial20": "Jiquani's Soul Core of Radiance",
-"Metadata/Items/SoulCores/SoulCoreSpecial21": "Jiquani's Soul Core of Severing",
-"Metadata/Items/SoulCores/SoulCoreSpecial22": "Jiquani's Soul Core of Rippling",
-"Metadata/Items/SoulCores/SoulCoreSpecial23": "Jiquani's Soul Core of Quaking",
-"Metadata/Items/SoulCores/SoulCoreSpecial24": "Jiquani's Soul Core of Munitions",
-"Metadata/Items/SoulCores/SoulCoreSpecial25": "Jiquani's Soul Core of Snares",
-"Metadata/Items/SoulCores/SoulCoreSpecial26": "Jiquani's Soul Core of Abundance",
-"Metadata/Items/SoulCores/SoulCoreSpecial27": "Jiquani's Soul Core of Squalls",
-"Metadata/Items/SoulCores/SoulCoreSpecial28": "Jiquani's Soul Core of Thundering",
-"Metadata/Items/SoulCores/SoulCoreSpecial29": "Atziri's Soul Core of Devotion",
-"Metadata/Items/SoulCores/SoulCoreSpecial3": "Topotante's Soul Core of Dampening",
-"Metadata/Items/SoulCores/SoulCoreSpecial30": "Atziri's Soul Core of Vitality",
-"Metadata/Items/SoulCores/SoulCoreSpecial31": "Atziri's Soul Core of Alacrity",
-"Metadata/Items/SoulCores/SoulCoreSpecial32": "Atziri's Soul Core of Inoculation",
-"Metadata/Items/SoulCores/SoulCoreSpecial4": "Atmohua's Soul Core of Retreat",
-"Metadata/Items/SoulCores/SoulCoreSpecial5": "Quipolatl's Soul Core of Flow",
-"Metadata/Items/SoulCores/SoulCoreSpecial6": "Tzamoto's Soul Core of Ferocity",
-"Metadata/Items/SoulCores/SoulCoreSpecial7": "Uromoti's Soul Core of Attenuation",
-"Metadata/Items/SoulCores/SoulCoreSpecial8": "Opiloti's Soul Core of Assault",
-"Metadata/Items/SoulCores/SoulCoreSpecial9": "Guatelitzi's Soul Core of Endurance",
-"Metadata/Items/SoulCores/SoulCoreSpeed": "Soul Core of Quipolatl",
-"Metadata/Items/SoulCores/SoulCoreStrength": "Soul Core of Atmohua",
-"Metadata/Items/SoulCores/TalismanBear": "Bear Idol",
-"Metadata/Items/SoulCores/TalismanBoar": "Boar Idol",
-"Metadata/Items/SoulCores/TalismanCat": "Cat Idol",
-"Metadata/Items/SoulCores/TalismanFox": "Fox Idol",
-"Metadata/Items/SoulCores/TalismanMonkey": "Primate Idol",
-"Metadata/Items/SoulCores/TalismanOwl": "Owl Idol",
-"Metadata/Items/SoulCores/TalismanOx": "Ox Idol",
-"Metadata/Items/SoulCores/TalismanRabbit": "Rabbit Idol",
-"Metadata/Items/SoulCores/TalismanSnake": "Snake Idol",
-"Metadata/Items/SoulCores/TalismanSpecial1": "Idol of Sirrius",
-"Metadata/Items/SoulCores/TalismanSpecial2": "Idol of Thruldana",
-"Metadata/Items/SoulCores/TalismanSpecial3": "Idol of Grold",
-"Metadata/Items/SoulCores/TalismanSpecial4": "Idol of Eeshta",
-"Metadata/Items/SoulCores/TalismanSpecial5": "Idol of Egrin",
-"Metadata/Items/SoulCores/TalismanSpecial6": "Idol of Maxarius",
-"Metadata/Items/SoulCores/TalismanSpecial7": "Idol of Ralakesh",
-"Metadata/Items/SoulCores/TalismanStag": "Stag Idol",
-"Metadata/Items/SoulCores/TalismanWolf": "Wolf Idol",
-"Metadata/Items/SoulCores/TecrodsGaze": "Tecrod's Gaze",
-"Metadata/Items/SoulCores/ThesisOfBlood": "Guatelitzi's Thesis",
-"Metadata/Items/SoulCores/ThesisOfExperiments": "Quipolatl's Thesis",
-"Metadata/Items/SoulCores/ThesisOfSacrifice": "Citaqualotl's Thesis",
-"Metadata/Items/SoulCores/ThesisOfSouls": "Jiquani's Thesis",
-"Metadata/Items/SoulCores/UlamansGaze": "Ulaman's Gaze",
-"Metadata/Items/Ultimatum/TrialmasterKey1": "Cowardly Fate",
-"Metadata/Items/Ultimatum/TrialmasterKey2": "Deadly Fate",
-"Metadata/Items/Ultimatum/TrialmasterKey3": "Victorious Fate"
+"Metadata/Items/Currency/Abyss/AbyssPinnacleKey": {
+"internal": "AbyssPinnacleKey",
+"name": "Kulemak's Invitation",
+"short": "kulemaks-invitation"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketArmour": {
+"internal": "AbyssalBenchTicketArmour",
+"name": "Preserved Rib",
+"short": "preserved-rib"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketArmourHigh": {
+"internal": "AbyssalBenchTicketArmourHigh",
+"name": "Ancient Rib",
+"short": "ancient-rib"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketArmourLow": {
+"internal": "AbyssalBenchTicketArmourLow",
+"name": "Gnawed Rib",
+"short": "gnawed-rib"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketBreach": {
+"internal": "AbyssalBenchTicketBreach",
+"name": "Altered Collarbone",
+"short": "altered-collarbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketJewel": {
+"internal": "AbyssalBenchTicketJewel",
+"name": "Preserved Cranium",
+"short": "preserved-cranium"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketJewellery": {
+"internal": "AbyssalBenchTicketJewellery",
+"name": "Preserved Collarbone",
+"short": "preserved-collarbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketJewelleryHigh": {
+"internal": "AbyssalBenchTicketJewelleryHigh",
+"name": "Ancient Collarbone",
+"short": "ancient-collarbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketJewelleryLow": {
+"internal": "AbyssalBenchTicketJewelleryLow",
+"name": "Gnawed Collarbone",
+"short": "gnawed-collarbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketWaystone": {
+"internal": "AbyssalBenchTicketWaystone",
+"name": "Preserved Vertebrae",
+"short": "preserved-vertebrae"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketWeapon": {
+"internal": "AbyssalBenchTicketWeapon",
+"name": "Preserved Jawbone",
+"short": "preserved-jawbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketWeaponHigh": {
+"internal": "AbyssalBenchTicketWeaponHigh",
+"name": "Ancient Jawbone",
+"short": "ancient-jawbone"
+},
+"Metadata/Items/Currency/AbyssalBenchTicketWeaponLow": {
+"internal": "AbyssalBenchTicketWeaponLow",
+"name": "Gnawed Jawbone",
+"short": "gnawed-jawbone"
+},
+"Metadata/Items/Currency/Breach/BreachPinnacleKey": {
+"internal": "BreachPinnacleKey",
+"name": "Breachlord Sac",
+"short": "breachlord-sac"
+},
+"Metadata/Items/Currency/Conquerors/EzomyteKey": {
+"internal": "EzomyteKey",
+"name": "Sevira's First Signet",
+"short": "seviras-first-signet"
+},
+"Metadata/Items/Currency/Conquerors/KaruiKey": {
+"internal": "KaruiKey",
+"name": "Sevira's Third Signet",
+"short": "seviras-third-signet"
+},
+"Metadata/Items/Currency/Conquerors/MarakethKey": {
+"internal": "MarakethKey",
+"name": "Sevira's Second Signet",
+"short": "seviras-second-signet"
+},
+"Metadata/Items/Currency/ConquerorsBloodmoon": {
+"internal": "ConquerorsBloodmoon",
+"name": "Mark of Silas",
+"short": "mark-of-silas"
+},
+"Metadata/Items/Currency/ConquerorsReforgeArmour": {
+"internal": "ConquerorsReforgeArmour",
+"name": "Incurable Hide",
+"short": "incurable-hide"
+},
+"Metadata/Items/Currency/ConquerorsReforgeArmourHigh": {
+"internal": "ConquerorsReforgeArmourHigh",
+"name": "Undying Hide",
+"short": "undying-hide"
+},
+"Metadata/Items/Currency/ConquerorsReforgeArmourLow": {
+"internal": "ConquerorsReforgeArmourLow",
+"name": "Scarlet Hide",
+"short": "scarlet-hide"
+},
+"Metadata/Items/Currency/ConquerorsReforgeArmourModTier": {
+"internal": "ConquerorsReforgeArmourModTier",
+"name": "Sanguar Thread",
+"short": "crimson-leather"
+},
+"Metadata/Items/Currency/ConquerorsReforgeEzomyte": {
+"internal": "ConquerorsReforgeEzomyte",
+"name": "Bloodvial of Eldra",
+"short": "bloodvial-of-eldra"
+},
+"Metadata/Items/Currency/ConquerorsReforgeJewel": {
+"internal": "ConquerorsReforgeJewel",
+"name": "Raw Bloodstone",
+"short": "raw-bloodstone"
+},
+"Metadata/Items/Currency/ConquerorsReforgeJewellery": {
+"internal": "ConquerorsReforgeJewellery",
+"name": "Auric Gold",
+"short": "auric-gold"
+},
+"Metadata/Items/Currency/ConquerorsReforgeJewelleryHigh": {
+"internal": "ConquerorsReforgeJewelleryHigh",
+"name": "Eternal Gold",
+"short": "eternal-gold"
+},
+"Metadata/Items/Currency/ConquerorsReforgeJewelleryLow": {
+"internal": "ConquerorsReforgeJewelleryLow",
+"name": "Vermilion Gold",
+"short": "vermilion-gold"
+},
+"Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier": {
+"internal": "ConquerorsReforgeJewelleryModTier",
+"name": "Sanguar Oil",
+"short": "crimson-silver"
+},
+"Metadata/Items/Currency/ConquerorsReforgeKarui": {
+"internal": "ConquerorsReforgeKarui",
+"name": "Bloodvial of Komaki",
+"short": "bloodvial-of-komaki"
+},
+"Metadata/Items/Currency/ConquerorsReforgeMaraketh": {
+"internal": "ConquerorsReforgeMaraketh",
+"name": "Bloodvial of Rithva",
+"short": "bloodvial-of-rithva"
+},
+"Metadata/Items/Currency/ConquerorsReforgeVampireJewel": {
+"internal": "ConquerorsReforgeVampireJewel",
+"name": "Bloodstone of Sevira",
+"short": "bloodstone-of-sevira"
+},
+"Metadata/Items/Currency/ConquerorsReforgeVampireJewellery": {
+"internal": "ConquerorsReforgeVampireJewellery",
+"name": "Bloodvial of Sevira",
+"short": "bloodvial-of-sevira"
+},
+"Metadata/Items/Currency/ConquerorsReforgeWeapon": {
+"internal": "ConquerorsReforgeWeapon",
+"name": "Sanguine Iron",
+"short": "sanguine-iron"
+},
+"Metadata/Items/Currency/ConquerorsReforgeWeaponHigh": {
+"internal": "ConquerorsReforgeWeaponHigh",
+"name": "Sovereign Iron",
+"short": "sovereign-iron"
+},
+"Metadata/Items/Currency/ConquerorsReforgeWeaponLow": {
+"internal": "ConquerorsReforgeWeaponLow",
+"name": "Crimson Iron",
+"short": "crimson-iron"
+},
+"Metadata/Items/Currency/ConquerorsReforgeWeaponModTier": {
+"internal": "ConquerorsReforgeWeaponModTier",
+"name": "Sanguar Resin",
+"short": "crimson-copper"
+},
+"Metadata/Items/Currency/CurrencyAddEquipmentSocket": {
+"internal": "CurrencyAddEquipmentSocket",
+"name": "Artificer's Orb",
+"short": "artificers"
+},
+"Metadata/Items/Currency/CurrencyAddEquipmentSocketShard": {
+"internal": "CurrencyAddEquipmentSocketShard",
+"name": "Artificer's Shard",
+"short": "artificers-shard"
+},
+"Metadata/Items/Currency/CurrencyAddModToMagic": {
+"internal": "CurrencyAddModToMagic",
+"name": "Orb of Augmentation",
+"short": "aug"
+},
+"Metadata/Items/Currency/CurrencyAddModToMagic2": {
+"internal": "CurrencyAddModToMagic2",
+"name": "Greater Orb of Augmentation",
+"short": "greater-orb-of-augmentation"
+},
+"Metadata/Items/Currency/CurrencyAddModToMagic3": {
+"internal": "CurrencyAddModToMagic3",
+"name": "Perfect Orb of Augmentation",
+"short": "perfect-orb-of-augmentation"
+},
+"Metadata/Items/Currency/CurrencyAddModToRare": {
+"internal": "CurrencyAddModToRare",
+"name": "Exalted Orb",
+"short": "exalted"
+},
+"Metadata/Items/Currency/CurrencyAddModToRare2": {
+"internal": "CurrencyAddModToRare2",
+"name": "Greater Exalted Orb",
+"short": "greater-exalted-orb"
+},
+"Metadata/Items/Currency/CurrencyAddModToRare3": {
+"internal": "CurrencyAddModToRare3",
+"name": "Perfect Exalted Orb",
+"short": "perfect-exalted-orb"
+},
+"Metadata/Items/Currency/CurrencyAddSkillGemSocket3": {
+"internal": "CurrencyAddSkillGemSocket3",
+"name": "Lesser Jeweller's Orb",
+"short": "lesser-jewellers-orb"
+},
+"Metadata/Items/Currency/CurrencyAddSkillGemSocket4": {
+"internal": "CurrencyAddSkillGemSocket4",
+"name": "Greater Jeweller's Orb",
+"short": "greater-jewellers-orb"
+},
+"Metadata/Items/Currency/CurrencyAddSkillGemSocket5": {
+"internal": "CurrencyAddSkillGemSocket5",
+"name": "Perfect Jeweller's Orb",
+"short": "perfect-jewellers-orb"
+},
+"Metadata/Items/Currency/CurrencyAfflictionShard": {
+"internal": "CurrencyAfflictionShard",
+"name": "Simulacrum Splinter",
+"short": "simulacrum-splinter"
+},
+"Metadata/Items/Currency/CurrencyArcaneFluxChaos": {
+"internal": "CurrencyArcaneFluxChaos",
+"name": "Void Flux",
+"short": "void-flux"
+},
+"Metadata/Items/Currency/CurrencyArcaneFluxCold": {
+"internal": "CurrencyArcaneFluxCold",
+"name": "Chilling Flux",
+"short": "chilling-flux"
+},
+"Metadata/Items/Currency/CurrencyArcaneFluxFire": {
+"internal": "CurrencyArcaneFluxFire",
+"name": "Blazing Flux",
+"short": "blazing-flux"
+},
+"Metadata/Items/Currency/CurrencyArcaneFluxLightning": {
+"internal": "CurrencyArcaneFluxLightning",
+"name": "Crackling Flux",
+"short": "crackling-flux"
+},
+"Metadata/Items/Currency/CurrencyArmourQuality": {
+"internal": "CurrencyArmourQuality",
+"name": "Armourer's Scrap",
+"short": "scrap"
+},
+"Metadata/Items/Currency/CurrencyBreachShard": {
+"internal": "CurrencyBreachShard",
+"name": "Breach Splinter",
+"short": "breach-splinter"
+},
+"Metadata/Items/Currency/CurrencyCorrupt": {
+"internal": "CurrencyCorrupt",
+"name": "Vaal Orb",
+"short": "vaal"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceAbyss": {
+"internal": "CurrencyCorruptedEssenceAbyss",
+"name": "Essence of the Abyss",
+"short": "essence-of-the-abyss"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceBreach": {
+"internal": "CurrencyCorruptedEssenceBreach",
+"name": "Essence of the Breach",
+"short": "essence-of-the-breach"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceDelirium": {
+"internal": "CurrencyCorruptedEssenceDelirium",
+"name": "Essence of Delirium",
+"short": "essence-of-delirium"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceHorror": {
+"internal": "CurrencyCorruptedEssenceHorror",
+"name": "Essence of Horror",
+"short": "essence-of-horror"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceHysteria": {
+"internal": "CurrencyCorruptedEssenceHysteria",
+"name": "Essence of Hysteria",
+"short": "essence-of-hysteria"
+},
+"Metadata/Items/Currency/CurrencyCorruptedEssenceInsanity": {
+"internal": "CurrencyCorruptedEssenceInsanity",
+"name": "Essence of Insanity",
+"short": "essence-of-insanity"
+},
+"Metadata/Items/Currency/CurrencyDuplicate": {
+"internal": "CurrencyDuplicate",
+"name": "Mirror of Kalandra",
+"short": "mirror"
+},
+"Metadata/Items/Currency/CurrencyEssenceAlly": {
+"internal": "CurrencyEssenceAlly",
+"name": "Essence of Command",
+"short": "essence-of-command"
+},
+"Metadata/Items/Currency/CurrencyEssenceAttack": {
+"internal": "CurrencyEssenceAttack",
+"name": "Essence of Battle",
+"short": "essence-of-battle"
+},
+"Metadata/Items/Currency/CurrencyEssenceAttribute": {
+"internal": "CurrencyEssenceAttribute",
+"name": "Essence of the Infinite",
+"short": "essence-of-the-infinite"
+},
+"Metadata/Items/Currency/CurrencyEssenceCaster": {
+"internal": "CurrencyEssenceCaster",
+"name": "Essence of Sorcery",
+"short": "essence-of-sorcery"
+},
+"Metadata/Items/Currency/CurrencyEssenceChaos": {
+"internal": "CurrencyEssenceChaos",
+"name": "Essence of Ruin",
+"short": "essence-of-ruin"
+},
+"Metadata/Items/Currency/CurrencyEssenceCold": {
+"internal": "CurrencyEssenceCold",
+"name": "Essence of Ice",
+"short": "essence-of-ice"
+},
+"Metadata/Items/Currency/CurrencyEssenceColdResist": {
+"internal": "CurrencyEssenceColdResist",
+"name": "Essence of Thawing",
+"short": "essence-of-thawing"
+},
+"Metadata/Items/Currency/CurrencyEssenceCritical": {
+"internal": "CurrencyEssenceCritical",
+"name": "Essence of Seeking",
+"short": "essence-of-seeking"
+},
+"Metadata/Items/Currency/CurrencyEssenceDefences": {
+"internal": "CurrencyEssenceDefences",
+"name": "Essence of Enhancement",
+"short": "essence-of-enhancement"
+},
+"Metadata/Items/Currency/CurrencyEssenceFire": {
+"internal": "CurrencyEssenceFire",
+"name": "Essence of Flames",
+"short": "essence-of-flames"
+},
+"Metadata/Items/Currency/CurrencyEssenceFireResist": {
+"internal": "CurrencyEssenceFireResist",
+"name": "Essence of Insulation",
+"short": "essence-of-insulation"
+},
+"Metadata/Items/Currency/CurrencyEssenceLife": {
+"internal": "CurrencyEssenceLife",
+"name": "Essence of the Body",
+"short": "essence-of-the-body"
+},
+"Metadata/Items/Currency/CurrencyEssenceLightning": {
+"internal": "CurrencyEssenceLightning",
+"name": "Essence of Electricity",
+"short": "essence-of-electricity"
+},
+"Metadata/Items/Currency/CurrencyEssenceLightningResist": {
+"internal": "CurrencyEssenceLightningResist",
+"name": "Essence of Grounding",
+"short": "essence-of-grounding"
+},
+"Metadata/Items/Currency/CurrencyEssenceMana": {
+"internal": "CurrencyEssenceMana",
+"name": "Essence of the Mind",
+"short": "essence-of-the-mind"
+},
+"Metadata/Items/Currency/CurrencyEssencePhysical": {
+"internal": "CurrencyEssencePhysical",
+"name": "Essence of Abrasion",
+"short": "essence-of-abrasion"
+},
+"Metadata/Items/Currency/CurrencyEssenceRarity": {
+"internal": "CurrencyEssenceRarity",
+"name": "Essence of Opulence",
+"short": "essence-of-opulence"
+},
+"Metadata/Items/Currency/CurrencyEssenceSpeed": {
+"internal": "CurrencyEssenceSpeed",
+"name": "Essence of Haste",
+"short": "essence-of-haste"
+},
+"Metadata/Items/Currency/CurrencyEssenceSpeedCaster": {
+"internal": "CurrencyEssenceSpeedCaster",
+"name": "Essence of Alacrity",
+"short": "essence-of-alacrity"
+},
+"Metadata/Items/Currency/CurrencyExpeditionShard": {
+"internal": "CurrencyExpeditionShard",
+"name": "Runic Splinter",
+"short": "runic-splinter"
+},
+"Metadata/Items/Currency/CurrencyFlaskQuality": {
+"internal": "CurrencyFlaskQuality",
+"name": "Glassblower's Bauble",
+"short": "bauble"
+},
+"Metadata/Items/Currency/CurrencyFractureRare": {
+"internal": "CurrencyFractureRare",
+"name": "Fracturing Orb",
+"short": "fracturing-orb"
+},
+"Metadata/Items/Currency/CurrencyGemQuality": {
+"internal": "CurrencyGemQuality",
+"name": "Gemcutter's Prism",
+"short": "gcp"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceAlly": {
+"internal": "CurrencyGreaterEssenceAlly",
+"name": "Greater Essence of Command",
+"short": "greater-essence-of-command"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceAttack": {
+"internal": "CurrencyGreaterEssenceAttack",
+"name": "Greater Essence of Battle",
+"short": "greater-essence-of-battle"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceAttribute": {
+"internal": "CurrencyGreaterEssenceAttribute",
+"name": "Greater Essence of the Infinite",
+"short": "greater-essence-of-the-infinite"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceCaster": {
+"internal": "CurrencyGreaterEssenceCaster",
+"name": "Greater Essence of Sorcery",
+"short": "greater-essence-of-sorcery"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceChaos": {
+"internal": "CurrencyGreaterEssenceChaos",
+"name": "Greater Essence of Ruin",
+"short": "greater-essence-of-ruin"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceCold": {
+"internal": "CurrencyGreaterEssenceCold",
+"name": "Greater Essence of Ice",
+"short": "greater-essence-of-ice"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceColdResist": {
+"internal": "CurrencyGreaterEssenceColdResist",
+"name": "Greater Essence of Thawing",
+"short": "greater-essence-of-thawing"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceCritical": {
+"internal": "CurrencyGreaterEssenceCritical",
+"name": "Greater Essence of Seeking",
+"short": "greater-essence-of-seeking"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceDefences": {
+"internal": "CurrencyGreaterEssenceDefences",
+"name": "Greater Essence of Enhancement",
+"short": "greater-essence-of-enhancement"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceFire": {
+"internal": "CurrencyGreaterEssenceFire",
+"name": "Greater Essence of Flames",
+"short": "greater-essence-of-flames"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceFireResist": {
+"internal": "CurrencyGreaterEssenceFireResist",
+"name": "Greater Essence of Insulation",
+"short": "greater-essence-of-insulation"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceLife": {
+"internal": "CurrencyGreaterEssenceLife",
+"name": "Greater Essence of the Body",
+"short": "greater-essence-of-the-body"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceLightning": {
+"internal": "CurrencyGreaterEssenceLightning",
+"name": "Greater Essence of Electricity",
+"short": "greater-essence-of-electricity"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist": {
+"internal": "CurrencyGreaterEssenceLightningResist",
+"name": "Greater Essence of Grounding",
+"short": "greater-essence-of-grounding"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceMana": {
+"internal": "CurrencyGreaterEssenceMana",
+"name": "Greater Essence of the Mind",
+"short": "greater-essence-of-the-mind"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssencePhysical": {
+"internal": "CurrencyGreaterEssencePhysical",
+"name": "Greater Essence of Abrasion",
+"short": "greater-essence-of-abrasion"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceRarity": {
+"internal": "CurrencyGreaterEssenceRarity",
+"name": "Greater Essence of Opulence",
+"short": "greater-essence-of-opulence"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceSpeed": {
+"internal": "CurrencyGreaterEssenceSpeed",
+"name": "Greater Essence of Haste",
+"short": "greater-essence-of-haste"
+},
+"Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster": {
+"internal": "CurrencyGreaterEssenceSpeedCaster",
+"name": "Greater Essence of Alacrity",
+"short": "greater-essence-of-alacrity"
+},
+"Metadata/Items/Currency/CurrencyHinekorasLock": {
+"internal": "CurrencyHinekorasLock",
+"name": "Hinekora's Lock",
+"short": "hinekoras-lock"
+},
+"Metadata/Items/Currency/CurrencyIdentification": {
+"internal": "CurrencyIdentification",
+"name": "Scroll of Wisdom",
+"short": "wisdom"
+},
+"Metadata/Items/Currency/CurrencyIncursionCasterWeaponQuality": {
+"internal": "CurrencyIncursionCasterWeaponQuality",
+"name": "Vaal Arcanist's Infuser",
+"short": "vaal-arcanists-infuser"
+},
+"Metadata/Items/Currency/CurrencyIncursionCorruptTablet": {
+"internal": "CurrencyIncursionCorruptTablet",
+"name": "Ancient Infuser",
+"short": "ancient-infuser"
+},
+"Metadata/Items/Currency/CurrencyIncursionDoubleCorrupt": {
+"internal": "CurrencyIncursionDoubleCorrupt",
+"name": "Architect's Orb",
+"short": "architects-orb"
+},
+"Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem": {
+"internal": "CurrencyIncursionDoubleCorruptGem",
+"name": "Crystallised Corruption",
+"short": "crystallised-corruption"
+},
+"Metadata/Items/Currency/CurrencyIncursionExtractAllSocketablesCurrency": {
+"internal": "CurrencyIncursionExtractAllSocketablesCurrency",
+"name": "Orb of Extraction",
+"short": "orb-of-extraction"
+},
+"Metadata/Items/Currency/CurrencyIncursionJewelleryQuality": {
+"internal": "CurrencyIncursionJewelleryQuality",
+"name": "Vaal Catalysing Infuser",
+"short": "vaal-catalysing-infuser"
+},
+"Metadata/Items/Currency/CurrencyIncursionMartialWeaponQuality": {
+"internal": "CurrencyIncursionMartialWeaponQuality",
+"name": "Vaal Blacksmith's Infuser",
+"short": "vaal-blacksmiths-infuser"
+},
+"Metadata/Items/Currency/CurrencyIncursionModifySoulCore": {
+"internal": "CurrencyIncursionModifySoulCore",
+"name": "Core Destabiliser",
+"short": "core-destabiliser"
+},
+"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour": {
+"internal": "CurrencyIncursionMutateCorruptionEnchantArmour",
+"name": "Kopec's Orb of Sacrifice",
+"short": "kopecs-orb-of-sacrifice"
+},
+"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewel": {
+"internal": "CurrencyIncursionMutateCorruptionEnchantJewel",
+"name": "Yugul's Orb of Sacrifice",
+"short": "yuguls-orb-of-sacrifice"
+},
+"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantJewellery": {
+"internal": "CurrencyIncursionMutateCorruptionEnchantJewellery",
+"name": "Kamasa's Orb of Sacrifice",
+"short": "kamasas-orb-of-sacrifice"
+},
+"Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantWeapon": {
+"internal": "CurrencyIncursionMutateCorruptionEnchantWeapon",
+"name": "Yaomac's Orb of Sacrifice",
+"short": "yaomacs-orb-of-sacrifice"
+},
+"Metadata/Items/Currency/CurrencyIncursionMutateUnique": {
+"internal": "CurrencyIncursionMutateUnique",
+"name": "Vaal Cultivation Orb",
+"short": "vaal-cultivation-orb"
+},
+"Metadata/Items/Currency/CurrencyIncursionVaalIncubator": {
+"internal": "CurrencyIncursionVaalIncubator",
+"name": "Vaal Siphoner",
+"short": "vaal-siphoner"
+},
+"Metadata/Items/Currency/CurrencyIncursionWeaponOrArmourQualityHigh": {
+"internal": "CurrencyIncursionWeaponOrArmourQualityHigh",
+"name": "Vaal Armourer's Infuser",
+"short": "vaal-armourers-infuser"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityAttack": {
+"internal": "CurrencyJewelQualityAttack",
+"name": "Refined Reaver Catalyst",
+"short": "refined-reaver-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityAttribute": {
+"internal": "CurrencyJewelQualityAttribute",
+"name": "Refined Adaptive Catalyst",
+"short": "refined-adaptive-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityCaster": {
+"internal": "CurrencyJewelQualityCaster",
+"name": "Refined Sibilant Catalyst",
+"short": "refined-sibilant-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityChaos": {
+"internal": "CurrencyJewelQualityChaos",
+"name": "Refined Chayula's Catalyst",
+"short": "refined-chayulas-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityCold": {
+"internal": "CurrencyJewelQualityCold",
+"name": "Refined Tul's Catalyst",
+"short": "refined-tuls-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityDefences": {
+"internal": "CurrencyJewelQualityDefences",
+"name": "Refined Carapace Catalyst",
+"short": "refined-carapace-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityFire": {
+"internal": "CurrencyJewelQualityFire",
+"name": "Refined Xoph's Catalyst",
+"short": "refined-xophs-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityLife": {
+"internal": "CurrencyJewelQualityLife",
+"name": "Refined Flesh Catalyst",
+"short": "refined-flesh-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityLightning": {
+"internal": "CurrencyJewelQualityLightning",
+"name": "Refined Esh's Catalyst",
+"short": "refined-eshs-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityMana": {
+"internal": "CurrencyJewelQualityMana",
+"name": "Refined Neural Catalyst",
+"short": "refined-neural-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityMinion": {
+"internal": "CurrencyJewelQualityMinion",
+"name": "Refined Necrotic Catalyst",
+"short": "refined-necrotic-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualityPhysical": {
+"internal": "CurrencyJewelQualityPhysical",
+"name": "Refined Uul-Netol's Catalyst",
+"short": "refined-uul-netols-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelQualitySpeed": {
+"internal": "CurrencyJewelQualitySpeed",
+"name": "Refined Skittering Catalyst",
+"short": "refined-skittering-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityAttack": {
+"internal": "CurrencyJewelleryQualityAttack",
+"name": "Reaver Catalyst",
+"short": "reaver-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityAttribute": {
+"internal": "CurrencyJewelleryQualityAttribute",
+"name": "Adaptive Catalyst",
+"short": "adaptive-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityCaster": {
+"internal": "CurrencyJewelleryQualityCaster",
+"name": "Sibilant Catalyst",
+"short": "sibilant-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityChaos": {
+"internal": "CurrencyJewelleryQualityChaos",
+"name": "Chayula's Catalyst",
+"short": "chayulas-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityCold": {
+"internal": "CurrencyJewelleryQualityCold",
+"name": "Tul's Catalyst",
+"short": "tuls-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityDefences": {
+"internal": "CurrencyJewelleryQualityDefences",
+"name": "Carapace Catalyst",
+"short": "carapace-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityFire": {
+"internal": "CurrencyJewelleryQualityFire",
+"name": "Xoph's Catalyst",
+"short": "xophs-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityLife": {
+"internal": "CurrencyJewelleryQualityLife",
+"name": "Flesh Catalyst",
+"short": "flesh-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityLightning": {
+"internal": "CurrencyJewelleryQualityLightning",
+"name": "Esh's Catalyst",
+"short": "eshs-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityMana": {
+"internal": "CurrencyJewelleryQualityMana",
+"name": "Neural Catalyst",
+"short": "neural-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityMinion": {
+"internal": "CurrencyJewelleryQualityMinion",
+"name": "Necrotic Catalyst",
+"short": "necrotic-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualityPhysical": {
+"internal": "CurrencyJewelleryQualityPhysical",
+"name": "Uul-Netol's Catalyst",
+"short": "uul-netols-catalyst"
+},
+"Metadata/Items/Currency/CurrencyJewelleryQualitySpeed": {
+"internal": "CurrencyJewelleryQualitySpeed",
+"name": "Skittering Catalyst",
+"short": "skittering-catalyst"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceAlly": {
+"internal": "CurrencyLesserEssenceAlly",
+"name": "Lesser Essence of Command",
+"short": "lesser-essence-of-command"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceAttack": {
+"internal": "CurrencyLesserEssenceAttack",
+"name": "Lesser Essence of Battle",
+"short": "lesser-essence-of-battle"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceAttribute": {
+"internal": "CurrencyLesserEssenceAttribute",
+"name": "Lesser Essence of the Infinite",
+"short": "lesser-essence-of-the-infinite"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceCaster": {
+"internal": "CurrencyLesserEssenceCaster",
+"name": "Lesser Essence of Sorcery",
+"short": "lesser-essence-of-sorcery"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceChaos": {
+"internal": "CurrencyLesserEssenceChaos",
+"name": "Lesser Essence of Ruin",
+"short": "lesser-essence-of-ruin"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceCold": {
+"internal": "CurrencyLesserEssenceCold",
+"name": "Lesser Essence of Ice",
+"short": "lesser-essence-of-ice"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceColdResist": {
+"internal": "CurrencyLesserEssenceColdResist",
+"name": "Lesser Essence of Thawing",
+"short": "lesser-essence-of-thawing"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceCritical": {
+"internal": "CurrencyLesserEssenceCritical",
+"name": "Lesser Essence of Seeking",
+"short": "lesser-essence-of-seeking"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceDefences": {
+"internal": "CurrencyLesserEssenceDefences",
+"name": "Lesser Essence of Enhancement",
+"short": "lesser-essence-of-enhancement"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceFire": {
+"internal": "CurrencyLesserEssenceFire",
+"name": "Lesser Essence of Flames",
+"short": "lesser-essence-of-flames"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceFireResist": {
+"internal": "CurrencyLesserEssenceFireResist",
+"name": "Lesser Essence of Insulation",
+"short": "lesser-essence-of-insulation"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceLife": {
+"internal": "CurrencyLesserEssenceLife",
+"name": "Lesser Essence of the Body",
+"short": "lesser-essence-of-the-body"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceLightning": {
+"internal": "CurrencyLesserEssenceLightning",
+"name": "Lesser Essence of Electricity",
+"short": "lesser-essence-of-electricity"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceLightningResist": {
+"internal": "CurrencyLesserEssenceLightningResist",
+"name": "Lesser Essence of Grounding",
+"short": "lesser-essence-of-grounding"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceMana": {
+"internal": "CurrencyLesserEssenceMana",
+"name": "Lesser Essence of the Mind",
+"short": "lesser-essence-of-the-mind"
+},
+"Metadata/Items/Currency/CurrencyLesserEssencePhysical": {
+"internal": "CurrencyLesserEssencePhysical",
+"name": "Lesser Essence of Abrasion",
+"short": "lesser-essence-of-abrasion"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceRarity": {
+"internal": "CurrencyLesserEssenceRarity",
+"name": "Lesser Essence of Opulence",
+"short": "lesser-essence-of-opulence"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceSpeed": {
+"internal": "CurrencyLesserEssenceSpeed",
+"name": "Lesser Essence of Haste",
+"short": "lesser-essence-of-haste"
+},
+"Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster": {
+"internal": "CurrencyLesserEssenceSpeedCaster",
+"name": "Lesser Essence of Alacrity",
+"short": "lesser-essence-of-alacrity"
+},
+"Metadata/Items/Currency/CurrencyMagicQuality": {
+"internal": "CurrencyMagicQuality",
+"name": "Arcanist's Etcher",
+"short": "etcher"
+},
+"Metadata/Items/Currency/CurrencyModValues": {
+"internal": "CurrencyModValues",
+"name": "Divine Orb",
+"short": "divine"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceAlly": {
+"internal": "CurrencyPerfectEssenceAlly",
+"name": "Perfect Essence of Command",
+"short": "perfect-essence-of-command"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceAttack": {
+"internal": "CurrencyPerfectEssenceAttack",
+"name": "Perfect Essence of Battle",
+"short": "perfect-essence-of-battle"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceAttribute": {
+"internal": "CurrencyPerfectEssenceAttribute",
+"name": "Perfect Essence of the Infinite",
+"short": "perfect-essence-of-the-infinite"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceCaster": {
+"internal": "CurrencyPerfectEssenceCaster",
+"name": "Perfect Essence of Sorcery",
+"short": "perfect-essence-of-sorcery"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceChaos": {
+"internal": "CurrencyPerfectEssenceChaos",
+"name": "Perfect Essence of Ruin",
+"short": "perfect-essence-of-ruin"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceCold": {
+"internal": "CurrencyPerfectEssenceCold",
+"name": "Perfect Essence of Ice",
+"short": "perfect-essence-of-ice"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceColdResist": {
+"internal": "CurrencyPerfectEssenceColdResist",
+"name": "Perfect Essence of Thawing",
+"short": "perfect-essence-of-thawing"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceCritical": {
+"internal": "CurrencyPerfectEssenceCritical",
+"name": "Perfect Essence of Seeking",
+"short": "perfect-essence-of-seeking"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceDefences": {
+"internal": "CurrencyPerfectEssenceDefences",
+"name": "Perfect Essence of Enhancement",
+"short": "perfect-essence-of-enhancement"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceFire": {
+"internal": "CurrencyPerfectEssenceFire",
+"name": "Perfect Essence of Flames",
+"short": "perfect-essence-of-flames"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceFireResist": {
+"internal": "CurrencyPerfectEssenceFireResist",
+"name": "Perfect Essence of Insulation",
+"short": "perfect-essence-of-insulation"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceLife": {
+"internal": "CurrencyPerfectEssenceLife",
+"name": "Perfect Essence of the Body",
+"short": "perfect-essence-of-the-body"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceLightning": {
+"internal": "CurrencyPerfectEssenceLightning",
+"name": "Perfect Essence of Electricity",
+"short": "perfect-essence-of-electricity"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist": {
+"internal": "CurrencyPerfectEssenceLightningResist",
+"name": "Perfect Essence of Grounding",
+"short": "perfect-essence-of-grounding"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceMana": {
+"internal": "CurrencyPerfectEssenceMana",
+"name": "Perfect Essence of the Mind",
+"short": "perfect-essence-of-the-mind"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssencePhysical": {
+"internal": "CurrencyPerfectEssencePhysical",
+"name": "Perfect Essence of Abrasion",
+"short": "perfect-essence-of-abrasion"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceRarity": {
+"internal": "CurrencyPerfectEssenceRarity",
+"name": "Perfect Essence of Opulence",
+"short": "perfect-essence-of-opulence"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceSpeed": {
+"internal": "CurrencyPerfectEssenceSpeed",
+"name": "Perfect Essence of Haste",
+"short": "perfect-essence-of-haste"
+},
+"Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster": {
+"internal": "CurrencyPerfectEssenceSpeedCaster",
+"name": "Perfect Essence of Alacrity",
+"short": "perfect-essence-of-alacrity"
+},
+"Metadata/Items/Currency/CurrencyRefreshExpedition": {
+"internal": "CurrencyRefreshExpedition",
+"name": "Exotic Coinage",
+"short": "exotic-coinage"
+},
+"Metadata/Items/Currency/CurrencyRemoveMod": {
+"internal": "CurrencyRemoveMod",
+"name": "Orb of Annulment",
+"short": "annul"
+},
+"Metadata/Items/Currency/CurrencyRerollRare": {
+"internal": "CurrencyRerollRare",
+"name": "Chaos Orb",
+"short": "chaos"
+},
+"Metadata/Items/Currency/CurrencyRerollRare2": {
+"internal": "CurrencyRerollRare2",
+"name": "Greater Chaos Orb",
+"short": "greater-chaos-orb"
+},
+"Metadata/Items/Currency/CurrencyRerollRare3": {
+"internal": "CurrencyRerollRare3",
+"name": "Perfect Chaos Orb",
+"short": "perfect-chaos-orb"
+},
+"Metadata/Items/Currency/CurrencyRerollRemnant": {
+"internal": "CurrencyRerollRemnant",
+"name": "Liquid Verisium",
+"short": "liquid-verisium"
+},
+"Metadata/Items/Currency/CurrencyRitualShard": {
+"internal": "CurrencyRitualShard",
+"name": "Petition Splinter",
+"short": "petition-splinter"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel10": {
+"internal": "CurrencySetKalguuranSkillGemLevel10",
+"name": "Thaumaturgic Flux (Level 10)",
+"short": "thaumaturgic-flux-10"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel11": {
+"internal": "CurrencySetKalguuranSkillGemLevel11",
+"name": "Thaumaturgic Flux (Level 11)",
+"short": "thaumaturgic-flux-11"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel12": {
+"internal": "CurrencySetKalguuranSkillGemLevel12",
+"name": "Thaumaturgic Flux (Level 12)",
+"short": "thaumaturgic-flux-12"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel13": {
+"internal": "CurrencySetKalguuranSkillGemLevel13",
+"name": "Thaumaturgic Flux (Level 13)",
+"short": "thaumaturgic-flux-13"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel14": {
+"internal": "CurrencySetKalguuranSkillGemLevel14",
+"name": "Thaumaturgic Flux (Level 14)",
+"short": "thaumaturgic-flux-14"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel15": {
+"internal": "CurrencySetKalguuranSkillGemLevel15",
+"name": "Thaumaturgic Flux (Level 15)",
+"short": "thaumaturgic-flux-15"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel16": {
+"internal": "CurrencySetKalguuranSkillGemLevel16",
+"name": "Thaumaturgic Flux (Level 16)",
+"short": "thaumaturgic-flux-16"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel17": {
+"internal": "CurrencySetKalguuranSkillGemLevel17",
+"name": "Thaumaturgic Flux (Level 17)",
+"short": "thaumaturgic-flux-17"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel18": {
+"internal": "CurrencySetKalguuranSkillGemLevel18",
+"name": "Thaumaturgic Flux (Level 18)",
+"short": "thaumaturgic-flux-18"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel19": {
+"internal": "CurrencySetKalguuranSkillGemLevel19",
+"name": "Thaumaturgic Flux (Level 19)",
+"short": "thaumaturgic-flux-19"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel20": {
+"internal": "CurrencySetKalguuranSkillGemLevel20",
+"name": "Thaumaturgic Flux (Level 20)",
+"short": "thaumaturgic-flux-20"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel5": {
+"internal": "CurrencySetKalguuranSkillGemLevel5",
+"name": "Thaumaturgic Flux (Level 5)",
+"short": "thaumaturgic-flux-5"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel6": {
+"internal": "CurrencySetKalguuranSkillGemLevel6",
+"name": "Thaumaturgic Flux (Level 6)",
+"short": "thaumaturgic-flux-6"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel7": {
+"internal": "CurrencySetKalguuranSkillGemLevel7",
+"name": "Thaumaturgic Flux (Level 7)",
+"short": "thaumaturgic-flux-7"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel8": {
+"internal": "CurrencySetKalguuranSkillGemLevel8",
+"name": "Thaumaturgic Flux (Level 8)",
+"short": "thaumaturgic-flux-8"
+},
+"Metadata/Items/Currency/CurrencySetKalguuranSkillGemLevel9": {
+"internal": "CurrencySetKalguuranSkillGemLevel9",
+"name": "Thaumaturgic Flux (Level 9)",
+"short": "thaumaturgic-flux-9"
+},
+"Metadata/Items/Currency/CurrencyUpgradeInherentTo20": {
+"internal": "CurrencyUpgradeInherentTo20",
+"name": "Perfect Flux",
+"short": "perfect-flux"
+},
+"Metadata/Items/Currency/CurrencyUpgradeMagicToRare": {
+"internal": "CurrencyUpgradeMagicToRare",
+"name": "Regal Orb",
+"short": "regal"
+},
+"Metadata/Items/Currency/CurrencyUpgradeMagicToRare2": {
+"internal": "CurrencyUpgradeMagicToRare2",
+"name": "Greater Regal Orb",
+"short": "greater-regal-orb"
+},
+"Metadata/Items/Currency/CurrencyUpgradeMagicToRare3": {
+"internal": "CurrencyUpgradeMagicToRare3",
+"name": "Perfect Regal Orb",
+"short": "perfect-regal-orb"
+},
+"Metadata/Items/Currency/CurrencyUpgradeMagicToRareShard": {
+"internal": "CurrencyUpgradeMagicToRareShard",
+"name": "Regal Shard",
+"short": "regal-shard"
+},
+"Metadata/Items/Currency/CurrencyUpgradeRandomly": {
+"internal": "CurrencyUpgradeRandomly",
+"name": "Orb of Chance",
+"short": "chance"
+},
+"Metadata/Items/Currency/CurrencyUpgradeRandomlyShard": {
+"internal": "CurrencyUpgradeRandomlyShard",
+"name": "Chance Shard",
+"short": "chance-shard"
+},
+"Metadata/Items/Currency/CurrencyUpgradeToMagic": {
+"internal": "CurrencyUpgradeToMagic",
+"name": "Orb of Transmutation",
+"short": "transmute"
+},
+"Metadata/Items/Currency/CurrencyUpgradeToMagic2": {
+"internal": "CurrencyUpgradeToMagic2",
+"name": "Greater Orb of Transmutation",
+"short": "greater-orb-of-transmutation"
+},
+"Metadata/Items/Currency/CurrencyUpgradeToMagic3": {
+"internal": "CurrencyUpgradeToMagic3",
+"name": "Perfect Orb of Transmutation",
+"short": "perfect-orb-of-transmutation"
+},
+"Metadata/Items/Currency/CurrencyUpgradeToMagicShard": {
+"internal": "CurrencyUpgradeToMagicShard",
+"name": "Transmutation Shard",
+"short": "transmutation-shard"
+},
+"Metadata/Items/Currency/CurrencyUpgradeToRare": {
+"internal": "CurrencyUpgradeToRare",
+"name": "Orb of Alchemy",
+"short": "alch"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy1": {
+"internal": "CurrencyVerisiumAlloy1",
+"name": "Runic Alloy",
+"short": "runic-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy10": {
+"internal": "CurrencyVerisiumAlloy10",
+"name": "Celestial Alloy",
+"short": "celestial-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy11": {
+"internal": "CurrencyVerisiumAlloy11",
+"name": "Transcendent Alloy",
+"short": "transcendent-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy12": {
+"internal": "CurrencyVerisiumAlloy12",
+"name": "The Runebinder's Alloy",
+"short": "the-runebinders-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy13": {
+"internal": "CurrencyVerisiumAlloy13",
+"name": "The Runefather's Alloy",
+"short": "the-runefathers-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy2": {
+"internal": "CurrencyVerisiumAlloy2",
+"name": "Adaptive Alloy",
+"short": "adaptive-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy3": {
+"internal": "CurrencyVerisiumAlloy3",
+"name": "Protective Alloy",
+"short": "protective-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy4": {
+"internal": "CurrencyVerisiumAlloy4",
+"name": "Expansive Alloy",
+"short": "expansive-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy5": {
+"internal": "CurrencyVerisiumAlloy5",
+"name": "Swift Alloy",
+"short": "swift-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy6": {
+"internal": "CurrencyVerisiumAlloy6",
+"name": "Cyclonic Alloy",
+"short": "cyclonic-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy7": {
+"internal": "CurrencyVerisiumAlloy7",
+"name": "Prismatic Alloy",
+"short": "prismatic-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy8": {
+"internal": "CurrencyVerisiumAlloy8",
+"name": "Mystic Alloy",
+"short": "mystic-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumAlloy9": {
+"internal": "CurrencyVerisiumAlloy9",
+"name": "Sovereign Alloy",
+"short": "sovereign-alloy"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetal1": {
+"internal": "CurrencyVerisiumMetal1",
+"name": "Verisium",
+"short": "verisium"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetal2": {
+"internal": "CurrencyVerisiumMetal2",
+"name": "Exceptional Verisium",
+"short": "exceptional-verisium"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetalUnique1": {
+"internal": "CurrencyVerisiumMetalUnique1",
+"name": "Medved's Crest of the Circle",
+"short": "medveds-crest-of-the-circle"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetalUnique2": {
+"internal": "CurrencyVerisiumMetalUnique2",
+"name": "Vorana's Crest of the Scythe",
+"short": "voranas-crest-of-the-scythe"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetalUnique3": {
+"internal": "CurrencyVerisiumMetalUnique3",
+"name": "Uhtred's Crest of the Chalice",
+"short": "uhtreds-crest-of-the-chalice"
+},
+"Metadata/Items/Currency/CurrencyVerisiumMetalUnique4": {
+"internal": "CurrencyVerisiumMetalUnique4",
+"name": "Olroth's Crest of the Sun",
+"short": "olroths-crest-of-the-sun"
+},
+"Metadata/Items/Currency/CurrencyVerisiumOreUniqueEventidePetals": {
+"internal": "CurrencyVerisiumOreUniqueEventidePetals",
+"name": "Veridical Starlit Ore",
+"short": "veridical-starlit-ore"
+},
+"Metadata/Items/Currency/CurrencyVerisiumOreUniqueEyesOfTheRunefather": {
+"internal": "CurrencyVerisiumOreUniqueEyesOfTheRunefather",
+"name": "Venerable Starlit Ore",
+"short": "venerable-starlit-ore"
+},
+"Metadata/Items/Currency/CurrencyVerisiumOreUniqueSerlesGrit": {
+"internal": "CurrencyVerisiumOreUniqueSerlesGrit",
+"name": "Starlit Ore",
+"short": "starlit-ore"
+},
+"Metadata/Items/Currency/CurrencyVerisiumOreUniqueStolvarheim": {
+"internal": "CurrencyVerisiumOreUniqueStolvarheim",
+"name": "Warding Starlit Ore",
+"short": "warding-starlit-ore"
+},
+"Metadata/Items/Currency/CurrencyVerisiumOreUniqueTheUnleashed": {
+"internal": "CurrencyVerisiumOreUniqueTheUnleashed",
+"name": "Revered Starlit Ore",
+"short": "revered-starlit-ore"
+},
+"Metadata/Items/Currency/CurrencyWeaponQuality": {
+"internal": "CurrencyWeaponQuality",
+"name": "Blacksmith's Whetstone",
+"short": "whetstone"
+},
+"Metadata/Items/Currency/Delirium/DeliriumPinnacleKey": {
+"internal": "DeliriumPinnacleKey",
+"name": "Raven's Reflection",
+"short": "ravens-reflection"
+},
+"Metadata/Items/Currency/DistilledEmotion1": {
+"internal": "DistilledEmotion1",
+"name": "Diluted Liquid Ire",
+"short": "diluted-liquid-ire"
+},
+"Metadata/Items/Currency/DistilledEmotion10": {
+"internal": "DistilledEmotion10",
+"name": "Concentrated Liquid Isolation",
+"short": "concentrated-liquid-isolation"
+},
+"Metadata/Items/Currency/DistilledEmotion2": {
+"internal": "DistilledEmotion2",
+"name": "Diluted Liquid Guilt",
+"short": "diluted-liquid-guilt"
+},
+"Metadata/Items/Currency/DistilledEmotion3": {
+"internal": "DistilledEmotion3",
+"name": "Diluted Liquid Greed",
+"short": "diluted-liquid-greed"
+},
+"Metadata/Items/Currency/DistilledEmotion4": {
+"internal": "DistilledEmotion4",
+"name": "Liquid Paranoia",
+"short": "liquid-paranoia"
+},
+"Metadata/Items/Currency/DistilledEmotion5": {
+"internal": "DistilledEmotion5",
+"name": "Liquid Envy",
+"short": "liquid-envy"
+},
+"Metadata/Items/Currency/DistilledEmotion6": {
+"internal": "DistilledEmotion6",
+"name": "Liquid Disgust",
+"short": "liquid-disgust"
+},
+"Metadata/Items/Currency/DistilledEmotion7": {
+"internal": "DistilledEmotion7",
+"name": "Liquid Despair",
+"short": "liquid-despair"
+},
+"Metadata/Items/Currency/DistilledEmotion8": {
+"internal": "DistilledEmotion8",
+"name": "Concentrated Liquid Fear",
+"short": "concentrated-liquid-fear"
+},
+"Metadata/Items/Currency/DistilledEmotion9": {
+"internal": "DistilledEmotion9",
+"name": "Concentrated Liquid Suffering",
+"short": "concentrated-liquid-suffering"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost1": {
+"internal": "DistilledEmotionTimeLost1",
+"name": "Ancient Diluted Liquid Ire",
+"short": "ancient-diluted-liquid-ire"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost10": {
+"internal": "DistilledEmotionTimeLost10",
+"name": "Ancient Concentrated Liquid Isolation",
+"short": "ancient-concentrated-liquid-isolation"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost2": {
+"internal": "DistilledEmotionTimeLost2",
+"name": "Ancient Diluted Liquid Guilt",
+"short": "ancient-diluted-liquid-guilt"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost3": {
+"internal": "DistilledEmotionTimeLost3",
+"name": "Ancient Diluted Liquid Greed",
+"short": "ancient-diluted-liquid-greed"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost4": {
+"internal": "DistilledEmotionTimeLost4",
+"name": "Ancient Liquid Paranoia",
+"short": "ancient-liquid-paranoia"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost5": {
+"internal": "DistilledEmotionTimeLost5",
+"name": "Ancient Liquid Envy",
+"short": "ancient-liquid-envy"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost6": {
+"internal": "DistilledEmotionTimeLost6",
+"name": "Ancient Liquid Disgust",
+"short": "ancient-liquid-disgust"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost7": {
+"internal": "DistilledEmotionTimeLost7",
+"name": "Ancient Liquid Despair",
+"short": "ancient-liquid-despair"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost8": {
+"internal": "DistilledEmotionTimeLost8",
+"name": "Ancient Concentrated Liquid Fear",
+"short": "ancient-concentrated-liquid-fear"
+},
+"Metadata/Items/Currency/DistilledEmotionTimeLost9": {
+"internal": "DistilledEmotionTimeLost9",
+"name": "Ancient Concentrated Liquid Suffering",
+"short": "ancient-concentrated-liquid-suffering"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotion1": {
+"internal": "EndgameDistilledEmotion1",
+"name": "Potent Liquid Melancholy",
+"short": "potent-liquid-melancholy"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotion2": {
+"internal": "EndgameDistilledEmotion2",
+"name": "Potent Liquid Ferocity",
+"short": "potent-liquid-ferocity"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotion3": {
+"internal": "EndgameDistilledEmotion3",
+"name": "Potent Liquid Contempt",
+"short": "potent-liquid-contempt"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost1": {
+"internal": "EndgameDistilledEmotionTimeLost1",
+"name": "Ancient Potent Liquid Melancholy",
+"short": "ancient-potent-liquid-melancholy"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost2": {
+"internal": "EndgameDistilledEmotionTimeLost2",
+"name": "Ancient Potent Liquid Ferocity",
+"short": "ancient-potent-liquid-ferocity"
+},
+"Metadata/Items/Currency/EndgameDistilledEmotionTimeLost3": {
+"internal": "EndgameDistilledEmotionTimeLost3",
+"name": "Ancient Potent Liquid Contempt",
+"short": "ancient-potent-liquid-contempt"
+},
+"Metadata/Items/Currency/Expedition/ExpeditionPinnacleKey": {
+"internal": "ExpeditionPinnacleKey",
+"name": "The Triskelion Reforged",
+"short": "the-triskelion-reforged"
+},
+"Metadata/Items/Currency/Expedition/ExpeditionPinnacleKeyShard": {
+"internal": "ExpeditionPinnacleKeyShard",
+"name": "Shattered Triskelion",
+"short": "shattered-triskelion"
+},
+"Metadata/Items/Currency/OmenGambleNoGoldCost": {
+"internal": "OmenGambleNoGoldCost",
+"name": "Omen of Gambling",
+"short": "omen-of-gambling"
+},
+"Metadata/Items/Currency/OmenOnAbyssAddPrefixes": {
+"internal": "OmenOnAbyssAddPrefixes",
+"name": "Omen of Sinistral Necromancy",
+"short": "omen-of-sinistral-necromancy"
+},
+"Metadata/Items/Currency/OmenOnAbyssAddSuffixes": {
+"internal": "OmenOnAbyssAddSuffixes",
+"name": "Omen of Dextral Necromancy",
+"short": "omen-of-dextral-necromancy"
+},
+"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1": {
+"internal": "OmenOnAbyssGuarenteeLichTypeMod1",
+"name": "Omen of the Sovereign",
+"short": "omen-of-the-sovereign"
+},
+"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2": {
+"internal": "OmenOnAbyssGuarenteeLichTypeMod2",
+"name": "Omen of the Liege",
+"short": "omen-of-the-liege"
+},
+"Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3": {
+"internal": "OmenOnAbyssGuarenteeLichTypeMod3",
+"name": "Omen of the Blackblooded",
+"short": "omen-of-the-blackblooded"
+},
+"Metadata/Items/Currency/OmenOnAbyssRerollOptions": {
+"internal": "OmenOnAbyssRerollOptions",
+"name": "Omen of Abyssal Echoes",
+"short": "omen-of-abyssal-echoes"
+},
+"Metadata/Items/Currency/OmenOnAbyssVeilAllAndCorrupt": {
+"internal": "OmenOnAbyssVeilAllAndCorrupt",
+"name": "Omen of Putrefaction",
+"short": "omen-of-putrefaction"
+},
+"Metadata/Items/Currency/OmenOnAlchemyMaximumPrefixes": {
+"internal": "OmenOnAlchemyMaximumPrefixes",
+"name": "Omen of Sinistral Alchemy",
+"short": "omen-of-sinistral-alchemy"
+},
+"Metadata/Items/Currency/OmenOnAlchemyMaximumSuffixes": {
+"internal": "OmenOnAlchemyMaximumSuffixes",
+"name": "Omen of Dextral Alchemy",
+"short": "omen-of-dextral-alchemy"
+},
+"Metadata/Items/Currency/OmenOnAnnulRemoveAbyssMod": {
+"internal": "OmenOnAnnulRemoveAbyssMod",
+"name": "Omen of Light",
+"short": "omen-of-light"
+},
+"Metadata/Items/Currency/OmenOnAnnulRemovePrefixes": {
+"internal": "OmenOnAnnulRemovePrefixes",
+"name": "Omen of Sinistral Annulment",
+"short": "omen-of-sinistral-annulment"
+},
+"Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes": {
+"internal": "OmenOnAnnulRemoveSuffixes",
+"name": "Omen of Dextral Annulment",
+"short": "omen-of-dextral-annulment"
+},
+"Metadata/Items/Currency/OmenOnAnnulRemoveTwoMods": {
+"internal": "OmenOnAnnulRemoveTwoMods",
+"name": "Omen of Greater Annulment",
+"short": "omen-of-greater-annulment"
+},
+"Metadata/Items/Currency/OmenOnChanceAncientOrb": {
+"internal": "OmenOnChanceAncientOrb",
+"name": "Omen of the Ancients",
+"short": "omen-of-the-ancients"
+},
+"Metadata/Items/Currency/OmenOnChanceNotDestroy": {
+"internal": "OmenOnChanceNotDestroy",
+"name": "Omen of Chance",
+"short": "omen-of-chance"
+},
+"Metadata/Items/Currency/OmenOnChaosLowestLevelMod": {
+"internal": "OmenOnChaosLowestLevelMod",
+"name": "Omen of Whittling",
+"short": "omen-of-whittling"
+},
+"Metadata/Items/Currency/OmenOnChaosMapItemRarity": {
+"internal": "OmenOnChaosMapItemRarity",
+"name": "Omen of Chaotic Rarity",
+"short": "omen-of-chaotic-rarity"
+},
+"Metadata/Items/Currency/OmenOnChaosMapMonsterEffectiveness": {
+"internal": "OmenOnChaosMapMonsterEffectiveness",
+"name": "Omen of Chaotic Effectiveness",
+"short": "omen-of-chaotic-effectiveness"
+},
+"Metadata/Items/Currency/OmenOnChaosMapMonsterRarity": {
+"internal": "OmenOnChaosMapMonsterRarity",
+"name": "Omen of Chaotic Monsters",
+"short": "omen-of-chaotic-monsters"
+},
+"Metadata/Items/Currency/OmenOnChaosMapPackSize": {
+"internal": "OmenOnChaosMapPackSize",
+"name": "Omen of Chaotic Quantity",
+"short": "omen-of-chaotic-quantity"
+},
+"Metadata/Items/Currency/OmenOnChaosPrefix": {
+"internal": "OmenOnChaosPrefix",
+"name": "Omen of Sinistral Erasure",
+"short": "omen-of-sinistral-erasure"
+},
+"Metadata/Items/Currency/OmenOnChaosSuffix": {
+"internal": "OmenOnChaosSuffix",
+"name": "Omen of Dextral Erasure",
+"short": "omen-of-dextral-erasure"
+},
+"Metadata/Items/Currency/OmenOnDeathPreventExpLoss": {
+"internal": "OmenOnDeathPreventExpLoss",
+"name": "Omen of Amelioration",
+"short": "omen-of-amelioration"
+},
+"Metadata/Items/Currency/OmenOnDivineRerollImplicits": {
+"internal": "OmenOnDivineRerollImplicits",
+"name": "Omen of the Blessed",
+"short": "omen-of-the-blessed"
+},
+"Metadata/Items/Currency/OmenOnDivineSanctify": {
+"internal": "OmenOnDivineSanctify",
+"name": "Omen of Sanctification",
+"short": "omen-of-sanctification"
+},
+"Metadata/Items/Currency/OmenOnExaltAddExistingModType": {
+"internal": "OmenOnExaltAddExistingModType",
+"name": "Omen of Homogenising Exaltation",
+"short": "omen-of-homogenising-exaltation"
+},
+"Metadata/Items/Currency/OmenOnExaltAddPrefixes": {
+"internal": "OmenOnExaltAddPrefixes",
+"name": "Omen of Sinistral Exaltation",
+"short": "omen-of-sinistral-exaltation"
+},
+"Metadata/Items/Currency/OmenOnExaltAddSuffixes": {
+"internal": "OmenOnExaltAddSuffixes",
+"name": "Omen of Dextral Exaltation",
+"short": "omen-of-dextral-exaltation"
+},
+"Metadata/Items/Currency/OmenOnExaltAddTwoMods": {
+"internal": "OmenOnExaltAddTwoMods",
+"name": "Omen of Greater Exaltation",
+"short": "omen-of-greater-exaltation"
+},
+"Metadata/Items/Currency/OmenOnExaltConsumeQuality": {
+"internal": "OmenOnExaltConsumeQuality",
+"name": "Omen of Catalysing Exaltation",
+"short": "omen-of-catalysing-exaltation"
+},
+"Metadata/Items/Currency/OmenOnLowLifeFullyHeal": {
+"internal": "OmenOnLowLifeFullyHeal",
+"name": "Omen of Resurgence",
+"short": "omen-of-resurgence"
+},
+"Metadata/Items/Currency/OmenOnLowLifeRecoverCharges": {
+"internal": "OmenOnLowLifeRecoverCharges",
+"name": "Omen of Refreshment",
+"short": "omen-of-refreshment"
+},
+"Metadata/Items/Currency/OmenOnPerfectEssencePrefix": {
+"internal": "OmenOnPerfectEssencePrefix",
+"name": "Omen of Sinistral Crystallisation",
+"short": "omen-of-sinistral-crystallisation"
+},
+"Metadata/Items/Currency/OmenOnPerfectEssenceSuffix": {
+"internal": "OmenOnPerfectEssenceSuffix",
+"name": "Omen of Dextral Crystallisation",
+"short": "omen-of-dextral-crystallisation"
+},
+"Metadata/Items/Currency/OmenOnRegalAddExistingModType": {
+"internal": "OmenOnRegalAddExistingModType",
+"name": "Omen of Homogenising Coronation",
+"short": "omen-of-homogenising-coronation"
+},
+"Metadata/Items/Currency/OmenOnRegalPrefix": {
+"internal": "OmenOnRegalPrefix",
+"name": "Omen of Sinistral Coronation",
+"short": "omen-of-sinistral-coronation"
+},
+"Metadata/Items/Currency/OmenOnRegalSuffix": {
+"internal": "OmenOnRegalSuffix",
+"name": "Omen of Dextral Coronation",
+"short": "omen-of-dextral-coronation"
+},
+"Metadata/Items/Currency/OmenOnVaalRemoveDoNothingOutcome": {
+"internal": "OmenOnVaalRemoveDoNothingOutcome",
+"name": "Omen of Corruption",
+"short": "omen-of-corruption"
+},
+"Metadata/Items/Currency/OmenRogueExileSummonsPartyMember": {
+"internal": "OmenRogueExileSummonsPartyMember",
+"name": "Omen of Reinforcements",
+"short": "omen-of-reinforcements"
+},
+"Metadata/Items/Currency/OmenSellVendorRandomise": {
+"internal": "OmenSellVendorRandomise",
+"name": "Omen of Bartering",
+"short": "omen-of-bartering"
+},
+"Metadata/Items/Currency/OmenShrineAdditionalEffect": {
+"internal": "OmenShrineAdditionalEffect",
+"name": "Omen of Answered Prayers",
+"short": "omen-of-answered-prayers"
+},
+"Metadata/Items/Currency/OmenStrongboxOpenableAgain": {
+"internal": "OmenStrongboxOpenableAgain",
+"name": "Omen of Secret Compartments",
+"short": "omen-of-secret-compartments"
+},
+"Metadata/Items/Currency/OmenTormentedMonsterReleased": {
+"internal": "OmenTormentedMonsterReleased",
+"name": "Omen of the Hunt",
+"short": "omen-of-the-hunt"
+},
+"Metadata/Items/Currency/Ritual/RitualPinnacleKey": {
+"internal": "RitualPinnacleKey",
+"name": "Head of the King",
+"short": "head-of-the-king"
+},
+"Metadata/Items/Currency/StrongboxKey": {
+"internal": "StrongboxKey",
+"name": "Cryptic Key",
+"short": "cryptic-key"
+},
+"Metadata/Items/Expedition/Expedition2Logbook": {
+"internal": "Expedition2Logbook",
+"name": "Expedition Logbook",
+"short": "expedition-logbook"
+},
+"Metadata/Items/Expedition/Expedition2LogbookMedved": {
+"internal": "Expedition2LogbookMedved",
+"name": "Medved's Saga",
+"short": "medveds-saga"
+},
+"Metadata/Items/Expedition/Expedition2LogbookOlroth": {
+"internal": "Expedition2LogbookOlroth",
+"name": "Olroth's Saga",
+"short": "olroths-saga"
+},
+"Metadata/Items/Expedition/Expedition2LogbookSpecial": {
+"internal": "Expedition2LogbookSpecial",
+"name": "Aldur's Saga",
+"short": "aldurs-saga"
+},
+"Metadata/Items/Expedition/Expedition2LogbookUhtred": {
+"internal": "Expedition2LogbookUhtred",
+"name": "Uhtred's Saga",
+"short": "uhtreds-saga"
+},
+"Metadata/Items/Expedition/Expedition2LogbookVorana": {
+"internal": "Expedition2LogbookVorana",
+"name": "Vorana's Saga",
+"short": "voranas-saga"
+},
+"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction1": {
+"internal": "ExpeditionVendorCurrencyFaction1",
+"name": "Broken Circle Artifact",
+"short": "broken-circle-artifact"
+},
+"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction2": {
+"internal": "ExpeditionVendorCurrencyFaction2",
+"name": "Black Scythe Artifact",
+"short": "black-scythe-artifact"
+},
+"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction3": {
+"internal": "ExpeditionVendorCurrencyFaction3",
+"name": "Order Artifact",
+"short": "order-artifact"
+},
+"Metadata/Items/Expedition/ExpeditionVendorCurrencyFaction4": {
+"internal": "ExpeditionVendorCurrencyFaction4",
+"name": "Sun Artifact",
+"short": "sun-artifact"
+},
+"Metadata/Items/Gem/SupportGemAmanamusTithe": {
+"internal": "SupportGemAmanamusTithe",
+"name": "Amanamu's Tithe",
+"short": "amanamus-tithe"
+},
+"Metadata/Items/Gem/SupportGemAmmoConservationFour": {
+"internal": "SupportGemAmmoConservationFour",
+"name": "Arjun's Medal",
+"short": "arjuns-medal"
+},
+"Metadata/Items/Gem/SupportGemArakaalisLust": {
+"internal": "SupportGemArakaalisLust",
+"name": "Arakaali's Lust",
+"short": "arakaalis-lust"
+},
+"Metadata/Items/Gem/SupportGemArbitersIgnition": {
+"internal": "SupportGemArbitersIgnition",
+"name": "Arbiter's Ignition",
+"short": "arbiters-ignition"
+},
+"Metadata/Items/Gem/SupportGemArbitersReach": {
+"internal": "SupportGemArbitersReach",
+"name": "Arbiter's Reach",
+"short": "arbiters-reach"
+},
+"Metadata/Items/Gem/SupportGemAtzirisAllure": {
+"internal": "SupportGemAtzirisAllure",
+"name": "Atziri's Allure",
+"short": "atziris-allure"
+},
+"Metadata/Items/Gem/SupportGemAtzirisCommunion": {
+"internal": "SupportGemAtzirisCommunion",
+"name": "Atziri's Communion",
+"short": "atziris-communion"
+},
+"Metadata/Items/Gem/SupportGemAtzirisImpatience": {
+"internal": "SupportGemAtzirisImpatience",
+"name": "Atziri's Impatience",
+"short": "atziris-impatience"
+},
+"Metadata/Items/Gem/SupportGemBreachlordsAmalgam": {
+"internal": "SupportGemBreachlordsAmalgam",
+"name": "Breachlord's Amalgam",
+"short": "breachlords-amalgam"
+},
+"Metadata/Items/Gem/SupportGemBreachlordsRift": {
+"internal": "SupportGemBreachlordsRift",
+"name": "Breachlord's Rift",
+"short": "breachlords-rift"
+},
+"Metadata/Items/Gem/SupportGemCathasBrilliance": {
+"internal": "SupportGemCathasBrilliance",
+"name": "Catha's Brilliance",
+"short": "cathas-brilliance"
+},
+"Metadata/Items/Gem/SupportGemCombatReload": {
+"internal": "SupportGemCombatReload",
+"name": "Ratha's Assault",
+"short": "rathas-assault"
+},
+"Metadata/Items/Gem/SupportGemDaressosPassion": {
+"internal": "SupportGemDaressosPassion",
+"name": "Daresso's Passion",
+"short": "daressos-passion"
+},
+"Metadata/Items/Gem/SupportGemDarktonguesReproach": {
+"internal": "SupportGemDarktonguesReproach",
+"name": "Darktongue's Reproach",
+"short": "darktongues-reproach"
+},
+"Metadata/Items/Gem/SupportGemDiallasDesire": {
+"internal": "SupportGemDiallasDesire",
+"name": "Dialla's Desire",
+"short": "diallas-desire"
+},
+"Metadata/Items/Gem/SupportGemDoedresUndoing": {
+"internal": "SupportGemDoedresUndoing",
+"name": "Doedre's Undoing",
+"short": "doedres-undoing"
+},
+"Metadata/Items/Gem/SupportGemEshsProwess": {
+"internal": "SupportGemEshsProwess",
+"name": "Esh's Prowess",
+"short": "eshs-prowess"
+},
+"Metadata/Items/Gem/SupportGemEshsRadiance": {
+"internal": "SupportGemEshsRadiance",
+"name": "Esh's Radiance",
+"short": "eshs-radiance"
+},
+"Metadata/Items/Gem/SupportGemFlamepierce": {
+"internal": "SupportGemFlamepierce",
+"name": "Innocence's Ambition",
+"short": "innocences-ambition"
+},
+"Metadata/Items/Gem/SupportGemFlukeTwo": {
+"internal": "SupportGemFlukeTwo",
+"name": "Ixchel's Torment",
+"short": "ixchels-torment"
+},
+"Metadata/Items/Gem/SupportGemFreezefork": {
+"internal": "SupportGemFreezefork",
+"name": "Sin's Lament",
+"short": "sins-lament"
+},
+"Metadata/Items/Gem/SupportGemGarukhansResolve": {
+"internal": "SupportGemGarukhansResolve",
+"name": "Garukhan's Resolve",
+"short": "garukhans-resolve"
+},
+"Metadata/Items/Gem/SupportGemGreatwood": {
+"internal": "SupportGemGreatwood",
+"name": "Cirel's Cultivation",
+"short": "cirels-cultivation"
+},
+"Metadata/Items/Gem/SupportGemGuatelitzi": {
+"internal": "SupportGemGuatelitzi",
+"name": "Guatelitzi's Ablation",
+"short": "guatelitzis-ablation"
+},
+"Metadata/Items/Gem/SupportGemHardyTotemsThree": {
+"internal": "SupportGemHardyTotemsThree",
+"name": "Tawhoa's Tending",
+"short": "tawhoas-tending"
+},
+"Metadata/Items/Gem/SupportGemHayoxisFulmination": {
+"internal": "SupportGemHayoxisFulmination",
+"name": "Hayoxi's Fulmination",
+"short": "hayoxis-fulmination"
+},
+"Metadata/Items/Gem/SupportGemHelbrymsHide": {
+"internal": "SupportGemHelbrymsHide",
+"name": "Helbrym's Hide",
+"short": "helbryms-hide"
+},
+"Metadata/Items/Gem/SupportGemHerDeclaration": {
+"internal": "SupportGemHerDeclaration",
+"name": "Her Declaration",
+"short": "her-declaration"
+},
+"Metadata/Items/Gem/SupportGemKalisasCrescendo": {
+"internal": "SupportGemKalisasCrescendo",
+"name": "Kalisa's Crescendo",
+"short": "kalisas-crescendo"
+},
+"Metadata/Items/Gem/SupportGemKaomsMadness": {
+"internal": "SupportGemKaomsMadness",
+"name": "Kaom's Madness",
+"short": "kaoms-madness"
+},
+"Metadata/Items/Gem/SupportGemKhatalsRejuvenation": {
+"internal": "SupportGemKhatalsRejuvenation",
+"name": "Khatal's Rejuvenation",
+"short": "khatals-rejuvenation"
+},
+"Metadata/Items/Gem/SupportGemKulemaksDominion": {
+"internal": "SupportGemKulemaksDominion",
+"name": "Kulemak's Dominion",
+"short": "kulemaks-dominion"
+},
+"Metadata/Items/Gem/SupportGemKurgalsLeash": {
+"internal": "SupportGemKurgalsLeash",
+"name": "Kurgal's Leash",
+"short": "kurgals-leash"
+},
+"Metadata/Items/Gem/SupportGemLundarasGale": {
+"internal": "SupportGemLundarasGale",
+"name": "Lundara's Gale",
+"short": "lundaras-gale"
+},
+"Metadata/Items/Gem/SupportGemMedvedsFelling": {
+"internal": "SupportGemMedvedsFelling",
+"name": "Medved's Felling",
+"short": "medveds-felling"
+},
+"Metadata/Items/Gem/SupportGemMeginordsPride": {
+"internal": "SupportGemMeginordsPride",
+"name": "Meginord's Pride",
+"short": "meginords-pride"
+},
+"Metadata/Items/Gem/SupportGemMorganasTempest": {
+"internal": "SupportGemMorganasTempest",
+"name": "Morgana's Tempest",
+"short": "morganas-tempest"
+},
+"Metadata/Items/Gem/SupportGemMorrigansInsight": {
+"internal": "SupportGemMorrigansInsight",
+"name": "Mórrigan's Insight",
+"short": "mórrigans-insight"
+},
+"Metadata/Items/Gem/SupportGemPietysMercy": {
+"internal": "SupportGemPietysMercy",
+"name": "Dominus' Grasp",
+"short": "dominus-grasp"
+},
+"Metadata/Items/Gem/SupportGemPrototypeSeventeen": {
+"internal": "SupportGemPrototypeSeventeen",
+"name": "Prototype Seventeen",
+"short": "prototype-seventeen"
+},
+"Metadata/Items/Gem/SupportGemRakiatasFlow": {
+"internal": "SupportGemRakiatasFlow",
+"name": "Rakiata's Flow",
+"short": "rakiatas-flow"
+},
+"Metadata/Items/Gem/SupportGemRigwaldsFerocity": {
+"internal": "SupportGemRigwaldsFerocity",
+"name": "Rigwald's Ferocity",
+"short": "rigwalds-ferocity"
+},
+"Metadata/Items/Gem/SupportGemRomirasRequital": {
+"internal": "SupportGemRomirasRequital",
+"name": "Romira's Requital",
+"short": "romiras-requital"
+},
+"Metadata/Items/Gem/SupportGemSeraphsHeart": {
+"internal": "SupportGemSeraphsHeart",
+"name": "Seraph's Heart",
+"short": "seraphs-heart"
+},
+"Metadata/Items/Gem/SupportGemStyrnsFerocity": {
+"internal": "SupportGemStyrnsFerocity",
+"name": "Styrn's Ferocity",
+"short": "styrns-ferocity"
+},
+"Metadata/Items/Gem/SupportGemStyrnsMountain": {
+"internal": "SupportGemStyrnsMountain",
+"name": "Styrn's Mountain",
+"short": "styrns-mountain"
+},
+"Metadata/Items/Gem/SupportGemTacatisIre": {
+"internal": "SupportGemTacatisIre",
+"name": "Tacati's Ire",
+"short": "tacatis-ire"
+},
+"Metadata/Items/Gem/SupportGemTangmazusThurible": {
+"internal": "SupportGemTangmazusThurible",
+"name": "Tangmazu's Thurible",
+"short": "tangmazus-thurible"
+},
+"Metadata/Items/Gem/SupportGemTasaliosRhythm": {
+"internal": "SupportGemTasaliosRhythm",
+"name": "Tasalio's Rhythm",
+"short": "tasalios-rhythm"
+},
+"Metadata/Items/Gem/SupportGemTecrodsRevenge": {
+"internal": "SupportGemTecrodsRevenge",
+"name": "Tecrod's Revenge",
+"short": "tecrods-revenge"
+},
+"Metadata/Items/Gem/SupportGemTrickstersShard": {
+"internal": "SupportGemTrickstersShard",
+"name": "Trickster's Shard",
+"short": "tricksters-shard"
+},
+"Metadata/Items/Gem/SupportGemTulsAvalanche": {
+"internal": "SupportGemTulsAvalanche",
+"name": "Tul's Avalanche",
+"short": "tuls-avalanche"
+},
+"Metadata/Items/Gem/SupportGemTulsStillness": {
+"internal": "SupportGemTulsStillness",
+"name": "Tul's Stillness",
+"short": "tuls-stillness"
+},
+"Metadata/Items/Gem/SupportGemUhtredsAugury": {
+"internal": "SupportGemUhtredsAugury",
+"name": "Uhtred's Augury",
+"short": "uhtreds-augury"
+},
+"Metadata/Items/Gem/SupportGemUhtredsConstellation": {
+"internal": "SupportGemUhtredsConstellation",
+"name": "Uhtred's Constellation",
+"short": "uhtreds-constellation"
+},
+"Metadata/Items/Gem/SupportGemUhtredsExodus": {
+"internal": "SupportGemUhtredsExodus",
+"name": "Uhtred's Exodus",
+"short": "uhtreds-exodus"
+},
+"Metadata/Items/Gem/SupportGemUhtredsOmen": {
+"internal": "SupportGemUhtredsOmen",
+"name": "Uhtred's Omen",
+"short": "uhtreds-omen"
+},
+"Metadata/Items/Gem/SupportGemUhtredsRite": {
+"internal": "SupportGemUhtredsRite",
+"name": "Uhtred's Rite",
+"short": "uhtreds-rite"
+},
+"Metadata/Items/Gem/SupportGemUulNetolsEmbrace": {
+"internal": "SupportGemUulNetolsEmbrace",
+"name": "Uul-Netol's Embrace",
+"short": "uul-netols-embrace"
+},
+"Metadata/Items/Gem/SupportGemVarashtasBlessing": {
+"internal": "SupportGemVarashtasBlessing",
+"name": "Varashta's Blessing",
+"short": "varashtas-blessing"
+},
+"Metadata/Items/Gem/SupportGemVoranasSiege": {
+"internal": "SupportGemVoranasSiege",
+"name": "Vorana's Siege",
+"short": "voranas-siege"
+},
+"Metadata/Items/Gem/SupportGemVruunsAftermath": {
+"internal": "SupportGemVruunsAftermath",
+"name": "Vruun's Aftermath",
+"short": "vruuns-aftermath"
+},
+"Metadata/Items/Gem/SupportGemVruunsInevitability": {
+"internal": "SupportGemVruunsInevitability",
+"name": "Vruun's Inevitability",
+"short": "vruuns-inevitability"
+},
+"Metadata/Items/Gem/SupportGemWildshardsThree": {
+"internal": "SupportGemWildshardsThree",
+"name": "Sione's Temper",
+"short": "siones-temper"
+},
+"Metadata/Items/Gem/SupportGemXibaquasRending": {
+"internal": "SupportGemXibaquasRending",
+"name": "Xibaqua's Rending",
+"short": "xibaquas-rending"
+},
+"Metadata/Items/Gem/SupportGemXophsPyre": {
+"internal": "SupportGemXophsPyre",
+"name": "Xoph's Pyre",
+"short": "xophs-pyre"
+},
+"Metadata/Items/Gem/SupportGemZarokhsRefrain": {
+"internal": "SupportGemZarokhsRefrain",
+"name": "Zarokh's Refrain",
+"short": "zarokhs-refrain"
+},
+"Metadata/Items/Gem/SupportGemZerphisLegacy": {
+"internal": "SupportGemZerphisLegacy",
+"name": "Zerphi's Infamy",
+"short": "zerphis-infamy"
+},
+"Metadata/Items/Gems/ReservationGemUncut10": {
+"internal": "ReservationGemUncut10",
+"name": "Uncut Spirit Gem (Level 10)",
+"short": "uncut-spirit-gem-10"
+},
+"Metadata/Items/Gems/ReservationGemUncut11": {
+"internal": "ReservationGemUncut11",
+"name": "Uncut Spirit Gem (Level 11)",
+"short": "uncut-spirit-gem-11"
+},
+"Metadata/Items/Gems/ReservationGemUncut12": {
+"internal": "ReservationGemUncut12",
+"name": "Uncut Spirit Gem (Level 12)",
+"short": "uncut-spirit-gem-12"
+},
+"Metadata/Items/Gems/ReservationGemUncut13": {
+"internal": "ReservationGemUncut13",
+"name": "Uncut Spirit Gem (Level 13)",
+"short": "uncut-spirit-gem-13"
+},
+"Metadata/Items/Gems/ReservationGemUncut14": {
+"internal": "ReservationGemUncut14",
+"name": "Uncut Spirit Gem (Level 14)",
+"short": "uncut-spirit-gem-14"
+},
+"Metadata/Items/Gems/ReservationGemUncut15": {
+"internal": "ReservationGemUncut15",
+"name": "Uncut Spirit Gem (Level 15)",
+"short": "uncut-spirit-gem-15"
+},
+"Metadata/Items/Gems/ReservationGemUncut16": {
+"internal": "ReservationGemUncut16",
+"name": "Uncut Spirit Gem (Level 16)",
+"short": "uncut-spirit-gem-16"
+},
+"Metadata/Items/Gems/ReservationGemUncut17": {
+"internal": "ReservationGemUncut17",
+"name": "Uncut Spirit Gem (Level 17)",
+"short": "uncut-spirit-gem-17"
+},
+"Metadata/Items/Gems/ReservationGemUncut18": {
+"internal": "ReservationGemUncut18",
+"name": "Uncut Spirit Gem (Level 18)",
+"short": "uncut-spirit-gem-18"
+},
+"Metadata/Items/Gems/ReservationGemUncut19": {
+"internal": "ReservationGemUncut19",
+"name": "Uncut Spirit Gem (Level 19)",
+"short": "uncut-spirit-gem-19"
+},
+"Metadata/Items/Gems/ReservationGemUncut20": {
+"internal": "ReservationGemUncut20",
+"name": "Uncut Spirit Gem (Level 20)",
+"short": "uncut-spirit-gem-20"
+},
+"Metadata/Items/Gems/ReservationGemUncut4": {
+"internal": "ReservationGemUncut4",
+"name": "Uncut Spirit Gem (Level 4)",
+"short": "uncut-spirit-gem-4"
+},
+"Metadata/Items/Gems/ReservationGemUncut5": {
+"internal": "ReservationGemUncut5",
+"name": "Uncut Spirit Gem (Level 5)",
+"short": "uncut-spirit-gem-5"
+},
+"Metadata/Items/Gems/ReservationGemUncut6": {
+"internal": "ReservationGemUncut6",
+"name": "Uncut Spirit Gem (Level 6)",
+"short": "uncut-spirit-gem-6"
+},
+"Metadata/Items/Gems/ReservationGemUncut7": {
+"internal": "ReservationGemUncut7",
+"name": "Uncut Spirit Gem (Level 7)",
+"short": "uncut-spirit-gem-7"
+},
+"Metadata/Items/Gems/ReservationGemUncut8": {
+"internal": "ReservationGemUncut8",
+"name": "Uncut Spirit Gem (Level 8)",
+"short": "uncut-spirit-gem-8"
+},
+"Metadata/Items/Gems/ReservationGemUncut9": {
+"internal": "ReservationGemUncut9",
+"name": "Uncut Spirit Gem (Level 9)",
+"short": "uncut-spirit-gem-9"
+},
+"Metadata/Items/Gems/SkillGemUncut1": {
+"internal": "SkillGemUncut1",
+"name": "Uncut Skill Gem (Level 1)",
+"short": "uncut-skill-gem-1"
+},
+"Metadata/Items/Gems/SkillGemUncut10": {
+"internal": "SkillGemUncut10",
+"name": "Uncut Skill Gem (Level 10)",
+"short": "uncut-skill-gem-10"
+},
+"Metadata/Items/Gems/SkillGemUncut11": {
+"internal": "SkillGemUncut11",
+"name": "Uncut Skill Gem (Level 11)",
+"short": "uncut-skill-gem-11"
+},
+"Metadata/Items/Gems/SkillGemUncut12": {
+"internal": "SkillGemUncut12",
+"name": "Uncut Skill Gem (Level 12)",
+"short": "uncut-skill-gem-12"
+},
+"Metadata/Items/Gems/SkillGemUncut13": {
+"internal": "SkillGemUncut13",
+"name": "Uncut Skill Gem (Level 13)",
+"short": "uncut-skill-gem-13"
+},
+"Metadata/Items/Gems/SkillGemUncut14": {
+"internal": "SkillGemUncut14",
+"name": "Uncut Skill Gem (Level 14)",
+"short": "uncut-skill-gem-14"
+},
+"Metadata/Items/Gems/SkillGemUncut15": {
+"internal": "SkillGemUncut15",
+"name": "Uncut Skill Gem (Level 15)",
+"short": "uncut-skill-gem-15"
+},
+"Metadata/Items/Gems/SkillGemUncut16": {
+"internal": "SkillGemUncut16",
+"name": "Uncut Skill Gem (Level 16)",
+"short": "uncut-skill-gem-16"
+},
+"Metadata/Items/Gems/SkillGemUncut17": {
+"internal": "SkillGemUncut17",
+"name": "Uncut Skill Gem (Level 17)",
+"short": "uncut-skill-gem-17"
+},
+"Metadata/Items/Gems/SkillGemUncut18": {
+"internal": "SkillGemUncut18",
+"name": "Uncut Skill Gem (Level 18)",
+"short": "uncut-skill-gem-18"
+},
+"Metadata/Items/Gems/SkillGemUncut19": {
+"internal": "SkillGemUncut19",
+"name": "Uncut Skill Gem (Level 19)",
+"short": "uncut-skill-gem-19"
+},
+"Metadata/Items/Gems/SkillGemUncut2": {
+"internal": "SkillGemUncut2",
+"name": "Uncut Skill Gem (Level 2)",
+"short": "uncut-skill-gem-2"
+},
+"Metadata/Items/Gems/SkillGemUncut20": {
+"internal": "SkillGemUncut20",
+"name": "Uncut Skill Gem (Level 20)",
+"short": "uncut-skill-gem-20"
+},
+"Metadata/Items/Gems/SkillGemUncut3": {
+"internal": "SkillGemUncut3",
+"name": "Uncut Skill Gem (Level 3)",
+"short": "uncut-skill-gem-3"
+},
+"Metadata/Items/Gems/SkillGemUncut4": {
+"internal": "SkillGemUncut4",
+"name": "Uncut Skill Gem (Level 4)",
+"short": "uncut-skill-gem-4"
+},
+"Metadata/Items/Gems/SkillGemUncut5": {
+"internal": "SkillGemUncut5",
+"name": "Uncut Skill Gem (Level 5)",
+"short": "uncut-skill-gem-5"
+},
+"Metadata/Items/Gems/SkillGemUncut6": {
+"internal": "SkillGemUncut6",
+"name": "Uncut Skill Gem (Level 6)",
+"short": "uncut-skill-gem-6"
+},
+"Metadata/Items/Gems/SkillGemUncut7": {
+"internal": "SkillGemUncut7",
+"name": "Uncut Skill Gem (Level 7)",
+"short": "uncut-skill-gem-7"
+},
+"Metadata/Items/Gems/SkillGemUncut8": {
+"internal": "SkillGemUncut8",
+"name": "Uncut Skill Gem (Level 8)",
+"short": "uncut-skill-gem-8"
+},
+"Metadata/Items/Gems/SkillGemUncut9": {
+"internal": "SkillGemUncut9",
+"name": "Uncut Skill Gem (Level 9)",
+"short": "uncut-skill-gem-9"
+},
+"Metadata/Items/Gems/SupportGemAhnsCitadel": {
+"internal": "SupportGemAhnsCitadel",
+"name": "Ahn's Citadel",
+"short": "ahns-citadel"
+},
+"Metadata/Items/Gems/SupportGemAilithLineage": {
+"internal": "SupportGemAilithLineage",
+"name": "Ailith's Chimes",
+"short": "ailiths-chimes"
+},
+"Metadata/Items/Gems/SupportGemAtaluiBloodletting": {
+"internal": "SupportGemAtaluiBloodletting",
+"name": "Atalui's Bloodletting",
+"short": "ataluis-bloodletting"
+},
+"Metadata/Items/Gems/SupportGemBhatairsVengeance": {
+"internal": "SupportGemBhatairsVengeance",
+"name": "Bhatair's Vengeance",
+"short": "bhatairs-vengeance"
+},
+"Metadata/Items/Gems/SupportGemBrutusBrain": {
+"internal": "SupportGemBrutusBrain",
+"name": "Brutus' Brain",
+"short": "brutus-brain"
+},
+"Metadata/Items/Gems/SupportGemCorruptingCryThree": {
+"internal": "SupportGemCorruptingCryThree",
+"name": "Paquate's Pact",
+"short": "paquates-pact"
+},
+"Metadata/Items/Gems/SupportGemEinharsBeastrite": {
+"internal": "SupportGemEinharsBeastrite",
+"name": "Einhar's Beastrite",
+"short": "einhars-beastrite"
+},
+"Metadata/Items/Gems/SupportGemEonyrsThunder": {
+"internal": "SupportGemEonyrsThunder",
+"name": "Eonyr's Thunder",
+"short": "eonyrs-thunder"
+},
+"Metadata/Items/Gems/SupportGemGreatwolfsBane": {
+"internal": "SupportGemGreatwolfsBane",
+"name": "Greatwolf's Bane",
+"short": "greatwolfs-bane"
+},
+"Metadata/Items/Gems/SupportGemHyrrisDraw": {
+"internal": "SupportGemHyrrisDraw",
+"name": "Hyrri's Draw",
+"short": "hyrris-draw"
+},
+"Metadata/Items/Gems/SupportGemLineageViridisLead": {
+"internal": "SupportGemLineageViridisLead",
+"name": "Viridi's Lead",
+"short": "viridis-lead"
+},
+"Metadata/Items/Gems/SupportGemNgamahusFire": {
+"internal": "SupportGemNgamahusFire",
+"name": "Ngamahu's Fire",
+"short": "ngamahus-fire"
+},
+"Metadata/Items/Gems/SupportGemOisinsOath": {
+"internal": "SupportGemOisinsOath",
+"name": "Oisín's Oath",
+"short": "oisins-oath"
+},
+"Metadata/Items/Gems/SupportGemOlrothsHubris": {
+"internal": "SupportGemOlrothsHubris",
+"name": "Olroth's Hubris",
+"short": "olroths-hubris"
+},
+"Metadata/Items/Gems/SupportGemSevirasDevotion": {
+"internal": "SupportGemSevirasDevotion",
+"name": "Sevira's Devotion",
+"short": "seviras-devotion"
+},
+"Metadata/Items/Gems/SupportGemSevirasMalice": {
+"internal": "SupportGemSevirasMalice",
+"name": "Sevira's Malice",
+"short": "seviras-malice"
+},
+"Metadata/Items/Gems/SupportGemSilasHunger": {
+"internal": "SupportGemSilasHunger",
+"name": "Silas' Hunger",
+"short": "silas-hunger"
+},
+"Metadata/Items/Gems/SupportGemSoleraisSpite": {
+"internal": "SupportGemSoleraisSpite",
+"name": "Solerai's Spite",
+"short": "solerais-spite"
+},
+"Metadata/Items/Gems/SupportGemUncut1": {
+"internal": "SupportGemUncut1",
+"name": "Uncut Support Gem (Level 1)",
+"short": "uncut-support-gem-1"
+},
+"Metadata/Items/Gems/SupportGemUncut2": {
+"internal": "SupportGemUncut2",
+"name": "Uncut Support Gem (Level 2)",
+"short": "uncut-support-gem-2"
+},
+"Metadata/Items/Gems/SupportGemUncut3": {
+"internal": "SupportGemUncut3",
+"name": "Uncut Support Gem (Level 3)",
+"short": "uncut-support-gem-3"
+},
+"Metadata/Items/Gems/SupportGemUncut4": {
+"internal": "SupportGemUncut4",
+"name": "Uncut Support Gem (Level 4)",
+"short": "uncut-support-gem-4"
+},
+"Metadata/Items/Gems/SupportGemUncut5": {
+"internal": "SupportGemUncut5",
+"name": "Uncut Support Gem (Level 5)",
+"short": "uncut-support-gem-5"
+},
+"Metadata/Items/Gems/SupportGemUruksSmelting": {
+"internal": "SupportGemUruksSmelting",
+"name": "Uruk's Smelting",
+"short": "uruks-smelting"
+},
+"Metadata/Items/Gems/SupportGemVilentasPropulsion": {
+"internal": "SupportGemVilentasPropulsion",
+"name": "Vilenta's Propulsion",
+"short": "vilentas-propulsion"
+},
+"Metadata/Items/Gems/SupportGemZarokhsRevolt": {
+"internal": "SupportGemZarokhsRevolt",
+"name": "Zarokh's Revolt",
+"short": "zarokhs-revolt"
+},
+"Metadata/Items/Gems/SupportOlrothsConviction": {
+"internal": "SupportOlrothsConviction",
+"name": "Olroth's Conviction",
+"short": "olroths-conviction"
+},
+"Metadata/Items/MapFragments/CurrencyAfflictionFragment": {
+"internal": "CurrencyAfflictionFragment",
+"name": "Simulacrum",
+"short": "simulacrum"
+},
+"Metadata/Items/MapFragments/CurrencyBreachFragment": {
+"internal": "CurrencyBreachFragment",
+"name": "Breachstone",
+"short": "breachstone"
+},
+"Metadata/Items/MapFragments/CurrencyRitualBossFragment": {
+"internal": "CurrencyRitualBossFragment",
+"name": "An Audience with the King",
+"short": "an-audience-with-the-king"
+},
+"Metadata/Items/MapFragments/CurrencyWildwoodFragment": {
+"internal": "CurrencyWildwoodFragment",
+"name": "Sacred Bloom",
+"short": "sacred-bloom"
+},
+"Metadata/Items/MapFragments/VaultKeyAzmeriSpirits": {
+"internal": "VaultKeyAzmeriSpirits",
+"name": "Azmeri Reliquary Key",
+"short": "azmeri-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyBreach": {
+"internal": "VaultKeyBreach",
+"name": "Xesht's Reliquary Key",
+"short": "xeshts-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyDelirium": {
+"internal": "VaultKeyDelirium",
+"name": "Tangmazu's Reliquary Key",
+"short": "tangmazus-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyExpedition": {
+"internal": "VaultKeyExpedition",
+"name": "Olroth's Reliquary Key",
+"short": "olroths-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyPinnacle": {
+"internal": "VaultKeyPinnacle",
+"name": "The Arbiter's Reliquary Key",
+"short": "the-arbiters-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyRitual": {
+"internal": "VaultKeyRitual",
+"name": "Ritualistic Reliquary Key",
+"short": "ritualistic-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeySanctumRelic2": {
+"internal": "VaultKeySanctumRelic2",
+"name": "Zarokh's Reliquary Key: Against the Darkness",
+"short": "against-the-darkness"
+},
+"Metadata/Items/MapFragments/VaultKeySanctumRelic3": {
+"internal": "VaultKeySanctumRelic3",
+"name": "Zarokh's Reliquary Key: Sandstorm Visage",
+"short": "sandstorm-visage"
+},
+"Metadata/Items/MapFragments/VaultKeySanctumRelic4": {
+"internal": "VaultKeySanctumRelic4",
+"name": "Zarokh's Reliquary Key: Blessed Bonds",
+"short": "blessed-bonds"
+},
+"Metadata/Items/MapFragments/VaultKeySanctumRelic5": {
+"internal": "VaultKeySanctumRelic5",
+"name": "Zarokh's Reliquary Key: Sekhema's Resolve",
+"short": "sekhemas-resolve"
+},
+"Metadata/Items/MapFragments/VaultKeySanctumRelic6": {
+"internal": "VaultKeySanctumRelic6",
+"name": "Zarokh's Reliquary Key: Temporalis",
+"short": "temporalis"
+},
+"Metadata/Items/MapFragments/VaultKeyUltimatum": {
+"internal": "VaultKeyUltimatum",
+"name": "The Trialmaster's Reliquary Key",
+"short": "the-trialmasters-reliquary-key"
+},
+"Metadata/Items/MapFragments/VaultKeyWorldDrop": {
+"internal": "VaultKeyWorldDrop",
+"name": "Twilight Reliquary Key",
+"short": "twilight-reliquary-key"
+},
+"Metadata/Items/Pinnacle/BurningMonolithKey1": {
+"internal": "BurningMonolithKey1",
+"name": "Ancient Crisis Fragment",
+"short": "ancient-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/BurningMonolithKey2": {
+"internal": "BurningMonolithKey2",
+"name": "Faded Crisis Fragment",
+"short": "faded-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/BurningMonolithKey3": {
+"internal": "BurningMonolithKey3",
+"name": "Weathered Crisis Fragment",
+"short": "weathered-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/MothersoulCombined": {
+"internal": "MothersoulCombined",
+"name": "Origin Core",
+"short": "origin-core"
+},
+"Metadata/Items/Pinnacle/MothersoulEgg": {
+"internal": "MothersoulEgg",
+"name": "Origin Cradle",
+"short": "origin-cradle"
+},
+"Metadata/Items/Pinnacle/MothersoulEmbryo": {
+"internal": "MothersoulEmbryo",
+"name": "Origin Spark",
+"short": "origin-spark"
+},
+"Metadata/Items/Pinnacle/PinnacleKey1": {
+"internal": "PinnacleKey1",
+"name": "Ancient Crisis Fragment",
+"short": "ancient-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/PinnacleKey2": {
+"internal": "PinnacleKey2",
+"name": "Faded Crisis Fragment",
+"short": "faded-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/PinnacleKey3": {
+"internal": "PinnacleKey3",
+"name": "Weathered Crisis Fragment",
+"short": "weathered-crisis-fragment"
+},
+"Metadata/Items/Pinnacle/PinnacleKeyUber1": {
+"internal": "PinnacleKeyUber1",
+"name": "Primary Calamity Fragment",
+"short": "primary-calamity-fragment"
+},
+"Metadata/Items/Pinnacle/RitualPinnacleEffigyPiece": {
+"internal": "RitualPinnacleEffigyPiece",
+"name": "Call of the Shadows",
+"short": "call-of-the-shadows"
+},
+"Metadata/Items/SoulCores/AmanamusGaze": {
+"internal": "AmanamusGaze",
+"name": "Amanamu's Gaze",
+"short": "amanamus-gaze"
+},
+"Metadata/Items/SoulCores/AugmentAnoint": {
+"internal": "AugmentAnoint",
+"name": "Raven-Touched Shard",
+"short": "raven-touched-shard"
+},
+"Metadata/Items/SoulCores/CarvedCunning": {
+"internal": "CarvedCunning",
+"name": "Carved Cunning",
+"short": "carved-cunning"
+},
+"Metadata/Items/SoulCores/CarvedMajesty": {
+"internal": "CarvedMajesty",
+"name": "Carved Majesty",
+"short": "carved-majesty"
+},
+"Metadata/Items/SoulCores/CarvedMischief": {
+"internal": "CarvedMischief",
+"name": "Carved Mischief",
+"short": "carved-mischief"
+},
+"Metadata/Items/SoulCores/CarvedTenacity": {
+"internal": "CarvedTenacity",
+"name": "Carved Tenacity",
+"short": "carved-tenacity"
+},
+"Metadata/Items/SoulCores/EmergentInstinct": {
+"internal": "EmergentInstinct",
+"name": "Emergent Instinct",
+"short": "emergent-instinct"
+},
+"Metadata/Items/SoulCores/EmergentPossibility": {
+"internal": "EmergentPossibility",
+"name": "Emergent Possibility",
+"short": "emergent-possibility"
+},
+"Metadata/Items/SoulCores/EmergentProtection": {
+"internal": "EmergentProtection",
+"name": "Emergent Protection",
+"short": "emergent-protection"
+},
+"Metadata/Items/SoulCores/EmergentVigour": {
+"internal": "EmergentVigour",
+"name": "Emergent Vigour",
+"short": "emergent-vigour"
+},
+"Metadata/Items/SoulCores/IdolCorrupted1": {
+"internal": "IdolCorrupted1",
+"name": "Idol of the Sycophant",
+"short": "idol-of-the-sycophant"
+},
+"Metadata/Items/SoulCores/IdolCorrupted2": {
+"internal": "IdolCorrupted2",
+"name": "Idol of the Martyr",
+"short": "idol-of-the-martyr"
+},
+"Metadata/Items/SoulCores/IdolCorrupted3": {
+"internal": "IdolCorrupted3",
+"name": "Idol of the Pharisee",
+"short": "idol-of-the-pharisee"
+},
+"Metadata/Items/SoulCores/IdolHawk": {
+"internal": "IdolHawk",
+"name": "Hawk Idol",
+"short": "hawk-idol"
+},
+"Metadata/Items/SoulCores/IdolPanther": {
+"internal": "IdolPanther",
+"name": "Panther Idol",
+"short": "panther-idol"
+},
+"Metadata/Items/SoulCores/IdolSpecial1": {
+"internal": "IdolSpecial1",
+"name": "Idol of Greust",
+"short": "idol-of-greust"
+},
+"Metadata/Items/SoulCores/IdolSpecial2": {
+"internal": "IdolSpecial2",
+"name": "Idol of Yeena",
+"short": "idol-of-yeena"
+},
+"Metadata/Items/SoulCores/IdolSpecial3": {
+"internal": "IdolSpecial3",
+"name": "Idol of Eramir",
+"short": "idol-of-eramir"
+},
+"Metadata/Items/SoulCores/IdolSpecial4": {
+"internal": "IdolSpecial4",
+"name": "Idol of Oak",
+"short": "idol-of-oak"
+},
+"Metadata/Items/SoulCores/IdolSpecial5": {
+"internal": "IdolSpecial5",
+"name": "Idol of Alira",
+"short": "idol-of-alira"
+},
+"Metadata/Items/SoulCores/IdolSpecial6": {
+"internal": "IdolSpecial6",
+"name": "Idol of Kraityn",
+"short": "idol-of-kraityn"
+},
+"Metadata/Items/SoulCores/IdolSpecial7": {
+"internal": "IdolSpecial7",
+"name": "Idol of Silk",
+"short": "idol-of-silk"
+},
+"Metadata/Items/SoulCores/IdolStoat": {
+"internal": "IdolStoat",
+"name": "Stoat Idol",
+"short": "stoat-idol"
+},
+"Metadata/Items/SoulCores/KurgalsGaze": {
+"internal": "KurgalsGaze",
+"name": "Kurgal's Gaze",
+"short": "kurgals-gaze"
+},
+"Metadata/Items/SoulCores/RuneAccuracy": {
+"internal": "RuneAccuracy",
+"name": "Vision Rune",
+"short": "vision-rune"
+},
+"Metadata/Items/SoulCores/RuneAccuracyGreater": {
+"internal": "RuneAccuracyGreater",
+"name": "Greater Vision Rune",
+"short": "greater-vision-rune"
+},
+"Metadata/Items/SoulCores/RuneAccuracyLesser": {
+"internal": "RuneAccuracyLesser",
+"name": "Lesser Vision Rune",
+"short": "lesser-vision-rune"
+},
+"Metadata/Items/SoulCores/RuneAccuracyPerfect": {
+"internal": "RuneAccuracyPerfect",
+"name": "Perfect Vision Rune",
+"short": "perfect-vision-rune"
+},
+"Metadata/Items/SoulCores/RuneCold": {
+"internal": "RuneCold",
+"name": "Glacial Rune",
+"short": "glacial-rune"
+},
+"Metadata/Items/SoulCores/RuneColdGreater": {
+"internal": "RuneColdGreater",
+"name": "Greater Glacial Rune",
+"short": "greater-glacial-rune"
+},
+"Metadata/Items/SoulCores/RuneColdLesser": {
+"internal": "RuneColdLesser",
+"name": "Lesser Glacial Rune",
+"short": "lesser-glacial-rune"
+},
+"Metadata/Items/SoulCores/RuneColdPerfect": {
+"internal": "RuneColdPerfect",
+"name": "Perfect Glacial Rune",
+"short": "perfect-glacial-rune"
+},
+"Metadata/Items/SoulCores/RuneConvertChaos": {
+"internal": "RuneConvertChaos",
+"name": "Betrayal of Aldur",
+"short": "betrayal-of-aldur"
+},
+"Metadata/Items/SoulCores/RuneConvertCold": {
+"internal": "RuneConvertCold",
+"name": "Breath of Aldur",
+"short": "breath-of-aldur"
+},
+"Metadata/Items/SoulCores/RuneConvertFire": {
+"internal": "RuneConvertFire",
+"name": "Passion of Aldur",
+"short": "passion-of-aldur"
+},
+"Metadata/Items/SoulCores/RuneConvertLightning": {
+"internal": "RuneConvertLightning",
+"name": "Ire of Aldur",
+"short": "ire-of-aldur"
+},
+"Metadata/Items/SoulCores/RuneDexterity": {
+"internal": "RuneDexterity",
+"name": "Adept Rune",
+"short": "adept-rune"
+},
+"Metadata/Items/SoulCores/RuneDexterityGreater": {
+"internal": "RuneDexterityGreater",
+"name": "Greater Adept Rune",
+"short": "greater-adept-rune"
+},
+"Metadata/Items/SoulCores/RuneDexterityLesser": {
+"internal": "RuneDexterityLesser",
+"name": "Lesser Adept Rune",
+"short": "lesser-adept-rune"
+},
+"Metadata/Items/SoulCores/RuneDexterityPerfect": {
+"internal": "RuneDexterityPerfect",
+"name": "Perfect Adept Rune",
+"short": "perfect-adept-rune"
+},
+"Metadata/Items/SoulCores/RuneEnhance": {
+"internal": "RuneEnhance",
+"name": "Iron Rune",
+"short": "iron-rune"
+},
+"Metadata/Items/SoulCores/RuneEnhanceGreater": {
+"internal": "RuneEnhanceGreater",
+"name": "Greater Iron Rune",
+"short": "greater-iron-rune"
+},
+"Metadata/Items/SoulCores/RuneEnhanceLesser": {
+"internal": "RuneEnhanceLesser",
+"name": "Lesser Iron Rune",
+"short": "lesser-iron-rune"
+},
+"Metadata/Items/SoulCores/RuneEnhancePerfect": {
+"internal": "RuneEnhancePerfect",
+"name": "Perfect Iron Rune",
+"short": "perfect-iron-rune"
+},
+"Metadata/Items/SoulCores/RuneFire": {
+"internal": "RuneFire",
+"name": "Desert Rune",
+"short": "desert-rune"
+},
+"Metadata/Items/SoulCores/RuneFireGreater": {
+"internal": "RuneFireGreater",
+"name": "Greater Desert Rune",
+"short": "greater-desert-rune"
+},
+"Metadata/Items/SoulCores/RuneFireLesser": {
+"internal": "RuneFireLesser",
+"name": "Lesser Desert Rune",
+"short": "lesser-desert-rune"
+},
+"Metadata/Items/SoulCores/RuneFirePerfect": {
+"internal": "RuneFirePerfect",
+"name": "Perfect Desert Rune",
+"short": "perfect-desert-rune"
+},
+"Metadata/Items/SoulCores/RuneIntelligence": {
+"internal": "RuneIntelligence",
+"name": "Resolve Rune",
+"short": "resolve-rune"
+},
+"Metadata/Items/SoulCores/RuneIntelligenceGreater": {
+"internal": "RuneIntelligenceGreater",
+"name": "Greater Resolve Rune",
+"short": "greater-resolve-rune"
+},
+"Metadata/Items/SoulCores/RuneIntelligenceLesser": {
+"internal": "RuneIntelligenceLesser",
+"name": "Lesser Resolve Rune",
+"short": "lesser-resolve-rune"
+},
+"Metadata/Items/SoulCores/RuneIntelligencePerfect": {
+"internal": "RuneIntelligencePerfect",
+"name": "Perfect Resolve Rune",
+"short": "perfect-resolve-rune"
+},
+"Metadata/Items/SoulCores/RuneLife": {
+"internal": "RuneLife",
+"name": "Body Rune",
+"short": "body-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeGreater": {
+"internal": "RuneLifeGreater",
+"name": "Greater Body Rune",
+"short": "greater-body-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeLesser": {
+"internal": "RuneLifeLesser",
+"name": "Lesser Body Rune",
+"short": "lesser-body-rune"
+},
+"Metadata/Items/SoulCores/RuneLifePerfect": {
+"internal": "RuneLifePerfect",
+"name": "Perfect Body Rune",
+"short": "perfect-body-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeRecovery": {
+"internal": "RuneLifeRecovery",
+"name": "Rebirth Rune",
+"short": "rebirth-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeRecoveryGreater": {
+"internal": "RuneLifeRecoveryGreater",
+"name": "Greater Rebirth Rune",
+"short": "greater-rebirth-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeRecoveryLesser": {
+"internal": "RuneLifeRecoveryLesser",
+"name": "Lesser Rebirth Rune",
+"short": "lesser-rebirth-rune"
+},
+"Metadata/Items/SoulCores/RuneLifeRecoveryPerfect": {
+"internal": "RuneLifeRecoveryPerfect",
+"name": "Perfect Rebirth Rune",
+"short": "perfect-rebirth-rune"
+},
+"Metadata/Items/SoulCores/RuneLightning": {
+"internal": "RuneLightning",
+"name": "Storm Rune",
+"short": "storm-rune"
+},
+"Metadata/Items/SoulCores/RuneLightningGreater": {
+"internal": "RuneLightningGreater",
+"name": "Greater Storm Rune",
+"short": "greater-storm-rune"
+},
+"Metadata/Items/SoulCores/RuneLightningLesser": {
+"internal": "RuneLightningLesser",
+"name": "Lesser Storm Rune",
+"short": "lesser-storm-rune"
+},
+"Metadata/Items/SoulCores/RuneLightningPerfect": {
+"internal": "RuneLightningPerfect",
+"name": "Perfect Storm Rune",
+"short": "perfect-storm-rune"
+},
+"Metadata/Items/SoulCores/RuneMana": {
+"internal": "RuneMana",
+"name": "Mind Rune",
+"short": "mind-rune"
+},
+"Metadata/Items/SoulCores/RuneManaGreater": {
+"internal": "RuneManaGreater",
+"name": "Greater Mind Rune",
+"short": "greater-mind-rune"
+},
+"Metadata/Items/SoulCores/RuneManaLesser": {
+"internal": "RuneManaLesser",
+"name": "Lesser Mind Rune",
+"short": "lesser-mind-rune"
+},
+"Metadata/Items/SoulCores/RuneManaPerfect": {
+"internal": "RuneManaPerfect",
+"name": "Perfect Mind Rune",
+"short": "perfect-mind-rune"
+},
+"Metadata/Items/SoulCores/RuneManaRecovery": {
+"internal": "RuneManaRecovery",
+"name": "Inspiration Rune",
+"short": "inspiration-rune"
+},
+"Metadata/Items/SoulCores/RuneManaRecoveryGreater": {
+"internal": "RuneManaRecoveryGreater",
+"name": "Greater Inspiration Rune",
+"short": "greater-inspiration-rune"
+},
+"Metadata/Items/SoulCores/RuneManaRecoveryLesser": {
+"internal": "RuneManaRecoveryLesser",
+"name": "Lesser Inspiration Rune",
+"short": "lesser-inspiration-rune"
+},
+"Metadata/Items/SoulCores/RuneManaRecoveryPerfect": {
+"internal": "RuneManaRecoveryPerfect",
+"name": "Perfect Inspiration Rune",
+"short": "perfect-inspiration-rune"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients1": {
+"internal": "RuneOfTheAncients1",
+"name": "Ancient Rune of Splinters",
+"short": "ancient-rune-of-splinters"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients10": {
+"internal": "RuneOfTheAncients10",
+"name": "Ancient Rune of the Horde",
+"short": "ancient-rune-of-the-horde"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients11": {
+"internal": "RuneOfTheAncients11",
+"name": "Ancient Rune of Animosity",
+"short": "ancient-rune-of-animosity"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients12": {
+"internal": "RuneOfTheAncients12",
+"name": "Ancient Rune of Detonation",
+"short": "ancient-rune-of-detonation"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients13": {
+"internal": "RuneOfTheAncients13",
+"name": "Ancient Rune of Retaliation",
+"short": "ancient-rune-of-retaliation"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients14": {
+"internal": "RuneOfTheAncients14",
+"name": "Rune of Vitality",
+"short": "rune-of-vitality"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients15": {
+"internal": "RuneOfTheAncients15",
+"name": "Rune of the Hunt",
+"short": "rune-of-the-hunt"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients16": {
+"internal": "RuneOfTheAncients16",
+"name": "Rune of Liberation",
+"short": "rune-of-acrobatics"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients17": {
+"internal": "RuneOfTheAncients17",
+"name": "Rune of Culmination",
+"short": "rune-of-culmination"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients18": {
+"internal": "RuneOfTheAncients18",
+"name": "Rune of Renown",
+"short": "rune-of-renown"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients19": {
+"internal": "RuneOfTheAncients19",
+"name": "Rune of Accumulation",
+"short": "rune-of-accumulation"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients2": {
+"internal": "RuneOfTheAncients2",
+"name": "Ancient Rune of Dueling",
+"short": "ancient-rune-of-dueling"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients20": {
+"internal": "RuneOfTheAncients20",
+"name": "Rune of Foundations",
+"short": "rune-of-foundations"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients21": {
+"internal": "RuneOfTheAncients21",
+"name": "Rune of the Prism",
+"short": "rune-of-the-prism"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients22": {
+"internal": "RuneOfTheAncients22",
+"name": "Rune of the Blossom",
+"short": "rune-of-the-blossom"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients23": {
+"internal": "RuneOfTheAncients23",
+"name": "Rune of Consistency",
+"short": "rune-of-consistency"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients24": {
+"internal": "RuneOfTheAncients24",
+"name": "Rune of Reach",
+"short": "rune-of-reach"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients25": {
+"internal": "RuneOfTheAncients25",
+"name": "Rune of Vital Flame",
+"short": "rune-of-vital-flame"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients26": {
+"internal": "RuneOfTheAncients26",
+"name": "Rune of Confrontation",
+"short": "rune-of-confrontation"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients27": {
+"internal": "RuneOfTheAncients27",
+"name": "Ancient Rune of Extraction",
+"short": "ancient-rune-of-extraction"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients28": {
+"internal": "RuneOfTheAncients28",
+"name": "Ancient Rune of Blades",
+"short": "ancient-rune-of-blades"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients29": {
+"internal": "RuneOfTheAncients29",
+"name": "Ancient Rune of Mechanism",
+"short": "ancient-rune-of-mechanism"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients3": {
+"internal": "RuneOfTheAncients3",
+"name": "Ancient Rune of the Titan",
+"short": "ancient-rune-of-the-titan"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients4": {
+"internal": "RuneOfTheAncients4",
+"name": "Ancient Rune of Shattering",
+"short": "ancient-rune-of-shattering"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients5": {
+"internal": "RuneOfTheAncients5",
+"name": "Ancient Rune of Prowess",
+"short": "ancient-rune-of-prowess"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients6": {
+"internal": "RuneOfTheAncients6",
+"name": "Ancient Rune of Control",
+"short": "ancient-rune-of-control"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients7": {
+"internal": "RuneOfTheAncients7",
+"name": "Ancient Rune of Discovery",
+"short": "ancient-rune-of-discovery"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients8": {
+"internal": "RuneOfTheAncients8",
+"name": "Ancient Rune of Decay",
+"short": "ancient-rune-of-decay"
+},
+"Metadata/Items/SoulCores/RuneOfTheAncients9": {
+"internal": "RuneOfTheAncients9",
+"name": "Ancient Rune of Witchcraft",
+"short": "ancient-rune-of-witchcraft"
+},
+"Metadata/Items/SoulCores/RuneSpecial1": {
+"internal": "RuneSpecial1",
+"name": "Greater Rune of Leadership",
+"short": "greater-rune-of-leadership"
+},
+"Metadata/Items/SoulCores/RuneSpecial10": {
+"internal": "RuneSpecial10",
+"name": "Craiceann's Rune of Warding",
+"short": "craiceanns-rune-of-warding"
+},
+"Metadata/Items/SoulCores/RuneSpecial11": {
+"internal": "RuneSpecial11",
+"name": "Saqawal's Rune of Memory",
+"short": "saqawals-rune-of-memory"
+},
+"Metadata/Items/SoulCores/RuneSpecial12": {
+"internal": "RuneSpecial12",
+"name": "Saqawal's Rune of Erosion",
+"short": "saqawals-rune-of-erosion"
+},
+"Metadata/Items/SoulCores/RuneSpecial13": {
+"internal": "RuneSpecial13",
+"name": "Farrul's Rune of the Hunt",
+"short": "farruls-rune-of-the-hunt"
+},
+"Metadata/Items/SoulCores/RuneSpecial14": {
+"internal": "RuneSpecial14",
+"name": "Craiceann's Rune of Recovery",
+"short": "craiceanns-rune-of-recovery"
+},
+"Metadata/Items/SoulCores/RuneSpecial15": {
+"internal": "RuneSpecial15",
+"name": "Courtesan Mannan's Rune of Cruelty",
+"short": "courtesan-mannans-rune-of-cruelty"
+},
+"Metadata/Items/SoulCores/RuneSpecial16": {
+"internal": "RuneSpecial16",
+"name": "Thane Grannell's Rune of Mastery",
+"short": "thane-grannells-rune-of-mastery"
+},
+"Metadata/Items/SoulCores/RuneSpecial17": {
+"internal": "RuneSpecial17",
+"name": "Fenumus' Rune of Spinning",
+"short": "fenumus-rune-of-spinning"
+},
+"Metadata/Items/SoulCores/RuneSpecial18": {
+"internal": "RuneSpecial18",
+"name": "Countess Seske's Rune of Archery",
+"short": "countess-seskes-rune-of-archery"
+},
+"Metadata/Items/SoulCores/RuneSpecial19": {
+"internal": "RuneSpecial19",
+"name": "Thane Girt's Rune of Wildness",
+"short": "thane-girts-rune-of-wildness"
+},
+"Metadata/Items/SoulCores/RuneSpecial2": {
+"internal": "RuneSpecial2",
+"name": "Greater Rune of Tithing",
+"short": "greater-rune-of-tithing"
+},
+"Metadata/Items/SoulCores/RuneSpecial20": {
+"internal": "RuneSpecial20",
+"name": "Fenumus' Rune of Draining",
+"short": "fenumus-rune-of-draining"
+},
+"Metadata/Items/SoulCores/RuneSpecial21": {
+"internal": "RuneSpecial21",
+"name": "Thane Myrk's Rune of Summer",
+"short": "thane-myrks-rune-of-summer"
+},
+"Metadata/Items/SoulCores/RuneSpecial22": {
+"internal": "RuneSpecial22",
+"name": "Lady Hestra's Rune of Winter",
+"short": "lady-hestras-rune-of-winter"
+},
+"Metadata/Items/SoulCores/RuneSpecial23": {
+"internal": "RuneSpecial23",
+"name": "Thane Leld's Rune of Spring",
+"short": "thane-lelds-rune-of-spring"
+},
+"Metadata/Items/SoulCores/RuneSpecial24": {
+"internal": "RuneSpecial24",
+"name": "The Greatwolf's Rune of Claws",
+"short": "the-greatwolfs-rune-of-claws"
+},
+"Metadata/Items/SoulCores/RuneSpecial25": {
+"internal": "RuneSpecial25",
+"name": "The Greatwolf's Rune of Willpower",
+"short": "the-greatwolfs-rune-of-willpower"
+},
+"Metadata/Items/SoulCores/RuneSpecial3": {
+"internal": "RuneSpecial3",
+"name": "Greater Rune of Alacrity",
+"short": "greater-rune-of-alacrity"
+},
+"Metadata/Items/SoulCores/RuneSpecial4": {
+"internal": "RuneSpecial4",
+"name": "Greater Rune of Nobility",
+"short": "greater-rune-of-nobility"
+},
+"Metadata/Items/SoulCores/RuneSpecial5": {
+"internal": "RuneSpecial5",
+"name": "Hedgewitch Assandra's Rune of Wisdom",
+"short": "hedgewitch-assandras-rune-of-wisdom"
+},
+"Metadata/Items/SoulCores/RuneSpecial6": {
+"internal": "RuneSpecial6",
+"name": "Saqawal's Rune of the Sky",
+"short": "saqawals-rune-of-the-sky"
+},
+"Metadata/Items/SoulCores/RuneSpecial7": {
+"internal": "RuneSpecial7",
+"name": "Fenumus' Rune of Agony",
+"short": "fenumus-rune-of-agony"
+},
+"Metadata/Items/SoulCores/RuneSpecial8": {
+"internal": "RuneSpecial8",
+"name": "Farrul's Rune of Grace",
+"short": "farruls-rune-of-grace"
+},
+"Metadata/Items/SoulCores/RuneSpecial9": {
+"internal": "RuneSpecial9",
+"name": "Farrul's Rune of the Chase",
+"short": "farruls-rune-of-the-chase"
+},
+"Metadata/Items/SoulCores/RuneStrength": {
+"internal": "RuneStrength",
+"name": "Robust Rune",
+"short": "robust-rune"
+},
+"Metadata/Items/SoulCores/RuneStrengthGreater": {
+"internal": "RuneStrengthGreater",
+"name": "Greater Robust Rune",
+"short": "greater-robust-rune"
+},
+"Metadata/Items/SoulCores/RuneStrengthLesser": {
+"internal": "RuneStrengthLesser",
+"name": "Lesser Robust Rune",
+"short": "lesser-robust-rune"
+},
+"Metadata/Items/SoulCores/RuneStrengthPerfect": {
+"internal": "RuneStrengthPerfect",
+"name": "Perfect Robust Rune",
+"short": "perfect-robust-rune"
+},
+"Metadata/Items/SoulCores/RuneStun": {
+"internal": "RuneStun",
+"name": "Stone Rune",
+"short": "stone-rune"
+},
+"Metadata/Items/SoulCores/RuneStunGreater": {
+"internal": "RuneStunGreater",
+"name": "Greater Stone Rune",
+"short": "greater-stone-rune"
+},
+"Metadata/Items/SoulCores/RuneStunLesser": {
+"internal": "RuneStunLesser",
+"name": "Lesser Stone Rune",
+"short": "lesser-stone-rune"
+},
+"Metadata/Items/SoulCores/RuneStunPerfect": {
+"internal": "RuneStunPerfect",
+"name": "Perfect Stone Rune",
+"short": "perfect-stone-rune"
+},
+"Metadata/Items/SoulCores/RuneUpgrade": {
+"internal": "RuneUpgrade",
+"name": "Masterwork Rune",
+"short": "masterwork-rune"
+},
+"Metadata/Items/SoulCores/RuneWard1Greater": {
+"internal": "RuneWard1Greater",
+"name": "Greater Ward Rune",
+"short": "greater-ward-rune"
+},
+"Metadata/Items/SoulCores/RuneWard1Lesser": {
+"internal": "RuneWard1Lesser",
+"name": "Lesser Ward Rune",
+"short": "lesser-ward-rune"
+},
+"Metadata/Items/SoulCores/RuneWard1Normal": {
+"internal": "RuneWard1Normal",
+"name": "Ward Rune",
+"short": "ward-rune"
+},
+"Metadata/Items/SoulCores/RuneWard1Perfect": {
+"internal": "RuneWard1Perfect",
+"name": "Perfect Ward Rune",
+"short": "perfect-ward-rune"
+},
+"Metadata/Items/SoulCores/RuneWard2Greater": {
+"internal": "RuneWard2Greater",
+"name": "Greater Charging Rune",
+"short": "greater-charging-rune"
+},
+"Metadata/Items/SoulCores/RuneWard2Lesser": {
+"internal": "RuneWard2Lesser",
+"name": "Lesser Charging Rune",
+"short": "lesser-charging-rune"
+},
+"Metadata/Items/SoulCores/RuneWard2Normal": {
+"internal": "RuneWard2Normal",
+"name": "Charging Rune",
+"short": "charging-rune"
+},
+"Metadata/Items/SoulCores/RuneWard2Perfect": {
+"internal": "RuneWard2Perfect",
+"name": "Perfect Charging Rune",
+"short": "perfect-charging-rune"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial1": {
+"internal": "RuneWardSpecial1",
+"name": "Warding Rune of Reinforcement",
+"short": "warding-rune-of-reinforcement"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial10": {
+"internal": "RuneWardSpecial10",
+"name": "Warding Rune of Stability",
+"short": "warding-rune-of-stability"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial13": {
+"internal": "RuneWardSpecial13",
+"name": "Warding Rune of Glancing",
+"short": "warding-rune-of-glancing"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial14": {
+"internal": "RuneWardSpecial14",
+"name": "Warding Rune of Heart",
+"short": "warding-rune-of-heart"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial15": {
+"internal": "RuneWardSpecial15",
+"name": "Warding Rune of Nourishment",
+"short": "warding-rune-of-nourishment"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial16": {
+"internal": "RuneWardSpecial16",
+"name": "Warding Rune of Annihilation",
+"short": "warding-rune-of-annihilation"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial18": {
+"internal": "RuneWardSpecial18",
+"name": "Warding Rune of Armature",
+"short": "warding-rune-of-armature"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial19": {
+"internal": "RuneWardSpecial19",
+"name": "Warding Rune of Obsession",
+"short": "warding-rune-of-obsession"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial2": {
+"internal": "RuneWardSpecial2",
+"name": "Warding Rune of Protection",
+"short": "warding-rune-of-protection"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial20": {
+"internal": "RuneWardSpecial20",
+"name": "Warding Rune of Equinox",
+"short": "warding-rune-of-equinox"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial21": {
+"internal": "RuneWardSpecial21",
+"name": "Warding Rune of Salvaging",
+"short": "warding-rune-of-salvaging"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial23": {
+"internal": "RuneWardSpecial23",
+"name": "Warding Rune of Bodyguards",
+"short": "warding-rune-of-bodyguards"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial24": {
+"internal": "RuneWardSpecial24",
+"name": "Warding Rune of Hollowing",
+"short": "warding-rune-of-hollowing"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial3": {
+"internal": "RuneWardSpecial3",
+"name": "Warding Rune of Disintegration",
+"short": "warding-rune-of-disintegration"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial4": {
+"internal": "RuneWardSpecial4",
+"name": "Warding Rune of Desperation",
+"short": "warding-rune-of-desperation"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial8": {
+"internal": "RuneWardSpecial8",
+"name": "Warding Rune of Symbiosis",
+"short": "warding-rune-of-symbiosis"
+},
+"Metadata/Items/SoulCores/RuneWardSpecial9": {
+"internal": "RuneWardSpecial9",
+"name": "Warding Rune of Courage",
+"short": "warding-rune-of-courage"
+},
+"Metadata/Items/SoulCores/RuneWarpingAdditionalCraftedMod": {
+"internal": "RuneWarpingAdditionalCraftedMod",
+"name": "Astrid's Creativity",
+"short": "astrids-creativity"
+},
+"Metadata/Items/SoulCores/RuneWarpingAdditionalSuffix": {
+"internal": "RuneWarpingAdditionalSuffix",
+"name": "Serle's Triumph",
+"short": "serles-triumph"
+},
+"Metadata/Items/SoulCores/RuneWarpingBerserkerInfluence": {
+"internal": "RuneWarpingBerserkerInfluence",
+"name": "Vorana's Carnage",
+"short": "voranas-carnage"
+},
+"Metadata/Items/SoulCores/RuneWarpingCreateJewelSocket": {
+"internal": "RuneWarpingCreateJewelSocket",
+"name": "Cadigan's Epiphany",
+"short": "cadigans-epiphany"
+},
+"Metadata/Items/SoulCores/RuneWarpingDecayInfluence": {
+"internal": "RuneWarpingDecayInfluence",
+"name": "Katla's Gloom",
+"short": "katlas-gloom"
+},
+"Metadata/Items/SoulCores/RuneWarpingDestructionInfluence": {
+"internal": "RuneWarpingDestructionInfluence",
+"name": "Thrud's Might",
+"short": "thruds-might"
+},
+"Metadata/Items/SoulCores/RuneWarpingMarksmanInfluence": {
+"internal": "RuneWarpingMarksmanInfluence",
+"name": "Kolr's Hunt",
+"short": "kolrs-hunt"
+},
+"Metadata/Items/SoulCores/RuneWarpingOlrothsLegacy": {
+"internal": "RuneWarpingOlrothsLegacy",
+"name": "Aldur's Legacy",
+"short": "aldurs-legacy"
+},
+"Metadata/Items/SoulCores/RuneWarpingSoulInfluence": {
+"internal": "RuneWarpingSoulInfluence",
+"name": "Medved's Tending",
+"short": "medveds-tending"
+},
+"Metadata/Items/SoulCores/RuneWarpingTimeInfluence": {
+"internal": "RuneWarpingTimeInfluence",
+"name": "Uhtred's Sidereus",
+"short": "uhtreds-sidereus"
+},
+"Metadata/Items/SoulCores/SoulCoreBleed": {
+"internal": "SoulCoreBleed",
+"name": "Soul Core of Opiloti",
+"short": "soul-core-of-opiloti"
+},
+"Metadata/Items/SoulCores/SoulCoreChaos": {
+"internal": "SoulCoreChaos",
+"name": "Soul Core of Tacati",
+"short": "soul-core-of-tacati"
+},
+"Metadata/Items/SoulCores/SoulCoreCrit": {
+"internal": "SoulCoreCrit",
+"name": "Soul Core of Ticaba",
+"short": "soul-core-of-ticaba"
+},
+"Metadata/Items/SoulCores/SoulCoreDexterity": {
+"internal": "SoulCoreDexterity",
+"name": "Soul Core of Cholotl",
+"short": "soul-core-of-cholotl"
+},
+"Metadata/Items/SoulCores/SoulCoreElemental": {
+"internal": "SoulCoreElemental",
+"name": "Soul Core of Topotante",
+"short": "soul-core-of-topotante"
+},
+"Metadata/Items/SoulCores/SoulCoreEnlighten": {
+"internal": "SoulCoreEnlighten",
+"name": "Soul Core of Citaqualotl",
+"short": "soul-core-of-citaqualotl"
+},
+"Metadata/Items/SoulCores/SoulCoreFreeze": {
+"internal": "SoulCoreFreeze",
+"name": "Soul Core of Tzamoto",
+"short": "soul-core-of-tzamoto"
+},
+"Metadata/Items/SoulCores/SoulCoreIgnite": {
+"internal": "SoulCoreIgnite",
+"name": "Soul Core of Puhuarte",
+"short": "soul-core-of-puhuarte"
+},
+"Metadata/Items/SoulCores/SoulCoreIntelligence": {
+"internal": "SoulCoreIntelligence",
+"name": "Soul Core of Zantipi",
+"short": "soul-core-of-zantipi"
+},
+"Metadata/Items/SoulCores/SoulCoreLight": {
+"internal": "SoulCoreLight",
+"name": "Soul Core of Azcapa",
+"short": "soul-core-of-azcapa"
+},
+"Metadata/Items/SoulCores/SoulCoreMaxLife": {
+"internal": "SoulCoreMaxLife",
+"name": "Soul Core of Jiquani",
+"short": "soul-core-of-jiquani"
+},
+"Metadata/Items/SoulCores/SoulCoreMaxMana": {
+"internal": "SoulCoreMaxMana",
+"name": "Soul Core of Zalatl",
+"short": "soul-core-of-zalatl"
+},
+"Metadata/Items/SoulCores/SoulCoreShock": {
+"internal": "SoulCoreShock",
+"name": "Soul Core of Xopec",
+"short": "soul-core-of-xopec"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial1": {
+"internal": "SoulCoreSpecial1",
+"name": "Hayoxi's Soul Core of Heatproofing",
+"short": "hayoxis-soul-core-of-heatproofing"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial10": {
+"internal": "SoulCoreSpecial10",
+"name": "Xopec's Soul Core of Power",
+"short": "xopecs-soul-core-of-power"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial11": {
+"internal": "SoulCoreSpecial11",
+"name": "Estazunti's Soul Core of Convalescence",
+"short": "estazuntis-soul-core-of-convalescence"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial12": {
+"internal": "SoulCoreSpecial12",
+"name": "Tacati's Soul Core of Affliction",
+"short": "tacatis-soul-core-of-affliction"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial13": {
+"internal": "SoulCoreSpecial13",
+"name": "Cholotl's Soul Core of War",
+"short": "cholotls-soul-core-of-war"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial14": {
+"internal": "SoulCoreSpecial14",
+"name": "Citaqualotl's Soul Core of Foulness",
+"short": "citaqualotls-soul-core-of-foulness"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial15": {
+"internal": "SoulCoreSpecial15",
+"name": "Xipocado's Soul Core of Dominion",
+"short": "xipocados-soul-core-of-dominion"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial16": {
+"internal": "SoulCoreSpecial16",
+"name": "Jiquani's Soul Core of Automation",
+"short": "jiquanis-soul-core-of-automation"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial17": {
+"internal": "SoulCoreSpecial17",
+"name": "Jiquani's Soul Core of Malediction",
+"short": "jiquanis-soul-core-of-malediction"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial18": {
+"internal": "SoulCoreSpecial18",
+"name": "Jiquani's Soul Core of Targeting",
+"short": "jiquanis-soul-core-of-targeting"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial19": {
+"internal": "SoulCoreSpecial19",
+"name": "Jiquani's Soul Core of Rallying",
+"short": "jiquanis-soul-core-of-rallying"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial2": {
+"internal": "SoulCoreSpecial2",
+"name": "Zalatl's Soul Core of Insulation",
+"short": "zalatls-soul-core-of-insulation"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial20": {
+"internal": "SoulCoreSpecial20",
+"name": "Jiquani's Soul Core of Radiance",
+"short": "jiquanis-soul-core-of-radiance"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial21": {
+"internal": "SoulCoreSpecial21",
+"name": "Jiquani's Soul Core of Severing",
+"short": "jiquanis-soul-core-of-severing"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial22": {
+"internal": "SoulCoreSpecial22",
+"name": "Jiquani's Soul Core of Rippling",
+"short": "jiquanis-soul-core-of-rippling"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial23": {
+"internal": "SoulCoreSpecial23",
+"name": "Jiquani's Soul Core of Quaking",
+"short": "jiquanis-soul-core-of-quaking"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial24": {
+"internal": "SoulCoreSpecial24",
+"name": "Jiquani's Soul Core of Munitions",
+"short": "jiquanis-soul-core-of-munitions"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial25": {
+"internal": "SoulCoreSpecial25",
+"name": "Jiquani's Soul Core of Snares",
+"short": "jiquanis-soul-core-of-snares"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial26": {
+"internal": "SoulCoreSpecial26",
+"name": "Jiquani's Soul Core of Abundance",
+"short": "jiquanis-soul-core-of-abundance"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial27": {
+"internal": "SoulCoreSpecial27",
+"name": "Jiquani's Soul Core of Squalls",
+"short": "jiquanis-soul-core-of-squalls"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial28": {
+"internal": "SoulCoreSpecial28",
+"name": "Jiquani's Soul Core of Thundering",
+"short": "jiquanis-soul-core-of-thundering"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial29": {
+"internal": "SoulCoreSpecial29",
+"name": "Atziri's Soul Core of Devotion",
+"short": "atziris-soul-core-of-devotion"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial3": {
+"internal": "SoulCoreSpecial3",
+"name": "Topotante's Soul Core of Dampening",
+"short": "topotantes-soul-core-of-dampening"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial30": {
+"internal": "SoulCoreSpecial30",
+"name": "Atziri's Soul Core of Vitality",
+"short": "atziris-soul-core-of-vitality"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial31": {
+"internal": "SoulCoreSpecial31",
+"name": "Atziri's Soul Core of Alacrity",
+"short": "atziris-soul-core-of-alacrity"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial32": {
+"internal": "SoulCoreSpecial32",
+"name": "Atziri's Soul Core of Inoculation",
+"short": "atziris-soul-core-of-inoculation"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial4": {
+"internal": "SoulCoreSpecial4",
+"name": "Atmohua's Soul Core of Retreat",
+"short": "atmohuas-soul-core-of-retreat"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial5": {
+"internal": "SoulCoreSpecial5",
+"name": "Quipolatl's Soul Core of Flow",
+"short": "quipolatls-soul-core-of-flow"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial6": {
+"internal": "SoulCoreSpecial6",
+"name": "Tzamoto's Soul Core of Ferocity",
+"short": "tzamotos-soul-core-of-ferocity"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial7": {
+"internal": "SoulCoreSpecial7",
+"name": "Uromoti's Soul Core of Attenuation",
+"short": "uromotis-soul-core-of-attenuation"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial8": {
+"internal": "SoulCoreSpecial8",
+"name": "Opiloti's Soul Core of Assault",
+"short": "opilotis-soul-core-of-assault"
+},
+"Metadata/Items/SoulCores/SoulCoreSpecial9": {
+"internal": "SoulCoreSpecial9",
+"name": "Guatelitzi's Soul Core of Endurance",
+"short": "guatelitzis-soul-core-of-endurance"
+},
+"Metadata/Items/SoulCores/SoulCoreSpeed": {
+"internal": "SoulCoreSpeed",
+"name": "Soul Core of Quipolatl",
+"short": "soul-core-of-quipolatl"
+},
+"Metadata/Items/SoulCores/SoulCoreStrength": {
+"internal": "SoulCoreStrength",
+"name": "Soul Core of Atmohua",
+"short": "soul-core-of-atmohua"
+},
+"Metadata/Items/SoulCores/TalismanBear": {
+"internal": "TalismanBear",
+"name": "Bear Idol",
+"short": "bear-idol"
+},
+"Metadata/Items/SoulCores/TalismanBoar": {
+"internal": "TalismanBoar",
+"name": "Boar Idol",
+"short": "boar-idol"
+},
+"Metadata/Items/SoulCores/TalismanCat": {
+"internal": "TalismanCat",
+"name": "Cat Idol",
+"short": "cat-idol"
+},
+"Metadata/Items/SoulCores/TalismanFox": {
+"internal": "TalismanFox",
+"name": "Fox Idol",
+"short": "fox-idol"
+},
+"Metadata/Items/SoulCores/TalismanMonkey": {
+"internal": "TalismanMonkey",
+"name": "Primate Idol",
+"short": "primate-idol"
+},
+"Metadata/Items/SoulCores/TalismanOwl": {
+"internal": "TalismanOwl",
+"name": "Owl Idol",
+"short": "owl-idol"
+},
+"Metadata/Items/SoulCores/TalismanOx": {
+"internal": "TalismanOx",
+"name": "Ox Idol",
+"short": "ox-idol"
+},
+"Metadata/Items/SoulCores/TalismanRabbit": {
+"internal": "TalismanRabbit",
+"name": "Rabbit Idol",
+"short": "rabbit-idol"
+},
+"Metadata/Items/SoulCores/TalismanSnake": {
+"internal": "TalismanSnake",
+"name": "Snake Idol",
+"short": "snake-idol"
+},
+"Metadata/Items/SoulCores/TalismanSpecial1": {
+"internal": "TalismanSpecial1",
+"name": "Idol of Sirrius",
+"short": "idol-of-sirrius"
+},
+"Metadata/Items/SoulCores/TalismanSpecial2": {
+"internal": "TalismanSpecial2",
+"name": "Idol of Thruldana",
+"short": "idol-of-thruldana"
+},
+"Metadata/Items/SoulCores/TalismanSpecial3": {
+"internal": "TalismanSpecial3",
+"name": "Idol of Grold",
+"short": "idol-of-grold"
+},
+"Metadata/Items/SoulCores/TalismanSpecial4": {
+"internal": "TalismanSpecial4",
+"name": "Idol of Eeshta",
+"short": "idol-of-eeshta"
+},
+"Metadata/Items/SoulCores/TalismanSpecial5": {
+"internal": "TalismanSpecial5",
+"name": "Idol of Egrin",
+"short": "idol-of-egrin"
+},
+"Metadata/Items/SoulCores/TalismanSpecial6": {
+"internal": "TalismanSpecial6",
+"name": "Idol of Maxarius",
+"short": "idol-of-maxarius"
+},
+"Metadata/Items/SoulCores/TalismanSpecial7": {
+"internal": "TalismanSpecial7",
+"name": "Idol of Ralakesh",
+"short": "idol-of-ralakesh"
+},
+"Metadata/Items/SoulCores/TalismanStag": {
+"internal": "TalismanStag",
+"name": "Stag Idol",
+"short": "stag-idol"
+},
+"Metadata/Items/SoulCores/TalismanWolf": {
+"internal": "TalismanWolf",
+"name": "Wolf Idol",
+"short": "wolf-idol"
+},
+"Metadata/Items/SoulCores/TecrodsGaze": {
+"internal": "TecrodsGaze",
+"name": "Tecrod's Gaze",
+"short": "tecrods-gaze"
+},
+"Metadata/Items/SoulCores/ThesisOfBlood": {
+"internal": "ThesisOfBlood",
+"name": "Guatelitzi's Thesis",
+"short": "guatelitzis-thesis"
+},
+"Metadata/Items/SoulCores/ThesisOfExperiments": {
+"internal": "ThesisOfExperiments",
+"name": "Quipolatl's Thesis",
+"short": "quipolatls-thesis"
+},
+"Metadata/Items/SoulCores/ThesisOfSacrifice": {
+"internal": "ThesisOfSacrifice",
+"name": "Citaqualotl's Thesis",
+"short": "citaqualotls-thesis"
+},
+"Metadata/Items/SoulCores/ThesisOfSouls": {
+"internal": "ThesisOfSouls",
+"name": "Jiquani's Thesis",
+"short": "jiquanis-thesis"
+},
+"Metadata/Items/SoulCores/UlamansGaze": {
+"internal": "UlamansGaze",
+"name": "Ulaman's Gaze",
+"short": "ulamans-gaze"
+},
+"Metadata/Items/Ultimatum/TrialmasterKey1": {
+"internal": "TrialmasterKey1",
+"name": "Cowardly Fate",
+"short": "cowardly-fate"
+},
+"Metadata/Items/Ultimatum/TrialmasterKey2": {
+"internal": "TrialmasterKey2",
+"name": "Deadly Fate",
+"short": "deadly-fate"
+},
+"Metadata/Items/Ultimatum/TrialmasterKey3": {
+"internal": "TrialmasterKey3",
+"name": "Victorious Fate",
+"short": "victorious-fate"
+}
 }

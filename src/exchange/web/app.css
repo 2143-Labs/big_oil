@@ -163,7 +163,7 @@ h1.item { margin: 0; font-size: 22px; }
 }
 .lrow.ask .bar { background: rgba(224, 80, 80, 0.18); }
 .lrow.bid .bar { background: rgba(76, 175, 106, 0.18); }
-.lrow.head > span { color: var(--dim); font-size: 11px; }
+.lrow.head > span { color: var(--dim); font-size: 11px; white-space: normal; }
 .lrow .dim { color: var(--dim); }
 .lrow.beyond > span { color: var(--dim); }
 .spread, .lmsg {

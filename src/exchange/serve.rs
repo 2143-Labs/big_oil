@@ -664,6 +664,10 @@ struct OverviewQuery {
 #[derive(serde::Serialize)]
 struct OverviewItem {
     item: String,
+    /// The item's nice name (`Divine Orb`), when known.
+    name: Option<&'static str>,
+    /// The item's short name (the trade-site id, e.g. `divine`), when known.
+    short: Option<&'static str>,
     /// The item's newest stored hour, which can trail the league's.
     hour: i64,
     chaos: f64,
@@ -755,6 +759,8 @@ struct HistoryQuery {
 struct HistoryResponse {
     league: String,
     item: String,
+    item_name: Option<&'static str>,
+    item_short: Option<&'static str>,
     /// The currency the points are priced in.
     quote: String,
     /// The currency the prices are expressed in: `quote` unless converted.
@@ -972,6 +978,8 @@ fn overview(
                 change_7d: change(&points, 7 * DAY),
                 spark,
                 gold_fee: gold_fee(realm, &item),
+                name: names::name_of(realm, &item),
+                short: names::short_of(realm, &item),
                 item,
             })
         })
@@ -1158,6 +1166,8 @@ async fn history_route(
             access,
             HistoryResponse {
                 league,
+                item_name: names::name_of(app.realm, &item),
+                item_short: names::short_of(app.realm, &item),
                 item,
                 quote,
                 unit,
@@ -1341,6 +1351,8 @@ struct MarketResponse {
     quote: String,
     base_name: Option<&'static str>,
     quote_name: Option<&'static str>,
+    base_short: Option<&'static str>,
+    quote_short: Option<&'static str>,
     base_gold_fee: Option<u32>,
     quote_gold_fee: Option<u32>,
     generated_at: i64,
@@ -1416,6 +1428,8 @@ async fn market_route(
                 league,
                 base_name: names::name_of(app.realm, &base),
                 quote_name: names::name_of(app.realm, &quote),
+                base_short: names::short_of(app.realm, &base),
+                quote_short: names::short_of(app.realm, &quote),
                 base_gold_fee: gold_fee(app.realm, &base),
                 quote_gold_fee: gold_fee(app.realm, &quote),
                 base,
@@ -2060,6 +2074,8 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         let newest = 29 * HOUR;
         assert_eq!(json["item"], DIVINE);
+        assert_eq!(json["item_name"], "Divine Orb");
+        assert_eq!(json["item_short"], "divine");
         assert_eq!(json["league"], "Covens");
         assert_eq!(json["range"], "24h");
         assert_eq!(json["bucket"], "hour");
@@ -2395,6 +2411,8 @@ mod tests {
         assert_eq!(items.len(), 2);
 
         let divine = items.iter().find(|i| i["item"] == DIVINE).unwrap();
+        assert_eq!(divine["name"], "Divine Orb");
+        assert_eq!(divine["short"], "divine");
         assert_eq!(divine["hour"], 168 * HOUR);
         assert_eq!(divine["chaos"], 268.0);
         assert_eq!(divine["volume_24h"], 240);
@@ -2661,6 +2679,8 @@ mod tests {
         assert_eq!(markets[0]["quote"], CHAOS);
         assert_eq!(markets[0]["base_name"], "Divine Orb");
         assert_eq!(markets[0]["quote_name"], "Chaos Orb");
+        assert_eq!(markets[0]["base_short"], "divine");
+        assert_eq!(markets[0]["quote_short"], "chaos");
         assert_eq!(markets[0]["price"], 160.0);
         assert_eq!(markets[0]["volume_24h"], 35);
         assert_eq!(markets[0]["volume_quote_24h"], 5600);
@@ -2688,6 +2708,8 @@ mod tests {
         assert_eq!(json["quote"], CHAOS);
         assert_eq!(json["base_name"], "Divine Orb");
         assert_eq!(json["quote_name"], "Chaos Orb");
+        assert_eq!(json["base_short"], "divine");
+        assert_eq!(json["quote_short"], "chaos");
         assert_eq!(json["base_gold_fee"], 800);
         assert_eq!(json["quote_gold_fee"], 160);
         assert_eq!(json["range"], "24h");
