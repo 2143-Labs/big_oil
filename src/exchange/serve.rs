@@ -131,7 +131,8 @@ pub struct ServeOptions {
     pub api_prefix: String,
     /// Captured order books, in their own database file.
     pub books_db: Option<PathBuf>,
-    /// A second listener for book uploads and undelayed books (tailnet only).
+    /// A second listener for undelayed books (tailnet only). Book uploads are
+    /// accepted on both listeners when a books database is configured.
     pub internal_listen: Option<SocketAddr>,
     /// Seconds a captured book must age before the public listener shows it.
     pub book_delay_secs: Option<u64>,
@@ -381,8 +382,8 @@ type Shared = Arc<App>;
 type MarketListCache = HashMap<String, (i64, Arc<Vec<MarketRow>>)>;
 
 /// Which listener a request arrived on: the public one (behind the bot check
-/// or the gateway) or the internal tailnet one that accepts book uploads and
-/// shows undelayed books.
+/// or the gateway) or the internal tailnet one that shows undelayed books.
+/// Both accept book uploads when a books database is configured.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Access {
     Public,
@@ -474,7 +475,7 @@ fn router(app: Shared, access: Access) -> Router {
                 },
             ),
         );
-    if access == Access::Internal {
+    if app.books.is_some() {
         router = router.route(
             &format!("{prefix}/books"),
             post(books_post_route).layer(DefaultBodyLimit::max(65536)),
@@ -2738,6 +2739,11 @@ mod tests {
         assert_eq!(json["quote"], CHAOS);
         assert!(json["book"].is_null());
         assert!(json["book_delay_s"].is_null());
+
+        // No books database: there is nothing to post to.
+        let (status, _) =
+            post_json(app, Access::Public, "/v1/poe2/books", serde_json::json!({})).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]
@@ -2750,30 +2756,36 @@ mod tests {
         let now_ms = crate::store::unix_now() * 1000;
         let recent_ms = now_ms - 5 * 60_000;
         let older_ms = now_ms - 16 * 60_000;
-        let body = serde_json::json!({
+        let recent_body = serde_json::json!({
             "league": POE2_LEAGUE,
-            "books": [
-                test_book("recent", "Divine Orb", "Chaos Orb", recent_ms),
-                test_book("older", "Divine Orb", "Chaos Orb", older_ms),
-            ],
+            "books": [test_book("recent", "Divine Orb", "Chaos Orb", recent_ms)],
         });
         let (status, response) =
-            post_json(app.clone(), Access::Internal, "/v1/poe2/books", body).await;
+            post_json(app.clone(), Access::Internal, "/v1/poe2/books", recent_body).await;
         assert_eq!(status, StatusCode::OK);
         let json = json_of(response).await;
         assert_eq!(json["results"][0]["status"], "stored");
-        assert_eq!(json["results"][1]["status"], "stored");
 
-        // The write route does not exist on the public listener.
-        let request = Request::post("/v1/poe2/books")
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from("{}"))
-            .unwrap();
-        let response = router(app.clone(), Access::Public)
-            .oneshot(request)
-            .await
-            .unwrap();
-        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        // The public listener accepts uploads too, with the same validation.
+        let older_body = serde_json::json!({
+            "league": POE2_LEAGUE,
+            "books": [test_book("older", "Divine Orb", "Chaos Orb", older_ms)],
+        });
+        let (status, response) = post_json(
+            app.clone(),
+            Access::Public,
+            "/v1/poe2/books",
+            older_body.clone(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["results"][0]["status"], "stored");
+        let (status, response) =
+            post_json(app.clone(), Access::Public, "/v1/poe2/books", older_body).await;
+        assert_eq!(status, StatusCode::OK);
+        let json = json_of(response).await;
+        assert_eq!(json["results"][0]["status"], "duplicate");
 
         let uri =
             format!("/v1/poe2/book?league=Conquerors%20of%20Wraeclast&base={DIVINE}&quote={CHAOS}");
