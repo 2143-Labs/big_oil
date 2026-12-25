@@ -934,7 +934,7 @@
       el("span", { text: "Price" }),
       el("span", { text: `Size (${baseName})` }),
       el("span", { text: `Total (${quoteName})` })));
-    if (!ask0) rows.push(el("div", { class: "lmsg", text: "best ask not read" }));
+    if (!ask0) rows.push(el("div", { class: "lmsg", text: book.asks_empty ? "no asks" : "best ask not read" }));
     for (const l of [...asks].reverse()) rows.push(bookRow("ask", l, maxTotal));
     let spread = "—";
     if (ask0 && bid0) {
@@ -943,7 +943,7 @@
       spread = `Spread ${fmtPrice(diff)}${mid > 0 ? ` (${((diff / mid) * 100).toFixed(2)}%)` : ""}`;
     }
     rows.push(el("div", { class: "spread", text: spread }));
-    if (!bid0) rows.push(el("div", { class: "lmsg", text: "best bid not read" }));
+    if (!bid0) rows.push(el("div", { class: "lmsg", text: book.bids_empty ? "no bids" : "best bid not read" }));
     for (const l of bids) rows.push(bookRow("bid", l, maxTotal));
 
     const metaParts = [`captured ${fmtAgo(ageMs)}`];

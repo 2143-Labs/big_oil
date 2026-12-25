@@ -81,6 +81,12 @@ struct RawBook {
     #[serde(default)]
     competing: Vec<RawLevel>,
     unparsed_rows: i64,
+    /// The game said there are no available trades; an empty list without this
+    /// is a table that was not read.
+    #[serde(default)]
+    available_empty: bool,
+    #[serde(default)]
+    competing_empty: bool,
 }
 
 #[derive(serde::Deserialize)]
@@ -144,6 +150,10 @@ pub struct Snapshot {
     pub best_ask: Option<f64>,
     pub bids: Vec<Level>,
     pub asks: Vec<Level>,
+    /// The game said there are no such orders, as opposed to a side that was
+    /// not read.
+    pub bids_empty: bool,
+    pub asks_empty: bool,
 }
 
 fn round2(x: f64) -> f64 {
@@ -231,7 +241,15 @@ pub fn canonical(
     } else {
         (&raw.book.available, &raw.book.competing)
     };
-    if asks_raw.is_empty() && bids_raw.is_empty() {
+    let (asks_empty, bids_empty) = if flipped {
+        (raw.book.competing_empty, raw.book.available_empty)
+    } else {
+        (raw.book.available_empty, raw.book.competing_empty)
+    };
+    if (asks_empty && !asks_raw.is_empty()) || (bids_empty && !bids_raw.is_empty()) {
+        return Err("bad_levels");
+    }
+    if asks_raw.is_empty() && bids_raw.is_empty() && !(asks_empty && bids_empty) {
         return Err("bad_levels");
     }
     let asks = map_levels(asks_raw, flipped)?;
@@ -259,6 +277,8 @@ pub fn canonical(
         best_ask,
         bids,
         asks,
+        bids_empty,
+        asks_empty,
     })
 }
 
@@ -392,6 +412,8 @@ impl BookStore {
         let levels = serde_json::to_string(&serde_json::json!({
             "bids": snapshot.bids.iter().map(array).collect::<Vec<_>>(),
             "asks": snapshot.asks.iter().map(array).collect::<Vec<_>>(),
+            "bids_empty": snapshot.bids_empty,
+            "asks_empty": snapshot.asks_empty,
         }))?;
         let inserted = tx.execute(
             "INSERT INTO book_snapshot
@@ -546,6 +568,10 @@ fn raw_snapshot(r: &rusqlite::Row<'_>) -> rusqlite::Result<SnapshotRow> {
 struct StoredLevels {
     bids: Vec<(f64, f64, f64, f64, f64)>,
     asks: Vec<(f64, f64, f64, f64, f64)>,
+    #[serde(default)]
+    bids_empty: bool,
+    #[serde(default)]
+    asks_empty: bool,
 }
 
 fn decode_levels(v: &[(f64, f64, f64, f64, f64)]) -> Vec<Level> {
@@ -576,6 +602,8 @@ impl SnapshotRow {
             best_ask: self.best_ask,
             bids: decode_levels(&parsed.bids),
             asks: decode_levels(&parsed.asks),
+            bids_empty: parsed.bids_empty,
+            asks_empty: parsed.asks_empty,
         })
     }
 }
@@ -602,6 +630,9 @@ pub struct BookView {
     pub best_ask: Option<f64>,
     pub bids_complete: bool,
     pub asks_complete: bool,
+    /// The game said this side has no orders.
+    pub bids_empty: bool,
+    pub asks_empty: bool,
     pub bids: Vec<LevelView>,
     pub asks: Vec<LevelView>,
 }
@@ -621,6 +652,11 @@ pub fn view(snapshot: &Snapshot, quote: &str) -> BookView {
         (&snapshot.bids, &snapshot.asks)
     } else {
         (&snapshot.asks, &snapshot.bids)
+    };
+    let (asks_empty, bids_empty) = if flip {
+        (snapshot.bids_empty, snapshot.asks_empty)
+    } else {
+        (snapshot.asks_empty, snapshot.bids_empty)
     };
     let convert = |levels: &[Level]| -> Vec<LevelView> {
         levels
@@ -653,6 +689,8 @@ pub fn view(snapshot: &Snapshot, quote: &str) -> BookView {
         best_ask,
         bids_complete: complete(&bids, snapshot.unparsed_rows),
         asks_complete: complete(&asks, snapshot.unparsed_rows),
+        bids_empty,
+        asks_empty,
         bids,
         asks,
     }
@@ -813,6 +851,89 @@ mod tests {
         assert!(v.asks_complete);
         assert!(!v.bids_complete);
         assert!(v.bids.is_empty());
+    }
+
+    /// `line` with its empty-side flags set.
+    fn flagged(mut line: serde_json::Value, available: bool, competing: bool) -> serde_json::Value {
+        line["book"]["available_empty"] = json!(available);
+        line["book"]["competing_empty"] = json!(competing);
+        line
+    }
+
+    #[test]
+    fn a_side_known_to_be_empty_follows_the_orientation_and_the_view() {
+        let ask = vec![level([1.0, 28.0], 5, 0, false)];
+        let line = flagged(line_with(ask, vec![]), false, true);
+        let s = canonical(&line, Some(DIVINE), Some(CHAOS)).unwrap();
+        assert_eq!((s.bids_empty, s.asks_empty), (true, false));
+        let v = view(&s, CHAOS);
+        assert_eq!((v.bids_empty, v.asks_empty), (true, false));
+        let v = view(&s, DIVINE);
+        assert_eq!((v.bids_empty, v.asks_empty), (false, true));
+
+        // The same orders captured from the other side.
+        let mut mirror = line_with(vec![], vec![level([28.0, 1.0], 5, 0, false)]);
+        mirror["market"] = json!({"want": "Chaos Orb", "have": "Divine Orb"});
+        let s = canonical(&flagged(mirror, true, false), Some(CHAOS), Some(DIVINE)).unwrap();
+        assert!(s.flipped);
+        assert_eq!((s.bids_empty, s.asks_empty), (true, false));
+        assert_eq!(s.best_ask, Some(28.0));
+    }
+
+    #[test]
+    fn a_book_without_any_orders_is_stored_only_when_the_game_said_so() {
+        let read = |available, competing| {
+            let line = flagged(line_with(vec![], vec![]), available, competing);
+            canonical(&line, Some(DIVINE), Some(CHAOS))
+        };
+        for (available, competing) in [(false, false), (true, false), (false, true)] {
+            assert_eq!(read(available, competing).unwrap_err(), "bad_levels");
+        }
+        let s = read(true, true).unwrap();
+        assert!(s.bids_empty && s.asks_empty);
+        assert_eq!((s.best_bid, s.best_ask), (None, None));
+    }
+
+    #[test]
+    fn a_side_with_orders_cannot_be_flagged_empty() {
+        for (available, competing) in [(true, false), (false, true), (true, true)] {
+            assert_eq!(
+                canonical(
+                    &flagged(book_d(), available, competing),
+                    Some(DIVINE),
+                    Some(CHAOS)
+                )
+                .unwrap_err(),
+                "bad_levels"
+            );
+        }
+    }
+
+    #[test]
+    fn empty_sides_survive_storage_and_older_rows_have_none() {
+        let mut db = BookStore::open_memory().unwrap();
+        let ask = vec![level([1.0, 28.0], 5, 0, false)];
+        let line = flagged(line_with(ask, vec![]), false, true);
+        let s = canonical(&line, Some(DIVINE), Some(CHAOS)).unwrap();
+        db.insert("Covens", &s, 1000).unwrap();
+        let latest = |db: &BookStore| {
+            db.latest("Covens", &format!("{DIVINE}|{CHAOS}"), s.captured_at_ms)
+                .unwrap()
+                .unwrap()
+        };
+        let stored = latest(&db);
+        assert_eq!((stored.bids_empty, stored.asks_empty), (true, false));
+
+        // As written before the flags existed.
+        db.conn
+            .execute(
+                "UPDATE book_snapshot SET levels = '{\"bids\":[],\"asks\":[[1,28,5,0,0]]}'",
+                [],
+            )
+            .unwrap();
+        let stored = latest(&db);
+        assert_eq!((stored.bids_empty, stored.asks_empty), (false, false));
+        assert_eq!(stored.asks.len(), 1);
     }
 
     #[test]
