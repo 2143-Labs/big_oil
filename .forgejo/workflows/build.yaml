@@ -7,9 +7,13 @@ on:
     branches: ["main"]
   workflow_dispatch:
 
+concurrency:
+  group: "big-oil-${{ github.ref }}"
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
-  registry: ghcr.io/2143-labs
+  registry: registry.ts.2143.me/2143-labs
   repo: big-oil
 
 jobs:
@@ -22,9 +26,7 @@ jobs:
     # cache; the runner keeps a persistent layer cache, so later builds are
     # minutes. 45 rather than the usual 30 for that first one.
     timeout-minutes: 45
-    permissions:
-      contents: read
-      packages: write
+    enable-openid-connect: true
     steps:
       - uses: actions/checkout@v7
 
@@ -34,18 +36,25 @@ jobs:
           set -euo pipefail
           nix shell nixpkgs#cargo nixpkgs#rustc nixpkgs#gcc nixpkgs#clippy nixpkgs#rustfmt --command bash -c 'cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test'
 
-      - name: Docker login
-        shell: bash
+      # Every job here runs as the same user, so the login goes into a job-private DOCKER_CONFIG,
+      # which the last step removes.
+      - name: Log in to the registry
         run: |
           set -euo pipefail
-          printf '%s' "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          export DOCKER_CONFIG="$RUNNER_TEMP/docker-config"; mkdir -p "$DOCKER_CONFIG"
+          echo "DOCKER_CONFIG=$DOCKER_CONFIG" >> "$GITHUB_ENV"
+          c=$(mktemp); trap 'rm -f "$c"' EXIT
+          scripts/ci-openbao-read.sh big-oil-ci-registry john2143-com/default/zot-big-oil-ci "$c"
+          jq -j .token "$c" | docker login registry.ts.2143.me -u "$(jq -r .username "$c")" --password-stdin
 
       - name: Build, push, and resolve digest
         id: image
         shell: bash
         run: |
           set -euo pipefail
-          TAG="${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_number }}"
+          TAG="${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || '' }}"
+          # 1000 + run number: GitHub's run numbers had reached 27, Forgejo's start at 1 again.
+          TAG="${TAG:-$((1000 + GITHUB_RUN_NUMBER))}"
           IMAGE="${{ env.registry }}/${{ env.repo }}:${TAG}"
           # No registry cache flags: the self-hosted runner's `docker` is a
           # Podman/buildah shim that rejects buildx's registry-cache syntax. The
@@ -62,23 +71,6 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
-      # Every ghcr image in `argo` is pulled anonymously, so a private package
-      # would need an imagePullSecret and a stored registry credential. The
-      # per-run GITHUB_TOKEN is the only credential GitHub hands out, so this
-      # flips visibility and reports the outcome without failing the build.
-      - name: Make the container package public
-        continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          code=$(curl -s -o "$RUNNER_TEMP/pkg.json" -w '%{http_code}' -X PATCH \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Content-Type: application/json" \
-            "https://api.github.com/orgs/2143-Labs/packages/container/big-oil/visibility" \
-            -d '{"visibility":"public"}')
-          echo "visibility PATCH: HTTP $code"
-          cat "$RUNNER_TEMP/pkg.json" || true
-          [[ "$code" == "204" ]] || echo "::warning::package is still private; set it public in the package settings"
+      - name: Remove the registry login
+        if: always()
+        run: '[ -z "${DOCKER_CONFIG:-}" ] || rm -rf "$DOCKER_CONFIG"'
