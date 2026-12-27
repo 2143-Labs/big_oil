@@ -402,6 +402,11 @@ GET /v1/prices?league=&hours=&item=      hourly chaos prices per item
 GET /v1/overview?league=                 every item's latest price, 24h/7d change, 7-day sparkline
 GET /v1/history?league=&item=&range=&quote=&bucket=&unit=&markets=
                                          one item's chart series: range 24h, 7d (default), 30d or all
+GET /v1/markets?league=                  every traded pair, busiest first, with its latest order book's best prices
+GET /v1/market?league=&base=&quote=&range=
+                                         one pair's chart series
+GET /v1/book?league=&base=&quote=        one pair's latest order book (see Order books)
+POST /v1/books                           upload order books (see Order books)
 ```
 
 - `league` defaults to the realm's league (`Covens`, `Conquerors of Wraeclast`),
@@ -465,6 +470,34 @@ significant digits.
 Private leagues (GGG names them `<name> (PL<digits>)`) are never listed and are
 answered with the same 404 as a league that does not exist. Responses carry
 `Cache-Control: public, max-age=60`.
+
+### Order books
+
+GGG's feed has no order books. [little_oil](https://git.2143.me/John2143/little_oil)
+reads them off the game's Market Ratio tooltip and uploads them here, into
+their own database (`--books-db`). Uploads are anonymous: a book is checked for
+shape, not for truth, so treat it as a claim. `--listen` shows a book only
+`--book-delay-secs` after it was captured (900 in production);
+`--internal-listen`, for the tailnet, shows it at once.
+
+`POST /v1/books` takes `{"league": …, "books": […]}` with 1 to 20 lines of
+little_oil's `books.jsonl` and answers per book: `stored`, `duplicate` (the `id`
+is known) or `rejected` with a `reason`. `exchange post-books` sends a whole
+file. In a line's `book`, `available` holds the offers of what the player wants
+and `competing` those going the other way. `available_empty` and
+`competing_empty` (optional) mean that the game said there are no such trades; a
+list that is empty without its flag was not read. A flagged side must have no
+levels, and a book with no levels at all needs both flags, else `bad_levels`.
+
+One tooltip covers both directions of a pair, so a pair has one book, stored one
+way round and turned to the `base` and `quote` asked for. Upload each tooltip
+once: little_oil keeps the lines it marks `derived`, the same book from the
+other side, to itself. `/book` gives prices in `quote` per `base`;
+`bids_empty`/`asks_empty` carry the flags, and `bids_complete`/`asks_complete`
+say that no row was missed.
+
+The flags live in the `levels` JSON of `book_snapshot`, so older rows simply
+lack them and older builds ignore them.
 
 ### Charts page
 
