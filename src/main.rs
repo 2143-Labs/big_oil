@@ -25,9 +25,10 @@ use big_oil::extract::{self, Settings as ExtractSettings};
 use big_oil::listing::{self, Rule, TabSelector};
 use big_oil::model::StashPage;
 use big_oil::ninja::{self, NinjaClient, Overview};
-use big_oil::overlay::{self, Calibration};
+use big_oil::overlay::{self, Calibration, MerchantCalibration};
 use big_oil::own::{self, OwnClient, SessionExpired};
 use big_oil::render;
+use big_oil::stale;
 use big_oil::store::{self, Order, SearchQuery, Store};
 
 #[derive(Parser)]
@@ -141,6 +142,8 @@ enum Command {
     Extract(ExtractArgs),
     /// In-game overlay: coloured frames around the items in the open tab
     Overlay(OverlayArgs),
+    /// Trade listings that have sat at their price, from old_oil's save file
+    Stale(StaleArgs),
     /// GGG's hourly currency-exchange data (no auth)
     Exchange(Exchange),
     /// Print config, token and database paths
@@ -358,6 +361,53 @@ struct OverlayArgs {
 }
 
 #[derive(clap::Args)]
+struct StaleArgs {
+    /// old_oil's save file (default: old_oil-listings.json in your downloads)
+    #[arg(long)]
+    file: Option<PathBuf>,
+    /// Needed when the file holds both games
+    #[arg(long, value_enum)]
+    game: Option<GameArg>,
+    /// Needed when the file holds several leagues of that game
+    #[arg(long)]
+    league: Option<String>,
+    /// Hours at the same price
+    #[arg(long, default_value_t = 4.0)]
+    min_age_hours: f64,
+    /// Only this merchant tab (its exact name)
+    #[arg(long)]
+    tab: Option<String>,
+    /// Frame the listings over the open merchant tab in game
+    #[arg(long, requires = "tab")]
+    overlay: bool,
+    /// little_oil config with merchant_region + merchant_grids
+    #[arg(long)]
+    config: Option<PathBuf>,
+    /// Print the marks, draw nothing
+    #[arg(long, requires = "overlay")]
+    dry_run: bool,
+    #[arg(long, conflicts_with = "overlay")]
+    json: bool,
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum GameArg {
+    #[value(name = "poe1")]
+    Poe1,
+    #[value(name = "poe2")]
+    Poe2,
+}
+
+impl GameArg {
+    fn as_str(self) -> &'static str {
+        match self {
+            GameArg::Poe1 => "poe1",
+            GameArg::Poe2 => "poe2",
+        }
+    }
+}
+
+#[derive(clap::Args)]
 struct Exchange {
     #[command(subcommand)]
     cmd: ExchangeCommand,
@@ -527,6 +577,7 @@ fn run() -> Result<()> {
         Command::Dump(args) => run_dump(&cfg, args),
         Command::Extract(args) => run_extract(&cfg, args),
         Command::Overlay(args) => run_overlay(&cfg, args),
+        Command::Stale(args) => run_stale(args),
         Command::Exchange(_) => unreachable!("dispatched before Config::load"),
         Command::Paths => {
             for (name, path) in cfg.layout() {
@@ -1918,49 +1969,163 @@ fn run_overlay(cfg: &Config, args: OverlayArgs) -> Result<()> {
         }
     }
 
-    let mut counts = [0usize; 3];
-    for mark in &marks {
-        counts[match mark.colour {
-            overlay::Colour::Settled => 0,
-            overlay::Colour::Cheap => 1,
-            overlay::Colour::Groupable => 2,
-        }] += 1;
-    }
+    let count = |colour| marks.iter().filter(|m| m.colour == colour).count();
     println!(
         "{} frames on {tab}: {} green (underpriced), {} blue (move to a group tab), {} grey",
         marks.len(),
-        counts[1],
-        counts[2],
-        counts[0]
+        count(overlay::Colour::Cheap),
+        count(overlay::Colour::Groupable),
+        count(overlay::Colour::Settled)
     );
 
     if args.dry_run {
-        for mark in &marks {
-            println!(
-                "{:>4},{:<4} {}x{} {}",
-                mark.rect.x,
-                mark.rect.y,
-                mark.rect.w,
-                mark.rect.h,
-                mark.colour.label()
-            );
+        print_marks(&marks);
+        return Ok(());
+    }
+    draw_marks(
+        calibration.surface,
+        marks,
+        "no positioned items for that tab; run `big_oil stash watch` first",
+    )
+}
+
+fn print_marks(marks: &[overlay::Mark]) {
+    for mark in marks {
+        println!(
+            "{:>4},{:<4} {}x{} {}",
+            mark.rect.x,
+            mark.rect.y,
+            mark.rect.w,
+            mark.rect.h,
+            mark.colour.label()
+        );
+    }
+}
+
+/// Show the overlay until it is closed. Running it again closes the overlay
+/// already on screen, even when there is nothing new to draw.
+#[cfg(target_os = "linux")]
+fn draw_marks(surface: overlay::Rect, marks: Vec<overlay::Mark>, if_empty: &str) -> Result<()> {
+    let Some(_pid_file) = overlay::toggle_previous()? else {
+        return Ok(());
+    };
+    if marks.is_empty() {
+        bail!("{if_empty}");
+    }
+    overlay::wayland::run(surface, marks)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn draw_marks(_: overlay::Rect, _: Vec<overlay::Mark>, _: &str) -> Result<()> {
+    bail!("the overlay is only implemented for Wayland")
+}
+
+fn run_stale(args: StaleArgs) -> Result<()> {
+    let path = match args.file {
+        Some(path) => path,
+        None => stale::default_path()?,
+    };
+    let file = stale::load(&path)?;
+    let capture = stale::pick(
+        &file,
+        args.game.map(GameArg::as_str),
+        args.league.as_deref(),
+    )?;
+    let min_age_secs = (args.min_age_hours * 3600.0) as i64;
+    let mut rows = stale::stale_rows(capture, store::unix_now() * 1000, min_age_secs);
+
+    if args.overlay {
+        let tab = args.tab.as_deref().context("--overlay needs --tab")?.trim();
+        let config = match args.config {
+            Some(path) => path,
+            None => Calibration::default_little_oil_path()?,
+        };
+        let calibration = MerchantCalibration::from_little_oil(&config, &capture.game)?;
+        let marks = overlay::stale_marks(&rows, tab, &calibration);
+        let tabs: std::collections::BTreeSet<String> = rows
+            .iter()
+            .map(|row| render::clean(row.listing.stash_name.trim()))
+            .collect();
+        let if_empty = format!(
+            "nothing to frame in tab {tab}; tabs with listings that old: {}",
+            if tabs.is_empty() {
+                "none".to_string()
+            } else {
+                tabs.into_iter().collect::<Vec<_>>().join(", ")
+            }
+        );
+        if args.dry_run {
+            if marks.is_empty() {
+                bail!("{if_empty}");
+            }
+            print_marks(&marks);
+            return Ok(());
         }
+        return draw_marks(calibration.surface, marks, &if_empty);
+    }
+
+    if let Some(tab) = args.tab.as_deref() {
+        rows.retain(|row| row.listing.stash_name.trim() == tab.trim());
+    }
+    if args.json {
+        let out: Vec<serde_json::Value> = rows
+            .iter()
+            .map(|stale::Row { listing, age_secs }| {
+                serde_json::json!({
+                    "id": listing.id,
+                    "name": listing.name,
+                    "typeLine": listing.type_line,
+                    "priceAmount": listing.price_amount,
+                    "priceCurrency": listing.price_currency,
+                    "priceType": listing.price_type,
+                    "stashName": listing.stash_name,
+                    "stashX": listing.stash_x,
+                    "stashY": listing.stash_y,
+                    "w": listing.w,
+                    "h": listing.h,
+                    "ageSecs": age_secs,
+                    "priceSinceMs": listing.price_since_ms,
+                })
+            })
+            .collect();
+        println!("{}", serde_json::to_string_pretty(&out)?);
         return Ok(());
     }
 
-    #[cfg(target_os = "linux")]
-    {
-        // Running it again closes the overlay already on screen.
-        let Some(_pid_file) = overlay::toggle_previous()? else {
-            return Ok(());
+    println!(
+        "PoE {} · {} · {} listings at least {} h old (of {} captured)",
+        if capture.game == "poe2" { 2 } else { 1 },
+        render::clean(&capture.league),
+        rows.len(),
+        args.min_age_hours,
+        capture.listings.len()
+    );
+    for stale::Row { listing, age_secs } in &rows {
+        let item = if listing.name.is_empty() {
+            listing.type_line.clone()
+        } else {
+            format!("{} ({})", listing.name, listing.type_line)
         };
-        if marks.is_empty() {
-            bail!("no positioned items for that tab; run `big_oil stash watch` first");
-        }
-        overlay::wayland::run(calibration.surface, marks)
+        let place = match (listing.stash_x, listing.stash_y) {
+            (Some(x), Some(y)) => format!(" ({x},{y})"),
+            _ => String::new(),
+        };
+        println!(
+            "{:>4}  {:<16}  {}  tab {}{place}",
+            render::duration(*age_secs),
+            format_price(listing),
+            render::clean(&item),
+            render::clean(&listing.stash_name),
+        );
     }
-    #[cfg(not(target_os = "linux"))]
-    {
-        bail!("the overlay is only implemented for Wayland")
+    Ok(())
+}
+
+fn format_price(listing: &stale::Listing) -> String {
+    match (listing.price_amount, &listing.price_currency) {
+        (Some(amount), Some(currency)) => {
+            format!("{} {}", render::num(amount), render::clean(currency))
+        }
+        _ => "-".to_string(),
     }
 }

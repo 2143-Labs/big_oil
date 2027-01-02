@@ -5,7 +5,8 @@
 //! items per tab and how long each tab has sat at its price, [`extract`]
 //! triages a freshly identified dump tab, and [`exchange`] stores GGG's hourly
 //! Currency Exchange digests for later analysis. [`listing`] holds the one
-//! listed-versus-value rule they all share.
+//! listed-versus-value rule they all share. [`stale`] reads the trade listings
+//! the old_oil browser extension saved.
 
 pub mod auth;
 pub mod client;
@@ -21,5 +22,6 @@ pub mod own;
 pub mod price;
 pub mod rates;
 pub mod render;
+pub mod stale;
 pub mod store;
 pub mod telemetry;

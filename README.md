@@ -333,6 +333,30 @@ hotkey toggles it. It snapshots the index when it starts and warns when the tab
 was last scanned more than 15 minutes ago; it needs `stash watch` to have seen
 that tab, since item positions come from the stash API.
 
+### Old listings in the merchant window
+
+`big_oil stale` lists your trade listings that have sat at their current price
+too long, for Path of Exile 1 and 2. The listings come from the file the old_oil
+browser extension saves (**Save for overlay** in its popup); nothing is fetched.
+
+```sh
+big_oil stale --game poe1                          # at the same price for 4+ hours
+big_oil stale --game poe2 --league Standard --min-age-hours 24
+big_oil stale --game poe1 --tab shop --overlay     # orange frames in game
+```
+
+`--game` and `--league` can be left out when the file holds only one. `--tab` is
+the merchant tab's exact name. The frames are drawn and toggled the same way as
+`overlay`'s, and only point: you reprice by hand.
+
+The merchant window is a 12×12 grid with its own calibration, one per game:
+
+```sh
+little_oil set-region window                 # if not done yet
+little_oil set-region merchant               # with a merchant tab open
+little_oil calibrate-merchant poe1           # and poe2, in that game
+```
+
 ## Currency exchange
 
 GGG publishes an hourly digest of every currency-exchange market, and it is
@@ -548,6 +572,8 @@ dump       Underpriced items per tab, and time at price (--tab, --pull,
            --min-value, --json, --notify)
 extract    Triage one identified tab: what to pull, what is stuck
 overlay    In-game frames around the items in one tab (Wayland)
+stale      Trade listings sitting at an old price, from old_oil's save file
+           (--file, --game, --league, --min-age-hours, --tab, --overlay, --json)
 exchange   fetch | serve | verify | stats   (GGG's hourly currency exchange)
 ```
 

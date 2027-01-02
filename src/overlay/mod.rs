@@ -13,13 +13,19 @@
 //! normal or premium tab is a 12×12 grid over the same area, so each of its
 //! cells spans two quad cells. Item positions come from the stash API
 //! (`x`/`y`/`w`/`h`).
+//!
+//! [`stale_marks`] does the same for the in-game merchant window, in orange:
+//! trade listings that have sat at their price for too long. That window has its
+//! own calibration per game ([`MerchantCalibration`]).
 
 use anyhow::{Context, Result, bail};
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use crate::listing::{self, Rule};
 use crate::rates::Rates;
+use crate::stale::Row;
 use crate::store::ItemRow;
 
 #[cfg(target_os = "linux")]
@@ -41,6 +47,8 @@ pub enum Colour {
     Cheap,
     /// Has a home in a specialised tab.
     Groupable,
+    /// A trade listing that has sat at its price for too long.
+    Stale,
 }
 
 impl Colour {
@@ -50,6 +58,7 @@ impl Colour {
             Colour::Settled => (0x9A, 0x9A, 0x9A),
             Colour::Cheap => (0x3D, 0xDC, 0x6B),
             Colour::Groupable => (0x4A, 0xA8, 0xFF),
+            Colour::Stale => (0xF0, 0x8A, 0x24),
         }
     }
 
@@ -58,6 +67,7 @@ impl Colour {
             Colour::Settled => "settled",
             Colour::Cheap => "too cheap",
             Colour::Groupable => "move to group tab",
+            Colour::Stale => "old price",
         }
     }
 }
@@ -89,10 +99,7 @@ const QUAD: usize = 24;
 impl Calibration {
     /// Read little_oil's calibration, so both tools agree on where the grid is.
     pub fn from_little_oil(path: &Path) -> Result<Calibration> {
-        let bytes = std::fs::read(path)
-            .with_context(|| format!("reading little_oil config {}", path.display()))?;
-        let config: LittleOil = serde_json::from_slice(&bytes)
-            .with_context(|| format!("parsing {}", path.display()))?;
+        let config = LittleOil::read(path)?;
         let region = config
             .stash_region
             .context("little_oil config has no stash_region — run `little_oil set-region stash`")?;
@@ -110,12 +117,7 @@ impl Calibration {
             );
         }
         Ok(Calibration {
-            surface: Rect {
-                x: region.x,
-                y: region.y,
-                w: region.width,
-                h: region.height,
-            },
+            surface: region.rect(),
             origin: (window.x, window.y),
             cell_w: grid.cell_w,
             cell_h: grid.cell_h,
@@ -135,30 +137,116 @@ impl Calibration {
     /// Screen rectangle of an item occupying `w`×`h` cells at `(x, y)` in a tab
     /// whose cells span `scale` quad cells (see [`grid_scale`]).
     pub fn cell_rect(&self, x: i64, y: i64, w: i64, h: i64, scale: usize) -> Option<Rect> {
-        if x < 0 || y < 0 || w <= 0 || h <= 0 || scale == 0 {
-            return None;
-        }
-        let (x0, y0) = (x as usize * scale, y as usize * scale);
-        let (x1, y1) = ((x + w) as usize * scale, (y + h) as usize * scale);
-        let left = *self.cols.get(x0)?;
-        let top = *self.rows.get(y0)?;
-        // The far edge is the next cell's start, or the last cell's start plus
-        // a cell at the grid's edge.
-        let right = match self.cols.get(x1) {
-            Some(next) => *next,
-            None => *self.cols.get(x1 - 1)? + self.cell_w,
-        };
-        let bottom = match self.rows.get(y1) {
-            Some(next) => *next,
-            None => *self.rows.get(y1 - 1)? + self.cell_h,
-        };
+        let (left, width) = span(&self.cols, self.cell_w, x, w, scale)?;
+        let (top, height) = span(&self.rows, self.cell_h, y, h, scale)?;
         Some(Rect {
             x: self.origin.0 + left as i32,
             y: self.origin.1 + top as i32,
-            w: right.saturating_sub(left),
-            h: bottom.saturating_sub(top),
+            w: width,
+            h: height,
         })
     }
+}
+
+/// Start and length of `len` cells from `at` along one axis, whose cells span
+/// `scale` entries of `edges`. `None` when that leaves the grid.
+fn span(edges: &[u32], cell: u32, at: i64, len: i64, scale: usize) -> Option<(u32, u32)> {
+    if len <= 0 || scale == 0 {
+        return None;
+    }
+    let first = usize::try_from(at).ok()?.checked_mul(scale)?;
+    let end = usize::try_from(at.checked_add(len)?)
+        .ok()?
+        .checked_mul(scale)?;
+    let start = *edges.get(first)?;
+    // The far edge is the next cell's start, or the last cell's start plus a
+    // cell at the grid's edge.
+    let far = match edges.get(end) {
+        Some(next) => *next,
+        None => *edges.get(end - 1)? + cell,
+    };
+    Some((start, far.saturating_sub(start)))
+}
+
+/// The merchant window is a 12×12 grid in both games.
+const MERCHANT: usize = 12;
+
+/// Where the in-game merchant window's cells are, for one game.
+#[derive(Debug, Clone)]
+pub struct MerchantCalibration {
+    /// Where the overlay surface goes on screen (little_oil's
+    /// `merchant_region`).
+    pub surface: Rect,
+    /// Screen position of the frame the grid is measured in.
+    pub origin: (i32, i32),
+    pub cell_w: u32,
+    pub cell_h: u32,
+    /// Left edge of each column, in frame space.
+    pub cols: [u32; MERCHANT],
+    /// Top edge of each row, in frame space.
+    pub rows: [u32; MERCHANT],
+}
+
+impl MerchantCalibration {
+    /// Read little_oil's calibration for `game` (`poe1` or `poe2`).
+    pub fn from_little_oil(path: &Path, game: &str) -> Result<MerchantCalibration> {
+        let mut config = LittleOil::read(path)?;
+        let region = config.merchant_region.context(
+            "little_oil config has no merchant_region — run `little_oil set-region merchant`",
+        )?;
+        let window = config.game_window_region.context(
+            "little_oil config has no game_window_region — run `little_oil set-region window`",
+        )?;
+        let grid = config.merchant_grids.remove(game).with_context(|| {
+            format!(
+                "little_oil config has no {game} merchant grid — run `little_oil calibrate-merchant {game}`"
+            )
+        })?;
+        let edges = |edges: Vec<u32>| {
+            <[u32; MERCHANT]>::try_from(edges).map_err(|edges| {
+                anyhow::anyhow!(
+                    "little_oil's {game} merchant grid has {} cells on one side; expected 12 — \
+                     run `little_oil calibrate-merchant {game}`",
+                    edges.len()
+                )
+            })
+        };
+        Ok(MerchantCalibration {
+            surface: region.rect(),
+            origin: (window.x, window.y),
+            cell_w: grid.cell_w,
+            cell_h: grid.cell_h,
+            cols: edges(grid.cols)?,
+            rows: edges(grid.rows)?,
+        })
+    }
+
+    /// Screen rectangle of an item occupying `w`×`h` cells at `(x, y)`.
+    pub fn cell_rect(&self, x: i64, y: i64, w: i64, h: i64) -> Option<Rect> {
+        let (left, width) = span(&self.cols, self.cell_w, x, w, 1)?;
+        let (top, height) = span(&self.rows, self.cell_h, y, h, 1)?;
+        Some(Rect {
+            x: self.origin.0 + left as i32,
+            y: self.origin.1 + top as i32,
+            w: width,
+            h: height,
+        })
+    }
+}
+
+/// Frames for the listings in merchant tab `tab` that have a position.
+pub fn stale_marks(rows: &[Row<'_>], tab: &str, cal: &MerchantCalibration) -> Vec<Mark> {
+    rows.iter()
+        .map(|row| row.listing)
+        .filter(|listing| listing.stash_name.trim() == tab)
+        .filter_map(|listing| {
+            let rect = cal.cell_rect(listing.stash_x?, listing.stash_y?, listing.w?, listing.h?)?;
+            Some(Mark {
+                rect,
+                colour: Colour::Stale,
+            })
+        })
+        .collect()
 }
 
 /// Quad cells per tab cell: 1 for a quad tab, 2 for a normal or premium tab.
@@ -276,6 +364,17 @@ struct LittleOil {
     stash_region: Option<RegionJson>,
     game_window_region: Option<RegionJson>,
     stash_grid: Option<GridJson>,
+    merchant_region: Option<RegionJson>,
+    #[serde(default)]
+    merchant_grids: BTreeMap<String, GridJson>,
+}
+
+impl LittleOil {
+    fn read(path: &Path) -> Result<LittleOil> {
+        let bytes = std::fs::read(path)
+            .with_context(|| format!("reading little_oil config {}", path.display()))?;
+        serde_json::from_slice(&bytes).with_context(|| format!("parsing {}", path.display()))
+    }
 }
 
 #[derive(Deserialize)]
@@ -284,6 +383,17 @@ struct RegionJson {
     y: i32,
     width: u32,
     height: u32,
+}
+
+impl RegionJson {
+    fn rect(&self) -> Rect {
+        Rect {
+            x: self.x,
+            y: self.y,
+            w: self.width,
+            h: self.height,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -453,5 +563,100 @@ mod tests {
         let marks = marks(&[&hidden, &placed], &rates, &cal(), &Rule::default(), 1);
         assert_eq!(marks.len(), 1);
         assert_eq!(marks[0].rect.y, 20 + 4 * 34);
+    }
+
+    fn merchant() -> MerchantCalibration {
+        MerchantCalibration {
+            surface: Rect {
+                x: 20,
+                y: 30,
+                w: 600,
+                h: 600,
+            },
+            origin: (10, 20),
+            cell_w: 50,
+            cell_h: 51,
+            cols: std::array::from_fn(|i| 100 + i as u32 * 50),
+            rows: std::array::from_fn(|i| 200 + i as u32 * 51),
+        }
+    }
+
+    fn listing(tab: &str, x: Option<i64>, w: Option<i64>) -> crate::stale::Listing {
+        serde_json::from_value(serde_json::json!({
+            "id": "a", "name": "", "typeLine": "Leather Belt", "icon": "", "stashName": tab,
+            "stashX": x, "stashY": 1, "w": w, "h": 1,
+            "listedAt": "", "listedMs": 0, "priceSinceMs": 0,
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn merchant_cells_map_one_to_one() {
+        assert_eq!(
+            merchant().cell_rect(3, 4, 2, 1),
+            Some(Rect {
+                x: 10 + 100 + 3 * 50,
+                y: 20 + 200 + 4 * 51,
+                w: 100,
+                h: 51
+            })
+        );
+        // The last cell ends at the grid's far edge.
+        assert_eq!(
+            merchant().cell_rect(11, 11, 1, 1),
+            Some(Rect {
+                x: 10 + 100 + 11 * 50,
+                y: 20 + 200 + 11 * 51,
+                w: 50,
+                h: 51
+            })
+        );
+    }
+
+    #[test]
+    fn merchant_positions_off_the_grid_are_ignored() {
+        for (x, y, w, h) in [
+            (12, 0, 1, 1),
+            (0, 12, 1, 1),
+            (11, 0, 2, 1),
+            (-1, 0, 1, 1),
+            (0, 0, 0, 1),
+            (i64::MAX, 0, 1, 1),
+        ] {
+            assert_eq!(merchant().cell_rect(x, y, w, h), None, "({x}, {y}) {w}x{h}");
+        }
+    }
+
+    #[test]
+    fn stale_marks_frame_one_tab_and_skip_unplaced_listings() {
+        let listings = [
+            listing(" 14 ", Some(0), Some(1)),
+            listing("15", Some(1), Some(1)),
+            listing("14", None, Some(1)),
+            listing("14", Some(1), None),
+            listing("14", Some(12), Some(1)),
+        ];
+        let rows: Vec<Row> = listings
+            .iter()
+            .map(|listing| Row {
+                listing,
+                age_secs: 0,
+            })
+            .collect();
+        let marks = stale_marks(&rows, "14", &merchant());
+        assert_eq!(
+            marks,
+            [Mark {
+                rect: Rect {
+                    x: 110,
+                    y: 271,
+                    w: 50,
+                    h: 51
+                },
+                colour: Colour::Stale
+            }]
+        );
+        assert_eq!(marks[0].colour.label(), "old price");
+        assert_eq!(marks[0].colour.rgb(), (0xF0, 0x8A, 0x24));
     }
 }
