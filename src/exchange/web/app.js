@@ -26,6 +26,7 @@
   const RANGES = ["24h", "7d", "30d", "all"];
   const OVERVIEW_TTL_MS = 5 * 60 * 1000;
   const MARKETS_TTL_MS = 60 * 1000;
+  // Rows of the markets table built at once; "Show more" adds another batch.
   const MARKET_PAGE = 300;
   const MARKET_FILTERS = [
     { id: "All", label: "All" },
@@ -76,6 +77,8 @@
     markets: null,
     marketFilter: "All",
     marketSort: { key: "value_24h", dir: -1 },
+    marketLimit: MARKET_PAGE,
+    marketKey: "",
     pair: null,
     pairChart: "price",
   };
@@ -746,6 +749,12 @@
     pairData = null;
     const ml = state.markets;
     const q = state.query;
+    // A different league, filter or search starts at the first batch again.
+    const viewKey = `${state.league}|${state.marketFilter}|${q}`;
+    if (state.marketKey !== viewKey) {
+      state.marketKey = viewKey;
+      state.marketLimit = MARKET_PAGE;
+    }
     const rows = ml.markets
       .filter((r) => rowMatchesFilter(r, state.marketFilter))
       .filter((r) => !q || [r.base, r.quote, r.base_name, r.quote_name, r.base_short, r.quote_short, nameOf(r.base), nameOf(r.quote)]
@@ -780,7 +789,7 @@
     })));
 
     const body = el("tbody");
-    for (const r of rows.slice(0, MARKET_PAGE)) {
+    for (const r of rows.slice(0, state.marketLimit)) {
       const go = href(state.realm, state.league, "p", r.base, r.quote);
       const tr = el("tr", { onclick: () => { location.hash = go; } },
         el("td", {},
@@ -800,13 +809,28 @@
       body.append(tr);
     }
 
-    const status = rows.length > MARKET_PAGE
-      ? `${MARKET_PAGE} of ${rows.length} markets`
+    const shown = Math.min(state.marketLimit, rows.length);
+    const status = shown < rows.length
+      ? `${shown} of ${rows.length} markets`
       : `${rows.length} markets in ${state.league} · ${filterLabel(state.marketFilter)}`;
-    $("main").replaceChildren(
+    const more = shown < rows.length
+      ? el("p", { class: "more" },
+          el("button", {
+            type: "button",
+            text: `Show ${Math.min(MARKET_PAGE, rows.length - shown)} more`,
+            onclick: () => { state.marketLimit = shown + MARKET_PAGE; showMarkets(); },
+          }),
+          el("button", {
+            type: "button",
+            text: `Show all ${rows.length}`,
+            onclick: () => { state.marketLimit = rows.length; showMarkets(); },
+          }))
+      : null;
+    $("main").replaceChildren(...[
       el("p", { class: "status", text: status }),
       el("div", { class: "tablewrap" }, el("table", { class: "items" }, el("thead", {}, head), body)),
-    );
+      more,
+    ].filter(Boolean));
   }
 
   // ---- pair page -----------------------------------------------------------

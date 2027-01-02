@@ -79,6 +79,17 @@ select, input[type=search] {
 main { flex: 1; min-width: 0; padding: 12px 16px; }
 .status { color: var(--dim); }
 .status.error { color: var(--down); }
+.more { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.more button {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.more button:hover { border-color: var(--accent); }
 
 table.items { width: 100%; border-collapse: collapse; }
 .items th, .items td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
