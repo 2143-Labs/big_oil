@@ -107,7 +107,7 @@
 "Metadata/Items/Currency/ConquerorsReforgeArmourModTier": {
 "internal": "ConquerorsReforgeArmourModTier",
 "name": "Sanguar Thread",
-"short": "crimson-leather"
+"short": "sanguar-thread"
 },
 "Metadata/Items/Currency/ConquerorsReforgeEzomyte": {
 "internal": "ConquerorsReforgeEzomyte",
@@ -137,7 +137,7 @@
 "Metadata/Items/Currency/ConquerorsReforgeJewelleryModTier": {
 "internal": "ConquerorsReforgeJewelleryModTier",
 "name": "Sanguar Oil",
-"short": "crimson-silver"
+"short": "sanguar-oil"
 },
 "Metadata/Items/Currency/ConquerorsReforgeKarui": {
 "internal": "ConquerorsReforgeKarui",
@@ -177,7 +177,7 @@
 "Metadata/Items/Currency/ConquerorsReforgeWeaponModTier": {
 "internal": "ConquerorsReforgeWeaponModTier",
 "name": "Sanguar Resin",
-"short": "crimson-copper"
+"short": "sanguar-resin"
 },
 "Metadata/Items/Currency/CurrencyAddEquipmentSocket": {
 "internal": "CurrencyAddEquipmentSocket",
@@ -268,6 +268,16 @@
 "internal": "CurrencyBreachShard",
 "name": "Breach Splinter",
 "short": "breach-splinter"
+},
+"Metadata/Items/Currency/CurrencyConquerorsBloodboundEssence": {
+"internal": "CurrencyConquerorsBloodboundEssence",
+"name": "Bloodbound Essence",
+"short": "bloodbound-essence"
+},
+"Metadata/Items/Currency/CurrencyConquerorsSanguarEssence": {
+"internal": "CurrencyConquerorsSanguarEssence",
+"name": "Essence of the Sanguar",
+"short": "essence-of-the-sanguar"
 },
 "Metadata/Items/Currency/CurrencyCorrupt": {
 "internal": "CurrencyCorrupt",
@@ -1847,7 +1857,7 @@
 "Metadata/Items/Gem/SupportGemMorrigansInsight": {
 "internal": "SupportGemMorrigansInsight",
 "name": "Mórrigan's Insight",
-"short": "mórrigans-insight"
+"short": "morrigans-insight"
 },
 "Metadata/Items/Gem/SupportGemPietysMercy": {
 "internal": "SupportGemPietysMercy",
@@ -2508,6 +2518,11 @@
 "internal": "EmergentVigour",
 "name": "Emergent Vigour",
 "short": "emergent-vigour"
+},
+"Metadata/Items/SoulCores/IdolBat": {
+"internal": "IdolBat",
+"name": "Bat Idol",
+"short": "bat-idol"
 },
 "Metadata/Items/SoulCores/IdolCorrupted1": {
 "internal": "IdolCorrupted1",
@@ -3543,6 +3558,11 @@
 "internal": "SoulCoreStrength",
 "name": "Soul Core of Atmohua",
 "short": "soul-core-of-atmohua"
+},
+"Metadata/Items/SoulCores/SoulCoreVision": {
+"internal": "SoulCoreVision",
+"name": "Soul Core of Vizoma",
+"short": "soul-core-of-vizoma"
 },
 "Metadata/Items/SoulCores/TalismanBear": {
 "internal": "TalismanBear",

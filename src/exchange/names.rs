@@ -9,6 +9,7 @@
 //! the exchange has traded; the short names come from the trade static data
 //! where an item is listed, else a slug of the nice name. Both tables are
 //! embedded JSON maps of metadata id to `{"internal", "name", "short"}`.
+//! Refresh these tables with scripts/refresh-item-tables.py.
 
 use crate::exchange::Realm;
 use std::collections::HashMap;

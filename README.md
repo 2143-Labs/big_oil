@@ -442,8 +442,13 @@ did not trade). It is rebuilt only when a new hour is stored.
 so it is a static table, `src/exchange/gold_fees_poe2.json`, taken from
 [poe2db's Currency Exchange page](https://poe2db.tw/us/Currency_Exchange) with
 names mapped to item ids through [RePoE](https://repoe-fork.github.io/poe2/).
-Refresh it when a patch changes the fees. It is `null` for items missing from
-the table and for every PoE1 item.
+Refresh it — and the two name tables, `src/exchange/names_poe1.json` and
+`src/exchange/names_poe2.json` — with `python3 scripts/refresh-item-tables.py`
+from the repository root after a patch adds or renames items: it keeps every id
+already in a table, adds ids traded in the last week's feed, takes names from
+[RePoE](https://repoe-fork.github.io/poe2/) and short ids from the official
+trade static data (else a slug of the name), and reads the fees from poe2db's
+page. It is `null` for items missing from the table and for every PoE1 item.
 
 `/history` returns points oldest first, hourly for `24h`/`7d`/`30d`. For `all`
 it stays hourly while the item's history spans at most 30 days and otherwise
